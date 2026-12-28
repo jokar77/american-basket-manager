@@ -30,6 +30,11 @@
   <title>American Basket Manager</title>
   <link rel="manifest" href="manifest.json">
 
+  <!-- La base de datos. Flutter no la pide hasta que ya ha arrancado; así
+       baja a la vez que lo demás y no después. -->
+  <link rel="preload" href="drift_worker.js" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="sqlite3.wasm" as="fetch" crossorigin fetchpriority="low">
+
   <style>
     html, body {
       margin: 0;
@@ -43,9 +48,85 @@
       overscroll-behavior: none;
       -webkit-tap-highlight-color: transparent;
     }
+
+    /* Lo que se ve mientras baja el juego. La primera vez son varios megas:
+       sin esto era una pantalla negra durante veinte segundos. */
+    #carga {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 32px;
+      background: #101418;
+      color: #f2f4f6;
+      font-family: system-ui, -apple-system, Roboto, sans-serif;
+      transition: opacity .25s;
+    }
+    #carga h1 { margin: 0 0 22px; font-size: 32px; line-height: 1.05; font-weight: 800; text-transform: uppercase; }
+    #carga .barra { height: 4px; max-width: 420px; overflow: hidden; background: #2a3038; }
+    #carga .barra i { display: block; width: 35%; height: 100%; background: #f08c4a; animation: carga 1.3s ease-in-out infinite alternate; }
+    #carga p { margin: 16px 0 0; max-width: 420px; font-size: 15px; line-height: 1.4; color: #a9b1ba; }
+    #carga button { display: none; align-self: flex-start; margin-top: 20px; padding: 14px 24px; border: 0; background: #f08c4a; color: #101418; font: inherit; font-weight: 700; }
+    #carga.fallo .barra { display: none; }
+    #carga.fallo button { display: block; }
+    @keyframes carga { from { transform: translateX(-20%); } to { transform: translateX(205%); } }
   </style>
 </head>
 <body>
+  <div id="carga" role="status">
+    <h1>American Basket Manager</h1>
+    <div class="barra"><i></i></div>
+    <p></p>
+    <button type="button" onclick="location.reload()"></button>
+  </div>
+
+  <script>
+    // Los textos de la carga van aquí porque los del juego
+    // (lib/i18n) aún no han llegado: son parte de lo que se descarga.
+    (function () {
+      var textos = {
+        es: ['Cargando el juego…', 'La primera vez tarda un poco. Las siguientes abre enseguida, también sin conexión.', 'No se ha podido descargar el juego. Comprueba la conexión.', 'Reintentar'],
+        en: ['Loading the game…', 'The first time takes a little while. After that it opens right away, even offline.', 'The game could not be downloaded. Check your connection.', 'Try again'],
+        de: ['Das Spiel wird geladen…', 'Beim ersten Mal dauert es etwas. Danach öffnet es sich sofort, auch offline.', 'Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung.', 'Erneut versuchen'],
+        fr: ['Chargement du jeu…', 'La première fois prend un peu de temps. Ensuite, il s’ouvre tout de suite, même hors ligne.', 'Impossible de télécharger le jeu. Vérifie ta connexion.', 'Réessayer'],
+        it: ['Caricamento del gioco…', 'La prima volta ci vuole un po’. Poi si apre subito, anche offline.', 'Impossibile scaricare il gioco. Controlla la connessione.', 'Riprova'],
+        pt: ['Carregando o jogo…', 'Na primeira vez demora um pouco. Depois abre na hora, mesmo sem conexão.', 'Não foi possível baixar o jogo. Verifique a conexão.', 'Tentar de novo'],
+        zh: ['正在加载游戏…', '首次加载需要一点时间。之后可立即打开，离线也能玩。', '无法下载游戏。请检查网络连接。', '重试']
+      };
+      var t = textos[(navigator.language || 'en').slice(0, 2)] || textos.en;
+      var carga = document.getElementById('carga');
+      var texto = carga.querySelector('p');
+      texto.textContent = t[0];
+      carga.querySelector('button').textContent = t[3];
+      // Solo si de verdad tarda: a quien ya lo tiene guardado le sobra.
+      var aviso = setTimeout(function () { texto.textContent = t[1]; }, 2500);
+
+      window.falloDeCarga = function () {
+        clearTimeout(aviso);
+        carga.className = 'fallo';
+        texto.textContent = t[2];
+      };
+      // Flutter no avisa si uno de sus ficheros no llega: se queda
+      // esperando. Los fallos de un <script> no suben por la página, así
+      // que hay que escucharlos en la bajada (el `true`).
+      function siFallaUnScript(e) {
+        if (e.target && e.target.tagName === 'SCRIPT') falloDeCarga();
+      }
+      window.addEventListener('error', siFallaUnScript, true);
+      window.addEventListener('unhandledrejection', falloDeCarga);
+
+      window.addEventListener('flutter-first-frame', function () {
+        window.removeEventListener('error', siFallaUnScript, true);
+        window.removeEventListener('unhandledrejection', falloDeCarga);
+        clearTimeout(aviso);
+        carga.style.opacity = 0;
+        carga.style.pointerEvents = 'none';
+        setTimeout(function () { carga.remove(); }, 300);
+      }, { once: true });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 
   <script>
@@ -54,11 +135,17 @@
     // que sin este registro la app no guardaría nada y en el metro no
     // arrancaría.
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function (e) {
-          console.warn('No se pudo registrar el service worker:', e);
-        });
-      });
+      // Con el juego ya en pantalla, no antes: guardarlo todo a la vez que
+      // arranca le quitaba la mitad de la conexión justo a quien entraba
+      // por primera vez. Quien ya lo tiene no lo nota: el navegador mira
+      // solo si hay versión nueva cada vez que se abre.
+      window.addEventListener('flutter-first-frame', function () {
+        setTimeout(function () {
+          navigator.serviceWorker.register('sw.js').catch(function (e) {
+            console.warn('No se pudo registrar el service worker:', e);
+          });
+        }, 4000);
+      }, { once: true });
     }
 
     // Almacenamiento persistente. Por defecto el navegador considera los

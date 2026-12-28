@@ -21,7 +21,14 @@
 //
 // Al subirla, el `activate` borra las cachés viejas y la nueva se llena de
 // cero, así que no quedan mezclados ficheros de dos compilaciones.
-const CACHE = 'manager-nba-v19';
+const CACHE = 'manager-nba-v20';
+
+const CARPETA_DE_CANVASKIT =
+  typeof ImageDecoder !== 'undefined' &&
+  typeof Intl.v8BreakIterator !== 'undefined' &&
+  typeof Intl.Segmenter !== 'undefined'
+    ? 'canvaskit/chromium/'
+    : 'canvaskit/';
 
 // Lo imprescindible para arrancar y jugar. Se descarga entero al instalar,
 // de una vez, para que baste con abrir el juego UNA vez con conexión.
@@ -38,21 +45,15 @@ const ESENCIALES = [
   // --no-web-resources-cdn): la de gstatic.com no se puede descargar sin
   // conexión, y sin ella la pantalla se queda en blanco.
   //
-  // VAN LAS DOS VARIANTES, y no es por si acaso. Flutter compila con
-  // `renderer: canvaskit` y elige en caliente: los navegadores basados en
-  // Chromium (Chrome, Edge, Android) piden `canvaskit/chromium/`, y el
-  // resto —Safari, o sea el iPhone— pide `canvaskit/` a secas. Como el
-  // service worker no sabe quién le va a tocar, guarda las dos.
-  //
-  // Aquí estaba el fallo que dejaba el juego inservible sin conexión:
-  // solo se guardaba la variante genérica, así que en Chrome y en Android
-  // el motor de dibujo NO estaba en la caché y la pantalla se quedaba en
-  // blanco. Se vio sirviendo el sitio en local y mirando qué pedía de
-  // verdad el navegador, no leyendo la lista.
-  'canvaskit/canvaskit.js',
-  'canvaskit/canvaskit.wasm',
-  'canvaskit/chromium/canvaskit.js',
-  'canvaskit/chromium/canvaskit.wasm',
+  // Va solo la variante que usa ESTE navegador. Flutter elige en caliente:
+  // los basados en Chromium (Chrome, Edge, Android) piden
+  // `canvaskit/chromium/`, y el resto —Safari, o sea el iPhone—
+  // `canvaskit/` a secas. Aquí se hace la misma comprobación que en
+  // `flutter.js`; guardar las dos eran 5-7 MB que nadie iba a usar. Si
+  // algún día no coincidieran, la buena se guarda igual la segunda vez que
+  // se abre el juego (regla de abajo: lo que se pide, se queda).
+  `${CARPETA_DE_CANVASKIT}canvaskit.js`,
+  `${CARPETA_DE_CANVASKIT}canvaskit.wasm`,
 
   // SQLite compilado a WebAssembly y su worker: son la base de datos.
   'sqlite3.wasm',
@@ -83,7 +84,7 @@ const ESENCIALES = [
   'assets/assets/data/camisetas_futuras.json',
 
   // Los 386 logos de patrocinadores NO van aquí, y es a propósito: son 4,7
-  // MB que dispararían la primera descarga de 17 a casi 22, y en una
+  // MB más de descarga, y en una
   // partida solo se miran cuatro por temporada. Los recoge la regla de
   // abajo —caché primero, red si falta— la primera vez que se abre la
   // pantalla de patrocinadores con conexión. Sin conexión y sin haberla
@@ -111,7 +112,10 @@ async function guardarLoQueFalte(cache) {
     ESENCIALES.map(async (ruta) => {
       if (await cache.match(ruta)) return;
       try {
-        await cache.add(new Request(ruta, {cache: 'reload'}));
+        // `no-cache` pregunta siempre al servidor si hay versión nueva, pero
+        // si lo que el navegador acaba de bajar para arrancar sigue siendo
+        // lo último, lo reutiliza. Con `reload` se bajaba todo dos veces.
+        await cache.add(new Request(ruta, {cache: 'no-cache'}));
       } catch (e) {
         fallidos.push(ruta);
       }
