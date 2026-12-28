@@ -30,6 +30,7 @@ class TextosIt extends Textos {
   String get nuevaPartida => 'Nuova partita';
   @override
   String get ajustes => 'Impostazioni';
+  String get volverASurtres => 'Torna a Surtres Studios';
   @override
   String get elegirEquipo => 'Scegli la tua squadra';
   @override

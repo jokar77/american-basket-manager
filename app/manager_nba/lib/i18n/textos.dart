@@ -110,6 +110,9 @@ abstract class Textos {
   // --- Menú de inicio ----------------------------------------------------
   String get nuevaPartida;
   String get ajustes;
+
+  /// Sale del juego hacia la web del estudio (solo si se vino de ella).
+  String get volverASurtres;
   String get elegirEquipo;
   String get sobrescribir;
   String get ranuraOcupada;

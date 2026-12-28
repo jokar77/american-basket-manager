@@ -25,6 +25,7 @@ import '../../i18n/textos.dart';
 import '../../shared/contraste.dart';
 import '../../shared/estilo.dart';
 import '../../shared/navegacion.dart';
+import '../../shared/web_de_surtres.dart';
 
 /// Qué tipo de partida se está empezando en una ranura vacía.
 enum _ModoPartida { franquicia, carrera }
@@ -608,6 +609,15 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
           builder: (context) => const AjustesScreen(),
         )),
       ),
+      if (paginaDeSurtres() != null) ...[
+        const SizedBox(height: 12),
+        BotonPerfilado(
+          texto: textos.volverASurtres,
+          icono: Icons.arrow_back,
+          color: e.texto,
+          onTap: _procesando ? null : volverASurtres,
+        ),
+      ],
     ];
   }
 
