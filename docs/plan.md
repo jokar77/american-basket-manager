@@ -5955,12 +5955,22 @@ para comparar: con el mismo equipo salen entre 50 y 70.
 - **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo
   equipo y nadie te echa. Los objetivos de la directiva, los despidos y las
   ofertas de otros clubes van en un modo aparte.
-- **Logros y retos** (falta que el usuario elija). Ya existen las marcas de
-  anillo y copa por equipo en el selector. Propuesto: unos 20 logros con su
-  pantalla (dos anillos seguidos, 65 victorias, anillo y copa el mismo año,
-  campeón con un jugador drafteado por ti), y después retos con condiciones
-  (salvar al peor equipo, sin traspasos, sin pasar del tope, solo menores de
-  25) y de colección (una conferencia entera, un anillo con cada estilo).
+- **Logros** (lista propuesta; las tres últimas las pidió el usuario).
+  Ganar: primer anillo, NBA Cup, doblete, dos anillos seguidos, tres
+  seguidos, diez en una partida. Temporada: 65 victorias, 74 victorias, 15
+  seguidas, ganar por 40. Playoffs: anillo desde el play-in, final 4-0,
+  final en el séptimo. Jugadores: campeón con una estrella drafteada por ti,
+  MVP propio, segunda ronda que llega a 85, tres premios el mismo año,
+  camiseta retirada. Despacho: del fondo al anillo en tres años, 20
+  temporadas. Y además: remontar un 3-1, y aparte un 3-0; draftear al
+  número 1; que alguien drafteado por ti entre en el Hall of Fame.
+- **Retos.** Con condiciones: salvar al peor equipo en cinco años, campeón
+  sin traspasos, sin pasar del tope, sin mayores de 25, con cinco titulares
+  de más de 32, sin nadie por encima de 88, con cinco titulares drafteados.
+  De colección: una conferencia, los 30 equipos, un anillo con cada estilo
+  de ataque. Propuesta pendiente de confirmar: que estén siempre activos,
+  como los logros, sin elegirlos al empezar, y poder fijar uno para ver el
+  progreso en el menú.
 - **Pantallas a mejorar** (el siguiente paso, ya acordado): traspasos,
   draft con confirmación y momentos clave con más emoción. Y en Premios, un
   icono propio para cada uno (MVP, defensor, rookie, más mejorado,
