@@ -30,6 +30,7 @@ class TextosDe extends Textos {
   String get nuevaPartida => 'Neues Spiel';
   @override
   String get ajustes => 'Einstellungen';
+  @override
   String get volverASurtres => 'Zurück zu Surtres Studios';
   @override
   String get elegirEquipo => 'Wähle dein Team';

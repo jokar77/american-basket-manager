@@ -38,6 +38,7 @@ class TextosZh extends Textos {
   String get nuevaPartida => '新游戏';
   @override
   String get ajustes => '设置';
+  @override
   String get volverASurtres => '返回 Surtres Studios';
   @override
   String get elegirEquipo => '选择你的球队';
