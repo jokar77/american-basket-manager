@@ -204,4 +204,65 @@ void main() {
     expect(find.text('AST'), findsWidgets);
     expect(find.text('REB'), findsWidgets);
   });
+
+  testWidgets('las opciones del evento llevan su pista de riesgo, sin números',
+      (WidgetTester tester) async {
+    final rng = Random(1);
+    await crearPartidaCarrera(db, identidad, random: rng);
+    await elegirOrganizacionJuvenil(
+        db, ofertasJuvenilesIniciales('ESP').first);
+    await pump(tester, (await leerPartidaCarrera(db))!);
+    await tester.tap(find.text('AVANZAR TEMPORADA'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Segura'), findsWidgets);
+    expect(find.textContaining(RegExp('rriesgada')), findsWidgets);
+    expect(find.textContaining('%'), findsNothing);
+  });
+
+  testWidgets('el botón de retirarse sale a los 33 y pide confirmación',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final rng = Random(5);
+    await crearPartidaCarrera(db, identidad, random: rng);
+    await elegirOrganizacionJuvenil(
+        db, ofertasJuvenilesIniciales('ESP').first);
+    for (var i = 0; i < edadDeDraft - edadInicialCarrera; i++) {
+      await avanzarTemporadaJuvenil(db, random: rng);
+    }
+    await entrarAlDraft(db, random: rng);
+    await avanzarTemporadaNba(db, random: rng);
+    await pump(tester, (await leerPartidaCarrera(db))!);
+    expect(find.text('Retirarme'), findsNothing);
+
+    final jugadorId = (await leerPartidaCarrera(db))!.jugadorId!;
+    await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
+        .write(const JugadoresCompanion(edad: Value(34)));
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, (await leerPartidaCarrera(db))!);
+
+    await tester.tap(find.text('Retirarme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SEGUIR JUGANDO'));
+    await tester.pumpAndSettle();
+    expect((await leerPartidaCarrera(db))!.fase, FaseCarrera.nba);
+
+    await tester.tap(find.text('Retirarme').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('RETIRARME'));
+    // El Salón de la Fama lee un asset, y eso es E/S de verdad: el reloj
+    // falso del test no la hace avanzar solo.
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.tap(find.text('CONTINUAR'));
+    await tester.pumpAndSettle();
+    expect((await leerPartidaCarrera(db))!.fase, FaseCarrera.retirado);
+    expect(find.text('AVANZAR TEMPORADA'), findsNothing);
+  });
 }

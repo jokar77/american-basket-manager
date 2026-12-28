@@ -12,6 +12,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../domain/modo_carrera_repository.dart'
+    show GravedadLesion, PuestoSeleccion, TorneoSeleccion, VeredictoDeCarrera;
 import 'textos_eventos.dart';
 
 export 'textos_eventos.dart' show TextosDeEventos, TextoDeEvento, TextoDeOpcion;
@@ -808,13 +810,42 @@ abstract class Textos {
   String get organizacionActualLabel;
 
   String get carreraRetiradaTitulo;
-  String draftResultadoMensaje(String equipo);
   String get entraEnHallDeLaFamaMensaje;
   String get noEntraEnHallDeLaFamaMensaje;
   String seRetiraMensaje(int edad);
   String cambioDeEquipoMensaje(String equipo);
   String get decisionDeEquipoTitulo;
   String quedarmeEnMiEquipoBtn(String equipo);
+
+  // --- Modo Carrera: playoffs, lesiones, selección y retirada -------------
+  String get premioMvpFinales;
+  String get riesgoSegura;
+  String get riesgoArriesgada;
+  String get riesgoMuyArriesgada;
+  String get situacionAspirante;
+  String get situacionPlayoffs;
+  String get situacionReconstruccion;
+  String get convocatoriaTitulo;
+  String get irConLaSeleccionBtn;
+  String get descansarVeranoBtn;
+  String get retirarmeBtn;
+  String get retirarmeConfirmacion;
+  String get seguirJugandoBtn;
+  String get gananciasLabel;
+  String get mejorMediaLabel;
+  String get puestoDraftLabel;
+  String draftPuestoMensaje(int puesto, String equipo);
+  String recordYPuesto(int victorias, int derrotas, int puesto);
+  String campeonDeLaLiga(String equipo);
+  String ptsEnPlayoffs(String puntos);
+  String convocatoriaMensaje(String torneo, int anio);
+  String temporadasYPartidos(int temporadas, int partidos);
+  String resultadoPlayoffs(int ronda);
+  String lesionDeCarrera(GravedadLesion gravedad, int partidos);
+  String lesionJuvenil(GravedadLesion gravedad);
+  String nombreDeTorneo(TorneoSeleccion torneo);
+  String nombreDePuesto(PuestoSeleccion puesto);
+  String nombreDeVeredicto(VeredictoDeCarrera veredicto);
 
   // --- Tienda: comprar la versión completa ----------------------------------
   String get comprarCompletaTitulo;

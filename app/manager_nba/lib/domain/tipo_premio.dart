@@ -20,7 +20,10 @@ enum TipoPremio {
   /// Solo lo concede el Modo Carrera — el modo Franquicia no simula el
   /// proceso de votación de los aficionados, así que ningún jugador de
   /// franquicia recibe este premio.
-  allStar;
+  allStar,
+
+  /// MVP de las Finales. También es solo del Modo Carrera.
+  mvpFinales;
 
   static TipoPremio desdeNombre(String nombre) {
     return TipoPremio.values.firstWhere((v) => v.name == nombre);

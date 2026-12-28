@@ -25,6 +25,7 @@ String _tituloPremio(BuildContext context, TipoPremio tipo) {
     TipoPremio.mvpRisingStars =>
       t(context).premioMvpRisingStars(t(context).risingStars),
     TipoPremio.allStar => t(context).allStar,
+    TipoPremio.mvpFinales => t(context).premioMvpFinales,
   };
 }
 

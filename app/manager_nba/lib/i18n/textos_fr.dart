@@ -1352,9 +1352,6 @@ class TextosFr extends Textos {
   @override
   String get carreraRetiradaTitulo => 'Carrière terminée';
   @override
-  String draftResultadoMensaje(String equipo) =>
-      'Tu as été sélectionné par $equipo.';
-  @override
   String get entraEnHallDeLaFamaMensaje => 'Tu entres au Hall of Fame !';
   @override
   String get noEntraEnHallDeLaFamaMensaje =>
@@ -1419,4 +1416,128 @@ class TextosFr extends Textos {
   @override
   String get avisoRanuraBloqueadaMensaje =>
       "Cet emplacement fait partie de la version complète : achète-la pour mener tes trois carrières en parallèle.";
+  @override
+  String get premioMvpFinales => 'MVP des Finales';
+  @override
+  String get riesgoSegura => 'Sûr';
+  @override
+  String get riesgoArriesgada => 'Risqué';
+  @override
+  String get riesgoMuyArriesgada => 'Très risqué';
+  @override
+  String get situacionAspirante => 'Candidat au titre';
+  @override
+  String get situacionPlayoffs => 'Équipe de playoffs';
+  @override
+  String get situacionReconstruccion => 'En reconstruction';
+  @override
+  String get convocatoriaTitulo => 'Appel en sélection';
+  @override
+  String get irConLaSeleccionBtn => 'Rejoindre la sélection';
+  @override
+  String get descansarVeranoBtn => 'Refuser et se reposer';
+  @override
+  String get retirarmeBtn => 'Prendre ma retraite';
+  @override
+  String get retirarmeConfirmacion => 'Tu raccroches ? Pas de retour en arrière.';
+  @override
+  String get seguirJugandoBtn => 'Continuer à jouer';
+  @override
+  String get gananciasLabel => 'Gains';
+  @override
+  String get mejorMediaLabel => 'Meilleure note';
+  @override
+  String get puestoDraftLabel => 'Draft';
+  @override
+  String draftPuestoMensaje(int puesto, String equipo) =>
+      '$equipo t\'a choisi en position $puesto de la draft.';
+  @override
+  String recordYPuesto(int victorias, int derrotas, int puesto) =>
+      '$victorias-$derrotas · n° $puesto de la conférence';
+  @override
+  String campeonDeLaLiga(String equipo) =>
+      'Champion : $equipo';
+  @override
+  String ptsEnPlayoffs(String puntos) =>
+      '$puntos points par match en playoffs';
+  @override
+  String convocatoriaMensaje(String torneo, int anio) =>
+      'Ton pays compte sur toi : $torneo $anio. Si tu y vas, tu attaqueras la saison plus fatigué ; si tu te reposes, plus frais.';
+  @override
+  String temporadasYPartidos(int temporadas, int partidos) =>
+      '$temporadas saisons · $partidos matchs';
+  @override
+  String resultadoPlayoffs(int ronda) => switch (ronda) {
+        0 =>
+          'Pas de playoffs',
+        1 =>
+          'Éliminés au premier tour',
+        2 =>
+          'Éliminés en demi-finale de conférence',
+        3 =>
+          'Éliminés en finale de conférence',
+        4 =>
+          'Finales perdues',
+        _ =>
+          'Champions NBA !',
+      };
+  @override
+  String lesionDeCarrera(GravedadLesion gravedad, int partidos) => switch (gravedad) {
+        GravedadLesion.leve =>
+          'Blessure légère : $partidos matchs manqués',
+        GravedadLesion.media =>
+          'Blessure sérieuse : $partidos matchs manqués',
+        GravedadLesion.grave =>
+          'Blessure grave : $partidos matchs manqués. Elle laissera des traces',
+      };
+  @override
+  String lesionJuvenil(GravedadLesion gravedad) => switch (gravedad) {
+        GravedadLesion.leve =>
+          'Une blessure légère t\'a arrêté quelques jours',
+        GravedadLesion.media =>
+          'Une blessure sérieuse t\'a coûté des mois',
+        GravedadLesion.grave =>
+          'Une blessure grave t\'a privé de presque toute l\'année',
+      };
+  @override
+  String nombreDeTorneo(TorneoSeleccion torneo) => switch (torneo) {
+        TorneoSeleccion.mundial =>
+          'Coupe du monde',
+        TorneoSeleccion.juegos =>
+          'Tournoi olympique',
+        TorneoSeleccion.eurobasket =>
+          'EuroBasket',
+        TorneoSeleccion.americup =>
+          'AmeriCup',
+        TorneoSeleccion.asiaCup =>
+          'Coupe d\'Asie',
+      };
+  @override
+  String nombreDePuesto(PuestoSeleccion puesto) => switch (puesto) {
+        PuestoSeleccion.oro =>
+          'Or',
+        PuestoSeleccion.plata =>
+          'Argent',
+        PuestoSeleccion.bronce =>
+          'Bronze',
+        PuestoSeleccion.cuarto =>
+          'Quatrième place',
+        PuestoSeleccion.cuartos =>
+          'Éliminés en quarts',
+        PuestoSeleccion.grupos =>
+          'Éliminés en phase de groupes',
+      };
+  @override
+  String nombreDeVeredicto(VeredictoDeCarrera veredicto) => switch (veredicto) {
+        VeredictoDeCarrera.leyenda =>
+          'Légende de la NBA',
+        VeredictoDeCarrera.estrella =>
+          'Star de la ligue',
+        VeredictoDeCarrera.titular =>
+          'Titulaire solide',
+        VeredictoDeCarrera.rotacion =>
+          'Joueur de rotation',
+        VeredictoDeCarrera.fondoDeArmario =>
+          'L\'espoir qui n\'a pas percé',
+      };
 }
