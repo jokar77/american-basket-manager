@@ -17,6 +17,7 @@ import '../../shared/campeon_dialog.dart';
 import '../allstar/allstar_screen.dart';
 import '../../domain/entrenadores_repository.dart';
 import '../../domain/eventos_narrativos_repository.dart';
+import '../logros/aviso_de_logros.dart';
 import '../mercado/agencia_libre_screen.dart';
 import '../mercado/entrenador_screen.dart';
 import '../temporada/evento_narrativo_dialog.dart';
@@ -339,6 +340,8 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
   if (context.mounted && !interrumpidoPorOferta) {
     await _avisarDeOfertasEntrantes(context, db, equipoUsuario);
   }
+
+  if (context.mounted) await celebrarLogros(context, db);
 
   // No hace falta avisar aquí de que la temporada regular terminó: quien
   // llama a esta función (CalendarioScreen, ResumenSimulacionScreen)

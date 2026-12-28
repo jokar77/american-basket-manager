@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/aviso_de_logros.dart';
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 
@@ -197,6 +198,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
         );
       }
     }
+    if (mounted) await celebrarLogros(context, widget.db);
   }
 
   Future<void> _simularPartidoDePlayoffs() => _simularPlayoffsYComprobarCampeon(

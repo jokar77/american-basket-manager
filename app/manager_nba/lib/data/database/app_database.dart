@@ -8,6 +8,8 @@ part 'app_database.g.dart';
 @DriftDatabase(tables: [
   Jugadores,
   Franquicia,
+  JugadoresDrafteados,
+  LogrosConseguidos,
   RotacionJugador,
   PartidosCalendario,
   EventosTemporada,
@@ -52,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 33;
+  int get schemaVersion => 34;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -210,6 +212,17 @@ class AppDatabase extends _$AppDatabase {
           if (from < 33) {
             await m.createTable(veranoEnCurso);
             await m.addColumn(draftEnCurso, draftEnCurso.elegidos);
+          }
+
+          // 34: el estilo de juego, el tutorial y los logros. Todo vacío:
+          // una partida en curso sigue jugando a lo que diga su entrenador,
+          // sin consejos y sin saber qué traspasos hizo.
+          if (from < 34) {
+            await m.addColumn(franquicia, franquicia.estilo);
+            await m.addColumn(franquicia, franquicia.tutorial);
+            await m.addColumn(franquicia, franquicia.traspasos);
+            await m.createTable(jugadoresDrafteados);
+            await m.createTable(logrosConseguidos);
           }
         },
       );

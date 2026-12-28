@@ -86,5 +86,7 @@ sim.EquipoPartido generarAlineacionAutomatica(
     nombre: nombreEquipo,
     jugadores: jugadoresEnPartido,
     entrenador: entrenador,
+    // Cada rival juega a lo que mejor le va a sus jugadores.
+    estilo: sim.EstiloDeJuego.recomendadoPara(jugadoresEnPartido),
   );
 }

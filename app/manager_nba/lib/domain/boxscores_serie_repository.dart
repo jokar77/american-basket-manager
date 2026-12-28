@@ -30,7 +30,9 @@ Future<List<sim.Boxscore>> leerBoxscoresDeSerie(
 }) async {
   final filas = await (db.select(db.boxscoresSerie)
         ..where((t) => t.origen.equals(origen) & t.serieId.equals(serieId))
-        ..orderBy([(t) => OrderingTerm.asc(t.fecha)]))
+        // La fecha solo guarda segundos: jugando la serie de un tirón
+        // empatan, y el orden lo da el id.
+        ..orderBy([(t) => OrderingTerm.asc(t.id)]))
       .get();
   return filas.map((f) => boxscoreDesdeJson(f.boxscoreJson)).toList();
 }

@@ -2,22 +2,26 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/aviso_de_logros.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/anuncios.dart';
 import '../../domain/draft_repository.dart';
 import '../../domain/nueva_temporada_repository.dart';
 import '../../domain/entrenadores_repository.dart';
+import '../../domain/tutorial_repository.dart';
 import '../../domain/verano_repository.dart';
 import '../../shared/estilo.dart';
 import '../mercado/agencia_libre_screen.dart';
 import '../mercado/entrenador_screen.dart';
 import '../mercado/renovaciones_screen.dart';
+import '../tutorial/consejo_tutorial.dart';
 import 'camisetas_nuevas_screen.dart';
 import 'draft_screen.dart';
 import 'hall_fama_screen.dart';
 import 'patrocinadores_screen.dart';
 import 'pretemporada_screen.dart';
 import 'retirados_screen.dart';
+import 'tarjeta_temporada_screen.dart';
 
 /// Cierra el año y arranca el siguiente: envejecimiento, retiradas, Hall of
 /// Fame, patrocinadores, renovaciones, draft, agencia libre y resumen de
@@ -127,6 +131,29 @@ Future<bool> _ejecutar(
   // lo juegas tú), y solo al final se genera la temporada nueva.
   var verano = await leerVeranoPendiente(db);
   if (verano == null) {
+    // Última ocasión de mirar los logros de este año: al cerrarlo, la
+    // plantilla y el cuadro ya son otros.
+    if (context.mounted) await celebrarLogros(context, db);
+    // La tarjeta del año, antes de cerrarlo: después ya no quedan ni las
+    // estadísticas ni el cuadro. Aquí "atrás" sí vale, que no se ha tocado
+    // nada todavía.
+    if (!context.mounted) return false;
+    final sigue = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (context) => ConsejoTutorial(
+        db: db,
+        paso: PasoTutorial.tarjeta,
+        child: TarjetaTemporadaScreen(
+          db: db,
+          equipoUsuario: equipoUsuario,
+          onContinuar: () {
+            if (ModalRoute.of(context)?.isCurrent ?? false) {
+              Navigator.of(context).pop(true);
+            }
+          },
+        ),
+      ),
+    ));
+    if (sigue != true || !context.mounted) return false;
     await cerrarTemporada(db);
     verano = (await leerVeranoPendiente(db))!;
   }
@@ -166,6 +193,9 @@ Future<bool> _ejecutar(
       return false;
     }
     await avanzarVerano(db, PasoDelVerano.camisetas);
+    if (!context.mounted) return false;
+    // Una camiseta tuya colgada, o alguien de tu draft en el Hall of Fame.
+    await celebrarLogros(context, db);
     if (!context.mounted) return false;
   }
 
@@ -207,10 +237,14 @@ Future<bool> _ejecutar(
   if (toca(PasoDelVerano.renovaciones)) {
     if (!await _paso(
         context,
-        (onContinuar) => RenovacionesScreen(
+        (onContinuar) => ConsejoTutorial(
               db: db,
-              equipoUsuario: equipoUsuario,
-              onContinuar: onContinuar,
+              paso: PasoTutorial.renovaciones,
+              child: RenovacionesScreen(
+                db: db,
+                equipoUsuario: equipoUsuario,
+                onContinuar: onContinuar,
+              ),
             ))) {
       return false;
     }
@@ -222,11 +256,17 @@ Future<bool> _ejecutar(
   if (toca(PasoDelVerano.draft)) {
     final rookies = await Navigator.of(context).push<List<RookieElegido>>(
       MaterialPageRoute(
-        builder: (context) => DraftScreen(db: db, equipoUsuario: equipoUsuario),
+        builder: (context) => ConsejoTutorial(
+          db: db,
+          paso: PasoTutorial.draft,
+          child: DraftScreen(db: db, equipoUsuario: equipoUsuario),
+        ),
       ),
     );
     if (rookies == null || !context.mounted) return false;
     resumen = await finalizarPretemporada(db, cierre, rookies);
+    if (!context.mounted) return false;
+    await celebrarLogros(context, db);
     if (!context.mounted) return false;
   }
 
@@ -278,10 +318,14 @@ Future<bool> _ejecutar(
   // 6) Cómo queda tu plantilla de cara al año nuevo.
   if (!await _paso(
       context,
-      (onContinuar) => PretemporadaScreen(
-            resumen: resumen!,
-            equipoUsuario: equipoUsuario,
-            onContinuar: onContinuar,
+      (onContinuar) => ConsejoTutorial(
+            db: db,
+            paso: PasoTutorial.pretemporada,
+            child: PretemporadaScreen(
+              resumen: resumen!,
+              equipoUsuario: equipoUsuario,
+              onContinuar: onContinuar,
+            ),
           ))) {
     return false;
   }

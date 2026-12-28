@@ -11,9 +11,14 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:sim_engine/sim_engine.dart'
+    show EstiloDeAtaque, EstiloDeDefensa, Mentalidad, Ritmo;
 
 import '../domain/modo_carrera_repository.dart'
     show GravedadLesion, PuestoSeleccion, TorneoSeleccion, VeredictoDeCarrera;
+import '../domain/tarjeta_temporada_repository.dart' show ResultadoEnPlayoffs;
+import '../domain/logros_repository.dart' show Logro, Medalla;
+import '../domain/tutorial_repository.dart' show PasoTutorial;
 import 'textos_eventos.dart';
 
 export 'textos_eventos.dart' show TextosDeEventos, TextoDeEvento, TextoDeOpcion;
@@ -884,4 +889,50 @@ abstract class Textos {
   /// El mensaje concreto del diálogo cuando lo que se ha tocado es una
   /// ranura de guardado bloqueada.
   String get avisoRanuraBloqueadaMensaje;
+
+  // --- Estilo de juego, tutorial y tarjeta de la temporada ---------------
+  String get estiloDeJuego;
+  String get estiloAutomatico;
+  String get estiloAutomaticoDetalle;
+  String get mentalidad;
+  String get ritmo;
+  String get encajaBien;
+  String get encajaNormal;
+  String get encajaMal;
+  String get tutorial;
+  String get tutorialPregunta;
+  String get tutorialPreguntaDetalle;
+  String get tutorialSi;
+  String get tutorialNo;
+  String get tutorialDejar;
+  String get tutorialSiguiente;
+  String get tuTemporada;
+  String get compartir;
+  String get noSePudoCompartir;
+  String get maximoAnotadorLabel;
+  String nombreMentalidad(Mentalidad valor);
+  String detalleMentalidad(Mentalidad valor);
+  String nombreEstiloAtaque(EstiloDeAtaque valor);
+  String detalleEstiloAtaque(EstiloDeAtaque valor);
+  String nombreEstiloDefensa(EstiloDeDefensa valor);
+  String detalleEstiloDefensa(EstiloDeDefensa valor);
+  String nombreRitmo(Ritmo valor);
+  String detalleRitmo(Ritmo valor);
+  String resultadoEnPlayoffsTexto(ResultadoEnPlayoffs valor);
+  String compartirTemporadaTexto(
+      String equipo, String temporada, int victorias, int derrotas);
+
+  /// El título y el texto de cada consejo del tutorial.
+  ({String titulo, String texto}) consejo(PasoTutorial paso);
+
+  String get logros;
+  String get logrosDetalle;
+
+  /// El aviso al conseguir uno ([n] == 1) o varios de golpe.
+  String logroConseguido(int n);
+  String nDeTotal(int llevas, int total);
+  String medalla(Medalla medalla);
+
+  /// Cómo se llama cada logro y qué hay que hacer.
+  ({String titulo, String texto}) logro(Logro logro);
 }

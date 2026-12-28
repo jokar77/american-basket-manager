@@ -1531,4 +1531,350 @@ class TextosPt extends Textos {
         VeredictoDeCarrera.fondoDeArmario =>
           'A promessa que não vingou',
       };
+
+  @override
+  String get estiloDeJuego => 'Estilo de jogo';
+  @override
+  String get estiloAutomatico => 'Automático';
+  @override
+  String get estiloAutomaticoDetalle => 'O time joga do jeito que melhor combina com a sua escalação em cada partida.';
+  @override
+  String get mentalidad => 'Mentalidade';
+  @override
+  String get ritmo => 'Ritmo';
+  @override
+  String get encajaBien => 'Combina com o seu time';
+  @override
+  String get encajaNormal => 'Não ajuda nem atrapalha';
+  @override
+  String get encajaMal => 'Não combina com o seu time';
+  @override
+  String get tutorial => 'Tutorial';
+  @override
+  String get tutorialPregunta => 'Quer o tutorial?';
+  @override
+  String get tutorialPreguntaDetalle => 'Você joga uma temporada de verdade e cada tela é explicada na primeira vez que você entra.';
+  @override
+  String get tutorialSi => 'Sim, com tutorial';
+  @override
+  String get tutorialNo => 'Não precisa';
+  @override
+  String get tutorialDejar => 'Sair do tutorial';
+  @override
+  String get tutorialSiguiente => 'Tutorial · siga por aqui';
+  @override
+  String get tuTemporada => 'Sua temporada';
+  @override
+  String get compartir => 'Compartilhar';
+  @override
+  String get noSePudoCompartir => 'Não foi possível compartilhar a imagem.';
+  @override
+  String get maximoAnotadorLabel => 'Cestinha';
+  @override
+  String nombreMentalidad(Mentalidad valor) => switch (valor) {
+        Mentalidad.defensiva => 'Defensiva',
+        Mentalidad.equilibrada => 'Equilibrada',
+        Mentalidad.ofensiva => 'Ofensiva',
+      };
+  @override
+  String detalleMentalidad(Mentalidad valor) => switch (valor) {
+        Mentalidad.defensiva => 'Você sofre menos pontos, mas também faz menos. Para times que defendem melhor do que atacam.',
+        Mentalidad.equilibrada => 'Nem fechado atrás nem todo aberto.',
+        Mentalidad.ofensiva => 'Você faz mais pontos, mas também sofre mais. Para times que atacam melhor do que defendem.',
+      };
+  @override
+  String nombreEstiloAtaque(EstiloDeAtaque valor) => switch (valor) {
+        EstiloDeAtaque.equilibrado => 'Equilibrado',
+        EstiloDeAtaque.triples => 'Bolas de três',
+        EstiloDeAtaque.interior => 'Jogo interno',
+        EstiloDeAtaque.estrella => 'Para a estrela',
+      };
+  @override
+  String detalleEstiloAtaque(EstiloDeAtaque valor) => switch (valor) {
+        EstiloDeAtaque.equilibrado => 'A bola roda sem procurar ninguém em especial.',
+        EstiloDeAtaque.triples => 'Os arremessadores mandam. É preciso bom arremesso de fora em toda a rotação.',
+        EstiloDeAtaque.interior => 'A bola vai para os alas-pivôs e pivôs. É preciso ter grandões que pontuem.',
+        EstiloDeAtaque.estrella => 'Tudo passa pela sua estrela do ataque. Funciona se for muito melhor que o resto.',
+      };
+  @override
+  String nombreEstiloDefensa(EstiloDeDefensa valor) => switch (valor) {
+        EstiloDeDefensa.equilibrada => 'Equilibrada',
+        EstiloDeDefensa.perimetro => 'Perímetro',
+        EstiloDeDefensa.interior => 'Garrafão',
+      };
+  @override
+  String detalleEstiloDefensa(EstiloDeDefensa valor) => switch (valor) {
+        EstiloDeDefensa.equilibrada => 'Defende igual fora e dentro.',
+        EstiloDeDefensa.perimetro => 'Pressão nos arremessadores. É preciso ter bons defensores de perímetro.',
+        EstiloDeDefensa.interior => 'O garrafão fica fechado. É preciso ter grandões que defendam.',
+      };
+  @override
+  String nombreRitmo(Ritmo valor) => switch (valor) {
+        Ritmo.lento => 'Lento',
+        Ritmo.normal => 'Normal',
+        Ritmo.rapido => 'Rápido',
+      };
+  @override
+  String detalleRitmo(Ritmo valor) => switch (valor) {
+        Ritmo.lento => 'Menos posses e pernas mais descansadas. Bom para veteranos.',
+        Ritmo.normal => 'O ritmo de sempre.',
+        Ritmo.rapido => 'Mais posses e mais pontos para todos, mas os titulares cansam antes. Para times jovens.',
+      };
+  @override
+  String resultadoEnPlayoffsTexto(ResultadoEnPlayoffs valor) => switch (valor) {
+        ResultadoEnPlayoffs.pendiente => 'Sem terminar',
+        ResultadoEnPlayoffs.fuera => 'Fora dos playoffs',
+        ResultadoEnPlayoffs.playIn => 'Eliminação no play-in',
+        ResultadoEnPlayoffs.primeraRonda => 'Primeira rodada',
+        ResultadoEnPlayoffs.semifinales => 'Semifinais de conferência',
+        ResultadoEnPlayoffs.finalConferencia => 'Final de conferência',
+        ResultadoEnPlayoffs.finalista => 'Vice-campeonato',
+        ResultadoEnPlayoffs.campeon => 'Campeões',
+      };
+  @override
+  String compartirTemporadaTexto(
+          String equipo, String temporada, int victorias, int derrotas) =>
+      'Resultado: $victorias-$derrotas com $equipo em $temporada. Você faz melhor?';
+  @override
+  ({String titulo, String texto}) consejo(PasoTutorial paso) => switch (paso) {
+        PasoTutorial.elegirEquipo => (
+            titulo: 'Escolha seu time',
+            texto: 'A nota mostra a força de cada um. Com um time bom você briga pelo anel já; com um fraco terá que construir aos poucos. Aqui a presidência é sua: ninguém pode te demitir.'
+          ),
+        PasoTutorial.alineacion => (
+            titulo: 'Sua escalação',
+            texto: 'Cada posição tem um titular e um reserva. Use o botão de escalação automática para começar rápido e mude o que quiser. Depois de 34 minutos os jogadores cansam. Embaixo você escolhe suas estrelas e o sexto homem.'
+          ),
+        PasoTutorial.estilo => (
+            titulo: 'Como seu time joga',
+            texto: 'Nenhum estilo é melhor que outro: depende dos seus jogadores. A marca em cada opção diz se combina com o seu elenco. Se não quiser complicar, deixe em Automático.'
+          ),
+        PasoTutorial.patrocinadores => (
+            titulo: 'Patrocinadores',
+            texto: 'Todo verão você escolhe quem coloca dinheiro. O que derem se soma ao que você pode gastar em salários.'
+          ),
+        PasoTutorial.menu => (
+            titulo: 'Seu escritório',
+            texto: 'Daqui você comanda o time todo. Em cima vê como está indo e quanto paga em salários. Vou indicar por onde seguir, mas entre onde quiser: cada tela se explica na primeira vez.'
+          ),
+        PasoTutorial.entrenador => (
+            titulo: 'O técnico',
+            texto: 'Ajuda no ataque, na defesa ou no crescimento dos jovens. Você pode trocar, mas o salário sai do mesmo dinheiro dos jogadores.'
+          ),
+        PasoTutorial.clasificacion => (
+            titulo: 'A classificação',
+            texto: 'Os seis primeiros de cada conferência vão direto aos playoffs. Do sétimo ao décimo disputam as duas últimas vagas no play-in.'
+          ),
+        PasoTutorial.traspasos => (
+            titulo: 'As trocas',
+            texto: 'Escolha um time, o que dá e o que pede. Os salários precisam bater e cada time quer coisas diferentes: uns buscam jovens e escolhas do draft, outros querem ganhar já. O mercado fecha em fevereiro.'
+          ),
+        PasoTutorial.ofertas => (
+            titulo: 'Ofertas recebidas',
+            texto: 'Quando outro time quiser um dos seus jogadores, aparece aqui. Você pode aceitar, recusar ou pedir outra coisa em troca.'
+          ),
+        PasoTutorial.agenciaLibre => (
+            titulo: 'Agentes livres',
+            texto: 'Aqui estão os jogadores sem time. Serve para tapar um buraco ou uma lesão longa, se ainda houver vaga e dinheiro para salários.'
+          ),
+        PasoTutorial.calendario => (
+            titulo: 'O calendário',
+            texto: 'É aqui que se joga. Vá jogo a jogo ou avance vários de uma vez. Se surgir algo importante, como uma lesão ou uma oferta, você recebe um aviso e decide.'
+          ),
+        PasoTutorial.nbaCup => (
+            titulo: 'A copa',
+            texto: 'Alguns jogos do começo da temporada também valem para a copa. Os melhores avançam ao mata-mata e disputam um título à parte.'
+          ),
+        PasoTutorial.allStar => (
+            titulo: 'O All-Star',
+            texto: 'Em fevereiro jogam os melhores de cada conferência. Aqui você acompanha a votação e, depois, o resultado do jogo.'
+          ),
+        PasoTutorial.resumen => (
+            titulo: 'O resumo',
+            texto: 'Seus números do ano: sequências, melhor e pior jogo e as estatísticas de cada jogador. Veja quem rende antes de renovar ou trocar.'
+          ),
+        PasoTutorial.premios => (
+            titulo: 'Os prêmios',
+            texto: 'O MVP e os outros prêmios da temporada regular. Dão prestígio, mas o que conta começa agora: os playoffs.'
+          ),
+        PasoTutorial.playoffs => (
+            titulo: 'Os playoffs',
+            texto: 'Séries melhor de sete: vence quem chegar primeiro a quatro. Você pode ir jogo a jogo. Antes de começar, confira a escalação por causa das lesões.'
+          ),
+        PasoTutorial.legado => (
+            titulo: 'O legado',
+            texto: 'A história do seu clube: lendas, camisas aposentadas e recordes. O que você ganhar fica aqui para sempre.'
+          ),
+        PasoTutorial.tarjeta => (
+            titulo: 'Fim da temporada',
+            texto: 'Este é o seu ano em uma imagem, pronta para mandar para quem quiser. Depois vem o verão: renovações, draft e contratações.'
+          ),
+        PasoTutorial.renovaciones => (
+            titulo: 'As renovações',
+            texto: 'O contrato destes jogadores está acabando. Quem não renovar sai de graça. Não precisa ficar com todos: guarde dinheiro para quem importa de verdade.'
+          ),
+        PasoTutorial.draft => (
+            titulo: 'O draft',
+            texto: 'Os melhores jovens, por turnos: os piores times escolhem antes. Olhe o potencial além da nota, porque eles levam alguns anos para chegar ao topo.'
+          ),
+        PasoTutorial.pretemporada => (
+            titulo: 'Você já sabe jogar',
+            texto: 'Assim fica seu time para o ano novo. O tutorial acaba aqui: agora é com você. Boa sorte!'
+          ),
+      };
+
+  @override
+  String get logros => 'Conquistas';
+  @override
+  String get logrosDetalle => 'Medalhas pelo que você fizer em qualquer jogo salvo';
+  @override
+  String logroConseguido(int n) =>
+      n == 1 ? 'Conquista desbloqueada!' : 'Conquistas desbloqueadas!';
+  @override
+  String nDeTotal(int llevas, int total) => '$llevas de $total';
+  @override
+  String medalla(Medalla medalla) => switch (medalla) {
+        Medalla.bronce => 'Bronze',
+        Medalla.plata => 'Prata',
+        Medalla.oro => 'Ouro',
+      };
+  @override
+  ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
+        Logro.copero => (
+            titulo: 'Especialista em copas',
+            texto: 'Ganhe a NBA Cup'
+          ),
+        Logro.primerAnillo => (
+            titulo: 'Primeiro anel',
+            texto: 'Ganhe a NBA'
+          ),
+        Logro.bicampeon => (
+            titulo: 'Bicampeonato',
+            texto: 'Ganhe dois anéis seguidos'
+          ),
+        Logro.doblete => (
+            titulo: 'Dobradinha',
+            texto: 'Ganhe a NBA e a NBA Cup no mesmo ano'
+          ),
+        Logro.dinastia => (
+            titulo: 'Dinastia',
+            texto: 'Ganhe três anéis seguidos'
+          ),
+        Logro.leyenda => (
+            titulo: 'Lenda',
+            texto: 'Ganhe dez anéis no mesmo jogo salvo'
+          ),
+        Logro.apisonadora => (
+            titulo: 'Rolo compressor',
+            texto: 'Vença 65 jogos de temporada regular'
+          ),
+        Logro.imparable => (
+            titulo: 'Imparável',
+            texto: 'Vença 15 jogos seguidos'
+          ),
+        Logro.paliza => (
+            titulo: 'Goleada',
+            texto: 'Vença um jogo por 40 pontos ou mais'
+          ),
+        Logro.historico => (
+            titulo: 'Histórico',
+            texto: 'Vença 74 jogos: ninguém fez isso na NBA real'
+          ),
+        Logro.escoba => (
+            titulo: 'Varrida',
+            texto: 'Vença as Finais por 4-0'
+          ),
+        Logro.alLimite => (
+            titulo: 'No limite',
+            texto: 'Vença as Finais no jogo 7'
+          ),
+        Logro.remontada => (
+            titulo: 'Virada',
+            texto: 'Vença uma série que perdia por 3-1, como Cleveland em 2016'
+          ),
+        Logro.milagro => (
+            titulo: 'Milagre',
+            texto: 'Vença uma série que perdia por 3-0: ninguém fez isso na NBA real'
+          ),
+        Logro.desdeElBarro => (
+            titulo: 'Do fundo do poço',
+            texto: 'Ganhe o anel entrando pelo play-in'
+          ),
+        Logro.numeroUno => (
+            titulo: 'Número 1',
+            texto: 'Faça a primeira escolha do draft'
+          ),
+        Logro.fabricaDeMvp => (
+            titulo: 'Fábrica de MVP',
+            texto: 'Tenha o MVP da temporada no seu time'
+          ),
+        Logro.alTecho => (
+            titulo: 'No teto do ginásio',
+            texto: 'Aposente a camisa de alguém do seu time'
+          ),
+        Logro.hechoEnCasa => (
+            titulo: 'Feito em casa',
+            texto: 'Ganhe o anel com uma estrela que você escolheu no draft'
+          ),
+        Logro.roboDelDraft => (
+            titulo: 'Roubo do draft',
+            texto: 'Uma escolha sua de segunda rodada chega ao nível 85'
+          ),
+        Logro.llenoDePremios => (
+            titulo: 'Estante cheia',
+            texto: 'Ganhe três prêmios individuais no mesmo ano'
+          ),
+        Logro.ojoDeLeyenda => (
+            titulo: 'Olho de lenda',
+            texto: 'Alguém que você escolheu no draft entra no Hall of Fame'
+          ),
+        Logro.delFondoALaCima => (
+            titulo: 'Do fundo ao topo',
+            texto: 'Ganhe o anel no máximo três anos depois de ficar entre os cinco piores'
+          ),
+        Logro.todaUnaVida => (
+            titulo: 'Uma vida inteira',
+            texto: 'Complete 20 temporadas com o mesmo time'
+          ),
+        Logro.sinTraspasos => (
+            titulo: 'Sem trocas',
+            texto: 'Ganhe o anel sem ter feito nenhuma troca no jogo salvo'
+          ),
+        Logro.ultimaBala => (
+            titulo: 'Última bala',
+            texto: 'Ganhe o anel com cinco titulares acima de 32 anos'
+          ),
+        Logro.sinEstrellas => (
+            titulo: 'Sem estrelas',
+            texto: 'Ganhe o anel sem ninguém acima do nível 88'
+          ),
+        Logro.guarderia => (
+            titulo: 'Jardim de infância',
+            texto: 'Ganhe o anel sem ninguém acima de 25 anos na rotação'
+          ),
+        Logro.ahorrador => (
+            titulo: 'Mão fechada',
+            texto: 'Ganhe o anel sem passar do teto salarial'
+          ),
+        Logro.soloCantera => (
+            titulo: 'Só da casa',
+            texto: 'Ganhe o anel com cinco titulares que você escolheu no draft'
+          ),
+        Logro.maestroTactico => (
+            titulo: 'Mestre tático',
+            texto: 'Ganhe um anel com cada estilo de ataque'
+          ),
+        Logro.reyDelEste => (
+            titulo: 'Domínio do Leste',
+            texto: 'Ganhe o anel com os 15 times do Leste'
+          ),
+        Logro.reyDelOeste => (
+            titulo: 'Domínio do Oeste',
+            texto: 'Ganhe o anel com os 15 times do Oeste'
+          ),
+        Logro.losTreinta => (
+            titulo: 'Os 30',
+            texto: 'Ganhe a NBA e a NBA Cup com os 30 times'
+          ),
+      };
 }

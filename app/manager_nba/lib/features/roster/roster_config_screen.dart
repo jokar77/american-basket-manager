@@ -4,6 +4,7 @@ import 'package:sim_engine/sim_engine.dart' as sim;
 
 import '../../data/database/app_database.dart';
 import '../../domain/calendario_repository.dart';
+import '../../domain/estilo_repository.dart';
 import '../../domain/franquicia_repository.dart';
 import '../../domain/lesiones_repository.dart';
 import '../../domain/picks_repository.dart';
@@ -14,6 +15,7 @@ import '../../shared/contraste.dart';
 import '../../shared/estilo.dart';
 import '../../shared/icono_lesion.dart';
 import '../../shared/medias_jugador.dart';
+import 'estilo_sheet.dart';
 
 /// El color del sexto hombre en el selector de roles: distinto del naranja
 /// de ataque y el azul de defensa, para que los tres se distingan de un
@@ -62,6 +64,9 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
   int? _estrellaAtaqueId;
   int? _estrellaDefensaId;
   int? _sextoHombreId;
+
+  /// Null: decide el entrenador.
+  sim.EstiloDeJuego? _estiloDeJuego;
   bool _cargandoRotacionPrevia = true;
   Map<int, Lesion> _lesionados = {};
   Map<int, EstadisticasTemporadaJugadorData> _stats = {};
@@ -96,6 +101,7 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
         if (idsDeEstaPlantilla.contains(s.jugadorId)) s.jugadorId: s,
     };
 
+    _estiloDeJuego = await leerEstilo(widget.db);
     final rotacionPrevia = await leerRotacion(widget.db);
     for (final fila in rotacionPrevia) {
       // Salvaguarda: si por lo que sea quedó guardada una rotación de otro
@@ -420,6 +426,22 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
     widget.onGuardado();
   }
 
+  /// La rotación que hay en pantalla, guardada o no, como la ve el motor.
+  List<sim.JugadorEnPartido> _rotacionEnPista(Map<int, Jugador> porId) => [
+        for (final MapEntry(key: puesto, value: a) in _asignaciones.entries)
+          for (final (id, minutos) in [
+            (a.titularId, a.minutosTitular),
+            (a.suplenteId, a.minutosSuplente),
+          ])
+            if (porId[id] case final jugador?)
+              jugadorEnPartidoDesde(
+                jugador,
+                puesto,
+                minutos,
+                esEstrellaAtaque: id == _estrellaAtaqueId,
+              ),
+      ];
+
   Future<void> _verPicks() async {
     final picks = await picksDe(widget.db, widget.equipo);
     if (!mounted) return;
@@ -525,6 +547,22 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
                 color: acento,
                 onTap: () => _alinearAutomaticamente(plantilla),
                 alto: 46,
+              ),
+              const SizedBox(height: 8),
+              BotonPerfilado(
+                icono: Icons.tune,
+                texto: '${t(context).estiloDeJuego}: '
+                    '${resumenDeEstilo(t(context), _estiloDeJuego)}',
+                color: acento,
+                // Con las cuatro cosas cambiadas ocupa dos líneas.
+                alto: _estiloDeJuego == null ? 46 : 60,
+                onTap: () => elegirEstilo(
+                  context,
+                  db: widget.db,
+                  estilo: _estiloDeJuego,
+                  jugadores: _rotacionEnPista(jugadoresPorId),
+                  onCambio: (nuevo) => setState(() => _estiloDeJuego = nuevo),
+                ),
               ),
               const SizedBox(height: 12),
               // La fila de cinco columnas no depende del tramo de pantalla

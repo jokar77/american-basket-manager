@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/logros_screen.dart';
+import '../../domain/tutorial_repository.dart';
+import '../tutorial/consejo_tutorial.dart';
 import '../../data/database/app_database.dart';
 import '../../data/importer/entrenadores_importer.dart';
 import '../../data/importer/jugadores_importer.dart';
@@ -57,6 +60,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
   /// usa para nueva partida — al continuar o borrar, el modo de la ranura
   /// ya está decidido por lo que haya dentro.
   _ModoPartida _modoParaEmpezar = _ModoPartida.franquicia;
+  bool _conTutorial = false;
 
   @override
   void initState() {
@@ -212,11 +216,36 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
   /// El primer paso de empezar: qué se quiere jugar, directamente en el
   /// menú principal (no detrás de un "Nueva partida" genérico) — franquicia
   /// y carrera son dos juegos distintos desde la primera pantalla.
-  void _elegirModoNuevaPartida(_ModoPartida modo) {
+  void _elegirModoNuevaPartida(_ModoPartida modo, {bool conTutorial = false}) {
     setState(() {
       _modoParaEmpezar = modo;
+      _conTutorial = conTutorial;
       _vista = _Vista.empezar;
     });
+  }
+
+  /// La primera partida de todas: se pregunta si se quiere tutorial. Quien
+  /// ya tiene alguna lo encuentra en el menú, sin que se le pregunte.
+  Future<void> _primeraFranquicia() async {
+    final quiere = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t(context).tutorialPregunta),
+        content: Text(t(context).tutorialPreguntaDetalle),
+        actions: [
+          BotonDialogoSecundario(
+            texto: t(context).tutorialNo,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          BotonDialogoPrincipal(
+            texto: t(context).tutorialSi,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (quiere == null || !mounted) return;
+    _elegirModoNuevaPartida(_ModoPartida.franquicia, conTutorial: quiere);
   }
 
   /// El estreno del Modo Carrera: crear identidad, elegir organización
@@ -375,6 +404,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     var equipoElegido = false;
     var haEntradoAlHub = false;
     var selectorCerrado = false;
+    var conTutorial = _conTutorial;
 
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (context) => TeamSelectorScreen(
@@ -386,40 +416,49 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
           if (equipoElegido) return;
           equipoElegido = true;
           await crearFranquicia(db, equipo);
+          if (conTutorial) await empezarTutorial(db);
           if (!context.mounted) return;
           Navigator.of(context).pushReplacement(MaterialPageRoute(
-            builder: (context) => RosterConfigScreen(
+            builder: (context) => ConsejoTutorial(
               db: db,
-              equipo: equipo,
-              esConfiguracionInicial: true,
-              onGuardado: () {
-                // Los patrocinadores se eligen también el primer año, antes
-                // de entrar al menú: es la misma decisión de pretemporada
-                // que se repite cada cambio de temporada (ver
-                // cambio_de_temporada.dart), solo que aquí no hay cierre de
-                // año del que colgarse.
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (context) => PatrocinadoresScreen(
-                    db: db,
-                    equipoUsuario: equipo,
-                    onContinuar: () {
-                      if (haEntradoAlHub) return;
-                      haEntradoAlHub = true;
-                      Navigator.of(context)
-                          .pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              settings: const RouteSettings(
-                                  name: RutasPrincipales.hub),
-                              builder: (context) =>
-                                  HomeHubScreen(db: db, equipo: equipo),
-                            ),
-                            (route) => route.isFirst,
-                          )
-                          .then((_) => sesionTerminada.complete());
-                    },
-                  ),
-                ));
-              },
+              paso: PasoTutorial.alineacion,
+              child: RosterConfigScreen(
+                db: db,
+                equipo: equipo,
+                esConfiguracionInicial: true,
+                onGuardado: () {
+                  // Los patrocinadores se eligen también el primer año, antes
+                  // de entrar al menú: es la misma decisión de pretemporada
+                  // que se repite cada cambio de temporada (ver
+                  // cambio_de_temporada.dart), solo que aquí no hay cierre de
+                  // año del que colgarse.
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (context) => ConsejoTutorial(
+                      db: db,
+                      paso: PasoTutorial.patrocinadores,
+                      child: PatrocinadoresScreen(
+                        db: db,
+                        equipoUsuario: equipo,
+                        onContinuar: () {
+                          if (haEntradoAlHub) return;
+                          haEntradoAlHub = true;
+                          Navigator.of(context)
+                              .pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  settings: const RouteSettings(
+                                      name: RutasPrincipales.hub),
+                                  builder: (context) =>
+                                      HomeHubScreen(db: db, equipo: equipo),
+                                ),
+                                (route) => route.isFirst,
+                              )
+                              .then((_) => sesionTerminada.complete());
+                        },
+                      ),
+                    ),
+                  ));
+                },
+              ),
             ),
           )).then((_) {
             if (haEntradoAlHub) return;
@@ -434,6 +473,11 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
       selectorCerrado = true;
       if (!equipoElegido) sesionTerminada.complete();
     });
+
+    // Todavía no hay partida donde apuntar este consejo, así que va suelto.
+    if (conTutorial && mounted) {
+      conTutorial = await mostrarConsejo(context, PasoTutorial.elegirEquipo);
+    }
 
     await sesionTerminada.future;
     await cerrarSlot(db);
@@ -597,9 +641,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
           texto: textos.modoFranquiciaOpcion,
           icono: Icons.add,
           color: e.marca,
-          onTap: _procesando
-              ? null
-              : () => _elegirModoNuevaPartida(_ModoPartida.franquicia),
+          onTap: _procesando ? null : _primeraFranquicia,
         ),
         const SizedBox(height: 12),
         BotonPerfilado(
@@ -622,6 +664,25 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
               : () => setState(() => _vista = _Vista.cargar),
         ),
       ],
+      const SizedBox(height: 12),
+      BotonPerfilado(
+        texto: textos.tutorial,
+        icono: Icons.school,
+        color: e.texto,
+        onTap: _procesando
+            ? null
+            : () => _elegirModoNuevaPartida(_ModoPartida.franquicia,
+                conTutorial: true),
+      ),
+      const SizedBox(height: 12),
+      BotonPerfilado(
+        texto: textos.logros,
+        icono: Icons.workspace_premium,
+        color: e.texto,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (context) => const LogrosScreen(),
+        )),
+      ),
       const SizedBox(height: 12),
       BotonPerfilado(
         texto: textos.ajustes,

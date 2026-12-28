@@ -14,6 +14,7 @@ import 'forma_repository.dart';
 import 'jugador_mapping.dart';
 import 'lesiones_repository.dart';
 import 'picks_repository.dart';
+import 'estilo_repository.dart';
 import 'posiciones.dart';
 
 // Media docena de sitios usan `posicionesEquipo` a través de este
@@ -141,6 +142,7 @@ Future<void> nuevaFranquicia(AppDatabase db) async {
           ..where((t) => t.jugadorId.isBiggerOrEqualValue(0)))
         .go();
     await db.delete(db.draftEnCurso).go();
+    await db.delete(db.jugadoresDrafteados).go();
     await db.delete(db.picksDraft).go();
     await db.delete(db.ofertasTraspaso).go();
     await db.delete(db.veranoEnCurso).go();
@@ -196,7 +198,14 @@ Future<void> crearFranquicia(AppDatabase db, String equipo) async {
 
   await db.transaction(() async {
     await db.into(db.franquicia).insertOnConflictUpdate(
-          FranquiciaCompanion.insert(id: const Value(0), equipo: equipo),
+          FranquiciaCompanion.insert(
+            id: const Value(0),
+            equipo: equipo,
+            // Lo que hubiera elegido con otro equipo antes de volver atrás.
+            estilo: const Value(null),
+            tutorial: const Value(null),
+            traspasos: const Value(0),
+          ),
         );
 
     await db.delete(db.partidosCalendario).go();
@@ -458,7 +467,7 @@ bool rotacionEstaCompleta(List<RotacionJugadorData> filas) {
   return true;
 }
 
-sim.JugadorEnPartido _jugadorEnPartidoDesde(
+sim.JugadorEnPartido jugadorEnPartidoDesde(
   Jugador jugadorRow,
   String posicionAsignada,
   int minutos, {
@@ -523,7 +532,7 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
     bool esEstrellaDefensa = false,
     bool esSextoHombre = false,
   }) {
-    return _jugadorEnPartidoDesde(
+    return jugadorEnPartidoDesde(
       jugadorRow,
       posicion,
       minutos,
@@ -664,5 +673,7 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
     nombre: equipoUsuario,
     jugadores: jugadoresEnPartido,
     entrenador: await entrenadorEnPartidoDe(db, equipoUsuario),
+    estilo: await leerEstilo(db) ??
+        sim.EstiloDeJuego.recomendadoPara(jugadoresEnPartido),
   );
 }

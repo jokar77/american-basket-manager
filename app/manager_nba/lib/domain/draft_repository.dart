@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../data/database/app_database.dart';
 import 'curva_estadisticas.dart';
 import 'equipos_especiales.dart';
+import 'franquicia_repository.dart' show leerEquipoFranquicia;
 import 'picks_repository.dart';
 import 'posiciones.dart';
 import 'salarios.dart';
@@ -448,6 +449,11 @@ Future<RookieElegido?> elegirEnDraft(AppDatabase db, int jugadorId) async {
         '${estado.indice + 1}:$jugadorId',
       ].join(',')),
     ));
+    if (equipo == await leerEquipoFranquicia(db)) {
+      await db.into(db.jugadoresDrafteados).insertOnConflictUpdate(
+          JugadoresDrafteadosCompanion.insert(
+              jugadorId: Value(jugadorId), numero: estado.indice + 1));
+    }
   });
 
   return RookieElegido(

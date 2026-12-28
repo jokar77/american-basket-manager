@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/aviso_de_logros.dart';
+import '../logros/logros_screen.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/campeones_repository.dart';
 import '../../domain/conferencias.dart';
@@ -27,6 +29,8 @@ import '../playoffs/playoffs_screen.dart';
 import '../premios/premios_screen.dart';
 import '../roster/roster_config_screen.dart';
 import '../temporada/cambio_de_temporada.dart';
+import '../../domain/tutorial_repository.dart';
+import '../tutorial/consejo_tutorial.dart';
 import '../temporada/evento_narrativo_dialog.dart';
 import '../temporada/legado_screen.dart';
 import '../temporada/resumen_temporada_screen.dart';
@@ -120,6 +124,9 @@ class _EstadoDelHub {
   /// no se enseña, igual que la de efectos de vestuario cuando está vacía.
   final _ProximoPartido? proximoPartido;
 
+  /// Lo ya explicado, o null si no hay tutorial.
+  final Set<PasoTutorial>? tutorial;
+
   const _EstadoDelHub({
     required this.temporadaCompleta,
     required this.copaSembrada,
@@ -137,6 +144,7 @@ class _EstadoDelHub {
     this.entrenador,
     this.mediaEntrenador = 0,
     this.proximoPartido,
+    this.tutorial,
   });
 
   static const vacio = _EstadoDelHub(
@@ -169,6 +177,9 @@ class _Destino {
   /// Contador que se pinta a la derecha (ofertas sin resolver).
   final String? insignia;
 
+  /// El consejo del tutorial que explica esta pantalla.
+  final PasoTutorial? paso;
+
   const _Destino({
     required this.icono,
     required this.color,
@@ -177,6 +188,7 @@ class _Destino {
     required this.onTap,
     this.bloqueado = false,
     this.insignia,
+    this.paso,
   });
 }
 
@@ -256,6 +268,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
       entrenador: entrenador?.nombreFicticio,
       mediaEntrenador: entrenador == null ? 0 : mediaDe(entrenador),
       proximoPartido: proximoPartido,
+      tutorial: await leerTutorial(widget.db),
     );
   }
 
@@ -297,16 +310,24 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   Future<void> _retomarVerano() async {
     final hecho =
         await retomarCambioDeTemporada(context, widget.db, widget.equipo);
+    if (mounted) await celebrarLogros(context, widget.db);
     if (!mounted || !hecho) return;
     setState(() {
       _estadoFuture = _cargarEstado();
     });
   }
 
-  void _abrir(Widget Function(BuildContext) constructor, {RouteSettings? ruta}) {
+  void _abrir(
+    Widget Function(BuildContext) constructor, {
+    RouteSettings? ruta,
+    PasoTutorial? paso,
+  }) {
     Navigator.of(context).push(MaterialPageRoute(
       settings: ruta,
-      builder: constructor,
+      builder: paso == null
+          ? constructor
+          : (context) => ConsejoTutorial(
+              db: widget.db, paso: paso, child: constructor(context)),
     ));
   }
 
@@ -317,6 +338,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
           random: widget.random,
         ),
         ruta: const RouteSettings(name: RutasPrincipales.calendario),
+        paso: PasoTutorial.calendario,
       );
 
   /// Los cuatro sitios donde entras cada día. Van como fichas grandes: si
@@ -327,6 +349,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     final textos = t(context);
     return [
       _Destino(
+        paso: PasoTutorial.calendario,
         icono: Icons.calendar_month,
         color: const Color(0xFF3D7BFF),
         titulo: textos.calendario,
@@ -334,6 +357,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         onTap: _abrirCalendario,
       ),
       _Destino(
+        paso: PasoTutorial.alineacion,
         icono: Icons.groups,
         color: const Color(0xFF14A38B),
         titulo: textos.tuEquipo,
@@ -343,17 +367,21 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
               equipo: equipo,
               esConfiguracionInicial: false,
               onGuardado: () => Navigator.of(context).pop(),
-            )),
+            ),
+            paso: PasoTutorial.alineacion),
       ),
       _Destino(
+        paso: PasoTutorial.clasificacion,
         icono: Icons.leaderboard,
         color: const Color(0xFF7A5AF8),
         titulo: textos.clasificacion,
         subtitulo: textos.clasificacionDetalle,
         onTap: () => _abrir(
-            (context) => ClasificacionScreen(db: db, equipoUsuario: equipo)),
+            (context) => ClasificacionScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.clasificacion),
       ),
       _Destino(
+        paso: PasoTutorial.entrenador,
         icono: Icons.sports,
         color: const Color(0xFF9C6ADE),
         titulo: textos.entrenador,
@@ -362,7 +390,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
             : '${estado.entrenador} · '
                 '${textos.mediaJugador(estado.mediaEntrenador)}',
         onTap: () => _abrir(
-            (context) => EntrenadorScreen(db: db, equipoUsuario: equipo)),
+            (context) => EntrenadorScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.entrenador),
       ),
     ];
   }
@@ -373,14 +402,17 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     final textos = t(context);
     return [
       _Destino(
+        paso: PasoTutorial.traspasos,
         icono: Icons.swap_horiz,
         color: const Color(0xFFE08A1E),
         titulo: textos.traspasos,
         subtitulo: textos.traspasosDetalle,
         onTap: () =>
-            _abrir((context) => TraspasosScreen(db: db, equipoUsuario: equipo)),
+            _abrir((context) => TraspasosScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.traspasos),
       ),
       _Destino(
+        paso: PasoTutorial.ofertas,
         icono: Icons.mark_email_unread,
         color: const Color(0xFFD64550),
         titulo: textos.ofertasRecibidas,
@@ -391,15 +423,18 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
                 : textos.nEquiposHanPreguntado(estado.ofertas),
         insignia: estado.ofertas == 0 ? null : '${estado.ofertas}',
         onTap: () =>
-            _abrir((context) => OfertasScreen(db: db, equipoUsuario: equipo)),
+            _abrir((context) => OfertasScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.ofertas),
       ),
       _Destino(
+        paso: PasoTutorial.agenciaLibre,
         icono: Icons.person_add,
         color: const Color(0xFF2E9E5B),
         titulo: textos.agenciaLibre,
         subtitulo: textos.agenciaLibreDetalle,
         onTap: () => _abrir(
-            (context) => AgenciaLibreScreen(db: db, equipoUsuario: equipo)),
+            (context) => AgenciaLibreScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.agenciaLibre),
       ),
     ];
   }
@@ -410,6 +445,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     final textos = t(context);
     return [
       _Destino(
+        paso: PasoTutorial.nbaCup,
         icono: Icons.emoji_events_outlined,
         color: const Color(0xFFB07D2B),
         titulo: textos.nbaCup,
@@ -420,24 +456,30 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         onTap: !estado.copaSembrada
             ? null
             : () => _abrir(
-                (context) => TorneoScreen(db: db, equipoUsuario: equipo)),
+                (context) => TorneoScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.nbaCup),
       ),
       _Destino(
+        paso: PasoTutorial.allStar,
         icono: Icons.star,
         color: const Color(0xFF1D8FE0),
         titulo: textos.allStar,
         subtitulo: textos.allStarDetalle,
-        onTap: () => _abrir((context) => AllStarScreen(db: db)),
+        onTap: () => _abrir((context) => AllStarScreen(db: db),
+            paso: PasoTutorial.allStar),
       ),
       _Destino(
+        paso: PasoTutorial.resumen,
         icono: Icons.assessment,
         color: const Color(0xFF2E9E7B),
         titulo: textos.resumenTemporada,
         subtitulo: textos.resumenTemporadaDetalle,
         onTap: () => _abrir((context) =>
-            ResumenTemporadaScreen(db: db, equipoUsuario: equipo)),
+            ResumenTemporadaScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.resumen),
       ),
       _Destino(
+        paso: PasoTutorial.premios,
         icono: Icons.emoji_events,
         color: const Color(0xFFD4A017),
         titulo: textos.premios,
@@ -448,9 +490,11 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         onTap: !estado.temporadaCompleta
             ? null
             : () => _abrir(
-                (context) => PremiosScreen(db: db, equipoUsuario: equipo)),
+                (context) => PremiosScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.premios),
       ),
       _Destino(
+        paso: PasoTutorial.playoffs,
         icono: Icons.sports_basketball,
         color: const Color(0xFFE2622C),
         titulo: textos.playoffs,
@@ -461,7 +505,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         onTap: !estado.temporadaCompleta
             ? null
             : () => _abrir(
-                (context) => PlayoffsScreen(db: db, equipoUsuario: equipo)),
+                (context) => PlayoffsScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.playoffs),
       ),
     ];
   }
@@ -472,13 +517,22 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     final textos = t(context);
     return [
       _Destino(
+        paso: PasoTutorial.legado,
         icono: Icons.military_tech,
         color: const Color(0xFF8E6BC9),
         titulo: textos.legado,
         subtitulo: textos.hallOfFameYCamisetasRetiradasSubtitulo(
             textos.hallOfFame, textos.pestanaCamisetasRetiradas),
         onTap: () =>
-            _abrir((context) => LegadoScreen(db: db, equipoUsuario: equipo)),
+            _abrir((context) => LegadoScreen(db: db, equipoUsuario: equipo),
+            paso: PasoTutorial.legado),
+      ),
+      _Destino(
+        icono: Icons.workspace_premium,
+        color: const Color(0xFFD4A017),
+        titulo: textos.logros,
+        subtitulo: textos.logrosDetalle,
+        onTap: () => _abrir((context) => const LogrosScreen()),
       ),
     ];
   }
@@ -500,18 +554,62 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     final info = infoDe(widget.equipo);
     final tamano = tamanoDe(context);
 
-    return Scaffold(
-      backgroundColor: e.fondo,
-      body: FutureBuilder<_EstadoDelHub>(
-        future: _estadoFuture,
-        builder: (context, snapshot) {
-          final estado = snapshot.data ?? _EstadoDelHub.vacio;
-          return tamano == Tamano.amplio
-              ? _anchoDeEscritorio(e, info, estado)
-              : _unaColumna(e, info, estado, tamano);
-        },
+    return ConsejoTutorial(
+      db: widget.db,
+      paso: PasoTutorial.menu,
+      onCerrado: _recargarEstado,
+      child: Scaffold(
+        backgroundColor: e.fondo,
+        body: FutureBuilder<_EstadoDelHub>(
+          future: _estadoFuture,
+          builder: (context, snapshot) {
+            final estado = snapshot.data ?? _EstadoDelHub.vacio;
+            return tamano == Tamano.amplio
+                ? _anchoDeEscritorio(e, info, estado)
+                : _unaColumna(e, info, estado, tamano);
+          },
+        ),
       ),
     );
+  }
+
+  void _recargarEstado() => setState(() {
+        _estadoFuture = _cargarEstado();
+      });
+
+  /// Lo siguiente que enseña el tutorial, entre lo que ya se puede abrir.
+  /// Primero lo que conviene mirar antes de jugar; el resto, cuando llega su
+  /// momento de la temporada.
+  _Destino? _siguienteDelTutorial(_EstadoDelHub estado) {
+    final vistos = estado.tutorial;
+    if (vistos == null) return null;
+    final porPaso = {
+      for (final d in [
+        ..._principales(estado),
+        ..._mercado(estado),
+        ..._competicion(estado),
+        ..._legado(),
+      ])
+        if (!d.bloqueado) d.paso: d,
+    };
+    return [
+      PasoTutorial.entrenador,
+      PasoTutorial.clasificacion,
+      PasoTutorial.traspasos,
+      PasoTutorial.ofertas,
+      PasoTutorial.agenciaLibre,
+      PasoTutorial.calendario,
+      PasoTutorial.nbaCup,
+      if (estado.partidosJugados >= 40) PasoTutorial.allStar,
+      if (estado.temporadaCompleta) PasoTutorial.resumen,
+      PasoTutorial.premios,
+      PasoTutorial.playoffs,
+      if (estado.temporadaCompleta) PasoTutorial.legado,
+    ]
+        .where((p) => !vistos.contains(p))
+        .map((p) => porPaso[p])
+        .nonNulls
+        .firstOrNull;
   }
 
   /// Móvil y tablet: la cabecera arriba y el menú debajo, todo en un
@@ -538,6 +636,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         SliverPadding(
           padding: EdgeInsets.fromLTRB(margen, 0, margen, 28),
           sliver: SliverList.list(children: [
+            if (_siguienteDelTutorial(estado) case final siguiente?)
+              _GuiaDelTutorial(siguiente: siguiente, acento: acento),
             if (estado.proximoPartido != null)
               _TarjetaProximoPartido(
                 db: widget.db,
@@ -591,6 +691,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(margen, 0, margen, 32),
           sliver: SliverList.list(children: [
+            if (_siguienteDelTutorial(estado) case final siguiente?)
+              _GuiaDelTutorial(siguiente: siguiente, acento: acento),
             if (estado.proximoPartido != null)
               _TarjetaProximoPartido(
                 db: widget.db,
@@ -1195,6 +1297,28 @@ class _Chapa extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Mientras dura el tutorial: por dónde seguir, con un toque.
+class _GuiaDelTutorial extends StatelessWidget {
+  final _Destino siguiente;
+  final Color acento;
+
+  const _GuiaDelTutorial({required this.siguiente, required this.acento});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SeparadorSeccion(
+                titulo: t(context).tutorialSiguiente, acento: acento),
+            const SizedBox(height: 10),
+            _Fila(destino: siguiente),
+          ],
+        ),
+      );
 }
 
 /// El próximo partido, con un botón para simularlo sin salir del menú.

@@ -7,6 +7,7 @@ import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/franquicia_repository.dart';
 import 'package:manager_nba/domain/permisos.dart';
 import 'package:manager_nba/domain/slots_repository.dart';
+import 'package:manager_nba/domain/tutorial_repository.dart';
 import 'package:manager_nba/features/inicio/start_menu_screen.dart';
 import 'package:manager_nba/features/tienda/comprar_screen.dart';
 import 'package:manager_nba/main.dart' show routeObserver;
@@ -73,6 +74,15 @@ void main() {
     await tester.pump();
   }
 
+  /// Sin partidas, el modo franquicia pregunta antes por el tutorial.
+  Future<void> primeraFranquicia(WidgetTester tester,
+      {String respuesta = 'NO HACE FALTA'}) async {
+    await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(respuesta));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('sin ninguna partida el menú solo ofrece empezar y ajustes; '
       'las ranuras aparecen al pedir una nueva partida',
       (WidgetTester tester) async {
@@ -85,8 +95,7 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'MODO JUGADOR'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
-    await tester.pump();
+    await primeraFranquicia(tester);
     expect(find.text('Ranura vacía'), findsNWidgets(numeroDeSlots));
     expect(find.widgetWithText(OutlinedButton, 'EMPEZAR'),
         findsNWidgets(numeroDeSlots));
@@ -181,8 +190,7 @@ void main() {
     // nueva para que se vean las tres ranuras. Con `Edicion.gratis` la 2 y
     // la 3 salen bloqueadas (ver `ranurasDisponibles` en
     // slots_repository.dart).
-    await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
-    await tester.pump();
+    await primeraFranquicia(tester);
     expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
 
     await tester.tap(find.byIcon(Icons.lock_outline).first);
@@ -233,8 +241,7 @@ void main() {
 
     testWidgets('doble toque al elegir equipo', (tester) async {
       await pump(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
-      await tester.pump();
+      await primeraFranquicia(tester);
       await tester.tap(find.text('EMPEZAR').first);
 
       final cierresAntes = almacen.cierres;
@@ -243,11 +250,30 @@ void main() {
       expect(almacen.cierres, cierresAntes);
     });
 
+    testWidgets('con tutorial, cada pantalla se explica al llegar',
+        (tester) async {
+      await pump(tester);
+      await primeraFranquicia(tester, respuesta: 'SÍ, CON TUTORIAL');
+      await tester.tap(find.text('EMPEZAR').first);
+      await esperar(tester, find.text('Elige tu equipo'));
+      await tester.tap(find.text('ENTENDIDO'));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await elegirEquipo(tester, 'HEWKS');
+      await esperar(tester, find.text('Tu alineación'));
+      final db = abrirSlot(1);
+      expect(await tester.runAsync(() => leerTutorial(db)),
+          {PasoTutorial.elegirEquipo, PasoTutorial.alineacion});
+
+      await tester.tap(find.text('DEJAR EL TUTORIAL'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(await tester.runAsync(() => leerTutorial(db)), isNull);
+    });
+
     testWidgets('atrás desde la alineación deja elegir otro equipo, y al '
         'salir el menú responde', (tester) async {
       await pump(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
-      await tester.pump();
+      await primeraFranquicia(tester);
       await tester.tap(find.text('EMPEZAR').first);
 
       await elegirEquipo(tester, 'HEWKS');

@@ -46,12 +46,41 @@ class PesosAtributos {
   static const int minutosSinCansancio = 34;
 
   /// Cuánto rendimiento se pierde por el CUADRADO de los minutos de más: los
-  /// primeros casi no se notan (37 minutos: 0,5%) y los últimos son una losa
-  /// (42: 3%; 48: 10%).
+  /// primeros casi no se notan (37 minutos: 0,4%) y los últimos son una losa
+  /// (42: 2,6%; 48: 8%).
   ///
   /// Sin esto, poner a los cinco titulares 48 minutos daba unas 14 victorias
   /// más por temporada y dejaba el banquillo de adorno.
   static const double cansancioPorMinuto = 0.0004;
+
+  /// Lo mismo para quien juega lento o rápido (ver `Ritmo`).
+  static const int minutosSinCansancioRitmoLento = 36;
+  static const int minutosSinCansancioRitmoRapido = 30;
+
+  /// Cuánto suben o bajan los puntos de los DOS equipos por el ritmo de uno
+  /// (cada equipo pone la mitad).
+  static const double cambioDeRitmo = 0.06;
+
+  /// Puntos de rating que da un estilo que encaja del todo con la plantilla,
+  /// y que quita uno que no pega nada.
+  static const double maxAporteEstilo = 0.7;
+
+  /// Puntos de rating que la mentalidad pasa del ataque a la defensa.
+  static const double cambioDeMentalidad = 1.5;
+
+  /// Cuánto más pesa al repartir puntos el jugador al que busca el estilo, y
+  /// a partir de qué atributo se es tirador.
+  static const double repartoPorEstilo = 1.08;
+  static const int tiro3DeTirador = 80;
+
+  /// Media y recorrido, en las 30 plantillas, de lo que mide cada encaje.
+  static const (double, double) encajeMentalidad = (0.7, 4);
+  static const (double, double) encajeRitmo = (26.3, 2.6);
+  static const (double, double) encajeTriples = (-3.7, 9);
+  static const (double, double) encajeAtaqueInterior = (-2.8, 5.5);
+  static const (double, double) encajeEstrella = (11.6, 6.6);
+  static const (double, double) encajeDefensaPerimetro = (-0.1, 4);
+  static const (double, double) encajeDefensaInterior = (0.3, 6.2);
 
   /// Atributo de un entrenador del montón, y cuánto se separan de él los
   /// extremos. Medido sobre los 30 entrenadores del asset: la media de

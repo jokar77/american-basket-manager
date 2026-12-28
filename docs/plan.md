@@ -5924,3 +5924,70 @@ para comparar: con el mismo equipo salen entre 50 y 70.
 - **Probado y descartado** por no mover la medida: acercar a la media las
   rondas lejanas, exigir un 10% de margen, y que la CPU rechace lo que
   debilite su plantilla. Subir el recargo a 1,5 solo bajaba 1,5 más.
+
+## Estilo de juego, tutorial y tarjeta (a 2026-12-28)
+
+- **Estilo de juego** (`EstiloDeJuego`, en el motor). Cuatro decisiones:
+  mentalidad, ataque (triples, interior, estrella), defensa (perímetro,
+  interior) y ritmo. Cada una suma o resta según encaje con la plantilla
+  (`encajeDe…`), comparada consigo misma y no con la liga: si contara el
+  nivel, sería otro premio a los que ya son buenos. La CPU juega siempre a
+  lo que mejor le va, y tú también si lo dejas en Automático.
+- **Cuánto pesa**, en victorias de 82 partidos en casa contra toda la liga:
+
+  | | OKC | CHI | LAL | UTA | WAS | DEN | CLE |
+  |---|---|---|---|---|---|---|---|
+  | Sin estilo | 50,6 | 28,5 | 41,5 | 49,1 | 47,7 | 52,6 | 47,0 |
+  | El que mejor le va | 53,0 | 28,5 | 43,2 | 53,2 | 50,5 | 56,8 | 48,9 |
+
+  Una sola decisión equivocada cuesta hasta unas 2 victorias.
+- **Tutorial.** Se elige en el menú, y la primera partida lo pregunta. Cada
+  pantalla se explica la primera vez que se abre (`ConsejoTutorial`) y el
+  menú principal dice por dónde seguir. Se guarda por partida
+  (`Franquicia.tutorial`) y acaba en la primera pretemporada.
+- **Tarjeta de la temporada.** Sale antes de cerrar el año, porque después
+  ya no hay estadísticas ni cuadro; también desde el resumen. Donde el
+  navegador no sabe compartir imágenes, la descarga (`share_plus`).
+- **Esquema 34:** `Franquicia.estilo` y `Franquicia.tutorial`.
+
+## Logros
+
+34 logros en tres metales (`lib/domain/logros_repository.dart`), solo en
+Franquicia y siempre activos.
+
+- **Dónde se guardan.** En el registro compartido (`abrirAjustes`), como los
+  trofeos del selector: sobreviven a borrar la partida. Cada uno sale una
+  vez.
+- **Cuándo se miran.** `celebrarLogros` se llama al acabar de simular, tras
+  los playoffs, al volver al menú y durante el verano. `revisarLogros` relee
+  la partida entera cada vez, así que no importa si se llama de más: un
+  punto de enganche olvidado solo retrasa el aviso.
+- **Lo de esta temporada, antes de cerrarla.** Con el verano en marcha la
+  plantilla ya es otra; por eso hay una última revisión justo antes de la
+  tarjeta.
+- **Partidas de antes.** Los títulos y premios que ya estaban guardados
+  cuentan. Los drafts anteriores no se saben, y "sin traspasos" solo vale en
+  partidas nuevas (`Franquicia.traspasos` es null en las viejas).
+- "Salvar al peor en cinco años" se ha fundido con "Del fondo a la cima",
+  que es lo mismo en tres.
+- **Esquema 34** (el mismo que el estilo, sin publicar): `Franquicia.traspasos`,
+  `JugadoresDrafteados` y `LogrosConseguidos`.
+- De paso: los partidos de una serie se leían por fecha, que guarda
+  segundos; simulando deprisa podían salir desordenados. Ahora van por id.
+
+## Ideas acordadas para más adelante
+
+- **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo
+  equipo y nadie te echa. Los objetivos de la directiva, los despidos y las
+  ofertas de otros clubes van en un modo aparte.
+- **Retos: partidas especiales.** Se eligen al empezar, con reglas que el
+  juego hace cumplir y un final. Van después de las pantallas. Ideas: salvar
+  al peor; mercado cerrado (sin traspasos, 6 años); sin un duro (tope mucho
+  más bajo); empezar de cero (novatos y banquillo); se va la estrella (3
+  años); todo o nada (veteranos, una temporada). Lo que solo mira cómo has
+  ganado, sin cambiar las reglas, es un logro y ya está hecho.
+- **Pantallas a mejorar** (el siguiente paso, ya acordado): traspasos,
+  draft con confirmación y momentos clave con más emoción. Y en Premios, un
+  icono propio para cada uno (MVP, defensor, rookie, más mejorado,
+  quintetos), dibujado para el juego: los trofeos oficiales no se pueden
+  usar.

@@ -54,6 +54,7 @@ dependencies:
   # (data/database/almacenamiento_web.dart), para el localStorage donde se
   # apunta qué ranuras tienen partida.
   web: ^1.1.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
