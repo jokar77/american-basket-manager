@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Una camiseta de baloncesto (tirantes, sisas abiertas) con un dorsal a la
 /// espalda. Se dibuja a mano en vez de usar un icono del sistema porque

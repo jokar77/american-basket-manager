@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/carrera_repository.dart';
@@ -34,14 +34,19 @@ class ModoCarreraHubScreen extends StatefulWidget {
 class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   late EstadoCarrera _estado = widget.estadoInicial;
   bool _avanzando = false;
+  final _rng = Random();
   late Future<List<FilaLineaDeTiempo>> _lineaDeTiempo =
       leerLineaDeTiempo(widget.db);
-  late Future<CarreraJugador?> _carrera = _cargarCarrera();
+  late Future<(CarreraJugador?, ExtrasDeCarrera)> _carrera = _cargarCarrera();
 
-  Future<CarreraJugador?> _cargarCarrera() {
+  Future<(CarreraJugador?, ExtrasDeCarrera)> _cargarCarrera() async {
     final jugadorId = _estado.jugadorId;
-    if (jugadorId == null) return Future.value(null);
-    return leerCarreraParaFicha(widget.db, jugadorId);
+    return (
+      jugadorId == null
+          ? null
+          : await leerCarreraParaFicha(widget.db, jugadorId),
+      await leerExtrasDeCarrera(widget.db),
+    );
   }
 
   void _refrescarLineaDeTiempo() {
@@ -49,132 +54,195 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     _carrera = _cargarCarrera();
   }
 
-  /// Avanza [EstadoCarrera.cadenciaAnios] temporadas de una tacada: en las
-  /// primeras (si la cadencia es de 2 o 3 años) el evento de la temporada
-  /// se resuelve solo, con su primera opción, y no se enseña ningún
-  /// diálogo — solo la última temporada de la tanda para a preguntar y
-  /// enseña su resumen, igual que con cadencia de un año.
-  Future<void> _avanzarJuvenil() async {
+  /// Una acción del botón principal: bloquea la pantalla mientras dura,
+  /// diálogos incluidos, y la deja siempre desbloqueada al terminar.
+  Future<void> _accionar(Future<void> Function() accion) async {
     if (_avanzando) return;
     setState(() => _avanzando = true);
+    try {
+      await accion();
+    } finally {
+      if (mounted) setState(() => _avanzando = false);
+    }
+  }
 
+  /// Relee la partida y repinta. Devuelve false si ya no hay pantalla.
+  Future<bool> _releer() async {
+    final nuevoEstado = await leerPartidaCarrera(widget.db);
+    if (!mounted || nuevoEstado == null) return false;
+    setState(() {
+      _estado = nuevoEstado;
+      _refrescarLineaDeTiempo();
+    });
+    return true;
+  }
+
+  /// El evento de la temporada y lo que sale de él. Con [preguntar] a false
+  /// (los años de en medio de una tanda) se toma la opción más prudente.
+  Future<Desenlace?> _resolverEvento({required bool preguntar}) async {
+    final evento = await siguienteEvento(widget.db);
+    if (!mounted) return null;
+    final opcion =
+        preguntar ? await _elegirEvento(evento) : evento.opcionPorDefecto;
+    return mounted ? opcion.resolver(_rng) : null;
+  }
+
+  /// Avanza [EstadoCarrera.cadenciaAnios] temporadas de una tacada: en las
+  /// primeras (si la cadencia es de 2 o 3 años) no se enseña ningún diálogo
+  /// — solo la última temporada de la tanda para a preguntar y enseña su
+  /// resumen, igual que con cadencia de un año.
+  Future<void> _avanzarJuvenil() async {
     final cadencia = _estado.cadenciaAnios;
-
     for (var i = 0; i < cadencia; i++) {
       final esUltima = i == cadencia - 1;
-      final evento = eventoDeCarreraAleatorio(Random());
-      final opcion =
-          esUltima ? await _elegirEvento(evento) : evento.opciones.first;
-      if (!mounted) return;
+      final desenlace = await _resolverEvento(preguntar: esUltima);
+      if (desenlace == null) return;
 
-      final resumen = await avanzarTemporadaJuvenil(widget.db,
-          efectoMedia: opcion.efectoMedia);
-      final nuevoEstado = await leerPartidaCarrera(widget.db);
-      if (!mounted || nuevoEstado == null) return;
-      // Si esta temporada ya llegó a la edad de draft, la tanda se corta
-      // aquí — no tiene sentido seguir simulando años juveniles de un
-      // jugador que ya está en fase predraft.
-      final pasoAPredraft = nuevoEstado.fase != FaseCarrera.juvenil;
-      final finDeLaTanda = esUltima || pasoAPredraft;
-      setState(() {
-        _estado = nuevoEstado;
-        if (finDeLaTanda) _avanzando = false;
-        _refrescarLineaDeTiempo();
-      });
-      if (!mounted) return;
+      final resumen = await avanzarTemporadaJuvenil(
+        widget.db,
+        efectoMedia: desenlace.media,
+        efectoTecho: desenlace.techo,
+        riesgoLesion: desenlace.lesion,
+      );
+      if (!await _releer()) return;
 
-      if (finDeLaTanda) {
-        await _mostrarResumenJuvenil(resumen, opcion);
+      // Al llegar a la edad de draft la tanda se corta aquí.
+      if (esUltima || resumen.pasaAPredraft) {
+        // Si no se le ha preguntado nada, tampoco se le cuenta el resultado
+        // de una decisión que no ha visto.
+        await _mostrarResumenJuvenil(
+            resumen, esUltima ? desenlace.mensaje : null);
         return;
       }
     }
   }
 
   Future<void> _entrarAlDraft() async {
-    if (_avanzando) return;
-    setState(() => _avanzando = true);
     final resultado = await entrarAlDraft(widget.db);
-    final nuevoEstado = await leerPartidaCarrera(widget.db);
-    if (!mounted || nuevoEstado == null) return;
-    setState(() {
-      _estado = nuevoEstado;
-      _avanzando = false;
-      _refrescarLineaDeTiempo();
-    });
-    if (!mounted) return;
+    if (!await _releer() || !mounted) return;
     await _dialogoConEquipo(
       titulo: t(context).entrarAlDraftBtn,
       equipo: resultado.equipo,
-      mensaje: t(context).draftResultadoMensaje(
-          infoDe(resultado.equipo).nombreCompleto),
+      mensaje: t(context).draftPuestoMensaje(
+          resultado.puesto, infoDe(resultado.equipo).nombreCompleto),
     );
   }
 
-  /// Igual que [_avanzarJuvenil] pero en fase NBA: en las temporadas que no
-  /// son la última de la tanda, el evento se resuelve con su primera
-  /// opción y la decisión de equipo es "quedarme donde estoy" — sin
-  /// diálogos —, salvo que esa temporada de en medio termine en retiro,
-  /// que corta la tanda ahí mismo (el retiro siempre se enseña, nunca se
-  /// salta). Solo la última temporada simulada pregunta de verdad y enseña
-  /// su resumen.
+  /// Igual que [_avanzarJuvenil] pero en fase NBA: en los años de en medio
+  /// te quedas en tu equipo y, si te llama la selección, vas. El retiro
+  /// siempre se enseña, caiga donde caiga.
   Future<void> _avanzarNba() async {
-    if (_avanzando) return;
-    setState(() => _avanzando = true);
-    final jugadorIdAntes = _estado.jugadorId!;
     final cadencia = _estado.cadenciaAnios;
-
     for (var i = 0; i < cadencia; i++) {
       final esUltima = i == cadencia - 1;
-      final evento = eventoDeCarreraAleatorio(Random());
-      final opcion =
-          esUltima ? await _elegirEvento(evento) : evento.opciones.first;
-      if (!mounted) return;
+      final desenlace = await _resolverEvento(preguntar: esUltima);
+      if (desenlace == null) return;
 
-      final resumen = await avanzarTemporadaNba(widget.db,
-          efectoMedia: opcion.efectoMedia);
-      final nuevoEstado = await leerPartidaCarrera(widget.db);
-      if (!mounted || nuevoEstado == null) return;
-      final finDeLaTanda = esUltima || resumen.seRetira;
-      setState(() {
-        _estado = nuevoEstado;
-        if (finDeLaTanda) _avanzando = false;
-        _refrescarLineaDeTiempo();
-      });
-      if (!mounted) return;
+      final resumen = await avanzarTemporadaNba(
+        widget.db,
+        efectoMedia: desenlace.media,
+        efectoTecho: desenlace.techo,
+        riesgoLesion: desenlace.lesion,
+      );
+      if (!await _releer()) return;
 
-      if (resumen.seRetira) {
-        final enHallDeLaFama = await (widget.db.select(widget.db.hallDeLaFama)
-              ..where((t) => t.jugadorId.equals(jugadorIdAntes)))
-            .getSingleOrNull();
+      if (esUltima || resumen.seRetira) {
+        await _mostrarResumenNba(resumen, esUltima ? desenlace.mensaje : null);
         if (!mounted) return;
-        await _mostrarResumenRetiro(resumen, enHallDeLaFama != null);
+      }
+      if (resumen.seRetira) {
+        await _mostrarRetiro();
         return;
       }
 
-      if (!esUltima) {
-        // Temporada de en medio de la tanda: te quedas donde estás, sin
-        // preguntar ni enseñar ningún diálogo.
-        await elegirEquipoTemporada(widget.db, resumen.ofertaQuedarse);
-        continue;
-      }
-
-      await _mostrarResumenNba(resumen, opcion);
-      if (!mounted) return;
-
-      final elegida = await _elegirEquipoTemporada(resumen);
+      final elegida = esUltima
+          ? await _elegirEquipoTemporada(resumen)
+          : resumen.ofertaQuedarse;
       await elegirEquipoTemporada(widget.db, elegida);
-      if (!mounted) return;
-      setState(_refrescarLineaDeTiempo);
+      if (!await _releer() || !mounted) return;
       if (elegida.equipo != resumen.equipo) {
-        if (!mounted) return;
         await _dialogoConEquipo(
           titulo: t(context).decisionDeEquipoTitulo,
           equipo: elegida.equipo,
           mensaje: t(context).cambioDeEquipoMensaje(
               infoDe(elegida.equipo).nombreCompleto),
         );
+        if (!mounted) return;
+      }
+
+      await _veranoConLaSeleccion(preguntar: esUltima);
+      if (!mounted) return;
+    }
+  }
+
+  Future<void> _veranoConLaSeleccion({required bool preguntar}) async {
+    final convocatoria = await convocatoriaDelVerano(widget.db);
+    if (convocatoria == null || !mounted) return;
+    final textos = t(context);
+    final torneo = textos.nombreDeTorneo(convocatoria.torneo);
+
+    if (preguntar) {
+      final va = await _confirmar(
+        titulo: textos.convocatoriaTitulo,
+        mensaje: textos.convocatoriaMensaje(torneo, convocatoria.anio),
+        si: textos.irConLaSeleccionBtn,
+        no: textos.descansarVeranoBtn,
+      );
+      if (!va) {
+        await descansarElVerano(widget.db);
+        return;
       }
     }
+    final puesto = await irConLaSeleccion(widget.db, convocatoria);
+    if (!await _releer() || !mounted || !preguntar) return;
+    final medalla = _emojiDeMedalla(puesto);
+    await _dialogoSimple(
+      titulo: '${_mayusInicial(torneo)} ${convocatoria.anio}',
+      mensaje: [
+        rutasJuveniles[_estado.nacionalidad]?.bandera ?? '',
+        medalla,
+        textos.nombreDePuesto(puesto),
+      ].where((x) => x.isNotEmpty).join(' '),
+    );
+  }
+
+  Future<void> _retirarse() async {
+    final textos = t(context);
+    final seguro = await _confirmar(
+      titulo: textos.retirarmeBtn,
+      mensaje: textos.retirarmeConfirmacion,
+      si: textos.retirarmeBtn,
+      no: textos.seguirJugandoBtn,
+    );
+    if (!seguro) return;
+    await retirarsePorDecision(widget.db);
+    if (!await _releer() || !mounted) return;
+    await _mostrarRetiro();
+  }
+
+  /// Un diálogo de sí o no, que no se puede cerrar sin contestar.
+  Future<bool> _confirmar({
+    required String titulo,
+    required String mensaje,
+    required String si,
+    required String no,
+  }) async {
+    final respuesta = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(titulo),
+        content: Text(mensaje),
+        actions: [
+          BotonDialogoSecundario(
+              texto: no, onPressed: () => Navigator.of(context).pop(false)),
+          BotonDialogoPrincipal(
+              texto: si, onPressed: () => Navigator.of(context).pop(true)),
+        ],
+      ),
+    );
+    return respuesta ?? false;
   }
 
   /// El aviso de fin de temporada, estilo Copero: quedarte donde estás o
@@ -187,6 +255,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(textos.decisionDeEquipoTitulo),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -199,7 +268,9 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                   width: double.infinity,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: colorModoCarrera,
+                      foregroundColor: Estilo.de(context).texto,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
                       side: BorderSide(color: colorModoCarrera),
                     ),
                     onPressed: () => Navigator.of(context).pop(ofertas[i]),
@@ -229,6 +300,12 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                                     formatearMillones(ofertas[i].salario)),
                                 style: const TextStyle(fontSize: 12),
                               ),
+                              Text(
+                                _nombreDeSituacion(
+                                    textos, ofertas[i].situacion),
+                                style: const TextStyle(
+                                    fontSize: 12, fontWeight: FontWeight.w700),
+                              ),
                             ],
                           ),
                         ),
@@ -244,14 +321,15 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     return elegida!;
   }
 
-  /// El evento de decisión de esta temporada: 2-3 opciones, cada una con un
-  /// pequeño efecto en tu media (ver `eventos_de_carrera.dart`). No se puede
-  /// cerrar sin elegir — es una decisión de la temporada, no un aviso.
+  /// El evento de decisión de esta temporada: 2-3 opciones, cada una con una
+  /// pista de lo arriesgada que es (ver `eventos_de_carrera.dart`). No se
+  /// puede cerrar sin elegir — es una decisión de la temporada, no un aviso.
   Future<OpcionDeEventoDeCarrera> _elegirEvento(EventoDeCarrera evento) async {
     final elegida = await showDialog<OpcionDeEventoDeCarrera>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(evento.titulo),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -266,11 +344,20 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                   width: double.infinity,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: colorModoCarrera,
+                      foregroundColor: Estilo.de(context).texto,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
                       side: BorderSide(color: colorModoCarrera),
                     ),
                     onPressed: () => Navigator.of(context).pop(opcion),
-                    child: Text(opcion.texto, textAlign: TextAlign.center),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(opcion.texto, textAlign: TextAlign.center),
+                        const SizedBox(height: 2),
+                        _PistaDeRiesgo(riesgo: opcion.riesgo),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -282,45 +369,62 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   }
 
   Future<void> _mostrarResumenJuvenil(
-      ResumenTemporadaJuvenil r, OpcionDeEventoDeCarrera opcion) async {
+      ResumenTemporadaJuvenil r, String? desenlace) async {
     final textos = t(context);
+    final lesion = r.lesion;
     await _dialogoSimple(
       titulo: '${textos.edadLabel} ${r.edad}',
-      mensaje: '${opcion.mensaje}\n\n'
-          '${textos.mediaLabel}: ${r.mediaAntes} → ${r.mediaDespues}\n'
-          'PTS ${r.ptsPg.toStringAsFixed(1)} · '
-          'AST ${r.astPg.toStringAsFixed(1)} · '
-          'REB ${r.trbPg.toStringAsFixed(1)}',
+      mensaje: [
+        if (desenlace != null) '$desenlace\n',
+        '${textos.mediaLabel}: ${r.mediaAntes} → ${r.mediaDespues}',
+        'PTS ${r.ptsPg.toStringAsFixed(1)} · '
+            'AST ${r.astPg.toStringAsFixed(1)} · '
+            'REB ${r.trbPg.toStringAsFixed(1)}',
+        if (lesion != null) '🩹 ${textos.lesionJuvenil(lesion.gravedad)}',
+      ].join('\n'),
     );
   }
 
   Future<void> _mostrarResumenNba(
-      ResumenTemporadaNba r, OpcionDeEventoDeCarrera opcion) async {
+      ResumenTemporadaNba r, String? desenlace) async {
     final textos = t(context);
-    final lineas = <String>[
-      opcion.mensaje,
-      '',
-      '${textos.mediaLabel}: ${r.mediaAntes} → ${r.mediaDespues}',
-      'PTS ${r.ptsPg.toStringAsFixed(1)} · '
-          'AST ${r.astPg.toStringAsFixed(1)} · '
-          'REB ${r.trbPg.toStringAsFixed(1)}',
-      '${r.victorias}-${r.derrotas}',
-      for (final premio in r.premiosGanados)
-        '🏆 ${_nombreDePremio(textos, premio)}',
-    ];
+    final lesion = r.lesion;
+    final campeon = r.rondaPlayoffs == 5;
     await _dialogoSimple(
-      titulo: '${t(context).temporada} ${r.temporada}',
-      mensaje: lineas.join('\n'),
+      titulo: '${textos.temporada} ${r.temporada}',
+      mensaje: [
+        if (desenlace != null) '$desenlace\n',
+        '${textos.mediaLabel}: ${r.mediaAntes} → ${r.mediaDespues}',
+        'PJ ${r.partidosJugados} · '
+            'PTS ${r.ptsPg.toStringAsFixed(1)} · '
+            'AST ${r.astPg.toStringAsFixed(1)} · '
+            'REB ${r.trbPg.toStringAsFixed(1)}',
+        if (lesion != null)
+          '🩹 ${textos.lesionDeCarrera(lesion.gravedad, lesion.partidosBaja)}',
+        '',
+        textos.recordYPuesto(r.victorias, r.derrotas, r.puesto),
+        '${campeon ? '💍 ' : ''}${textos.resultadoPlayoffs(r.rondaPlayoffs)}',
+        if (r.ptsPgPlayoffs > 0)
+          textos.ptsEnPlayoffs(r.ptsPgPlayoffs.toStringAsFixed(1)),
+        if (!campeon)
+          textos.campeonDeLaLiga(infoDe(r.campeon).nombreCompleto),
+        if (r.premiosGanados.isNotEmpty) '',
+        for (final premio in r.premiosGanados)
+          '🏆 ${_nombreDePremio(textos, premio)}',
+      ].join('\n'),
     );
   }
 
-  Future<void> _mostrarResumenRetiro(
-      ResumenTemporadaNba r, bool enHallDeLaFama) async {
+  Future<void> _mostrarRetiro() async {
+    final hall = await (widget.db.select(widget.db.hallDeLaFama)
+          ..where((t) => t.jugadorId.equals(_estado.jugadorId!)))
+        .getSingleOrNull();
+    if (!mounted) return;
     final textos = t(context);
     await _dialogoSimple(
       titulo: textos.carreraRetiradaTitulo,
-      mensaje: '${textos.seRetiraMensaje(r.edad)}\n'
-          '${enHallDeLaFama ? textos.entraEnHallDeLaFamaMensaje : textos.noEntraEnHallDeLaFamaMensaje}',
+      mensaje: '${textos.seRetiraMensaje(_estado.edad)}\n'
+          '${hall != null ? textos.entraEnHallDeLaFamaMensaje : textos.noEntraEnHallDeLaFamaMensaje}',
     );
   }
 
@@ -329,6 +433,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(titulo),
         content: Text(mensaje),
         actions: [
@@ -396,8 +501,18 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                   BotonPrincipal(
                     texto: _textoBoton(textos),
                     color: colorModoCarrera,
-                    onTap: _avanzando ? null : _accion(),
+                    onTap:
+                        _avanzando ? null : () => _accionar(_accion()),
                   ),
+                if (_estado.puedeRetirarse) ...[
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed:
+                        _avanzando ? null : () => _accionar(_retirarse),
+                    child: Text(textos.retirarmeBtn,
+                        style: TextStyle(color: e.textoTenue)),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 _LineaDeTiempo(lineaDeTiempo: _lineaDeTiempo),
               ],
@@ -415,25 +530,120 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
         FaseCarrera.retirado => '',
       };
 
-  VoidCallback? _accion() => switch (_estado.fase) {
+  Future<void> Function() _accion() => switch (_estado.fase) {
         FaseCarrera.juvenil => _avanzarJuvenil,
         FaseCarrera.predraft => _entrarAlDraft,
         FaseCarrera.nba => _avanzarNba,
-        FaseCarrera.retirado => null,
+        FaseCarrera.retirado => () async {},
       };
 }
 
-/// Cómo se llama un premio en el idioma del usuario. Reusa las mismas
-/// claves que `premios/premios_screen.dart` (el modo Franquicia), salvo
-/// para los tipos que Modo Carrera nunca concede (Más Mejorado, quintetos,
-/// MVP del All-Star/Rising Stars), que no hace falta nombrar aquí.
+/// Cómo se llama un premio en el idioma del usuario. Los dos que faltan son
+/// del fin de semana de las estrellas, que este modo no juega.
 String _nombreDePremio(Textos textos, TipoPremio premio) => switch (premio) {
       TipoPremio.allStar => textos.allStar,
       TipoPremio.mvp => textos.premioMvp,
+      TipoPremio.mvpFinales => textos.premioMvpFinales,
       TipoPremio.mejorDefensor => textos.premioMejorDefensor,
       TipoPremio.rookieDelAno => textos.premioRookieDelAno,
-      _ => premio.name,
+      TipoPremio.masMejorado => textos.premioMasMejorado,
+      TipoPremio.primerQuinteto => textos.premioPrimerQuinteto,
+      TipoPremio.segundoQuinteto => textos.premioSegundoQuinteto,
+      TipoPremio.mvpAllStar || TipoPremio.mvpRisingStars => premio.name,
     };
+
+/// Los premios de la vitrina, de más a menos.
+const _premiosDeVitrina = [
+  TipoPremio.mvp,
+  TipoPremio.mvpFinales,
+  TipoPremio.mejorDefensor,
+  TipoPremio.primerQuinteto,
+  TipoPremio.segundoQuinteto,
+  TipoPremio.allStar,
+  TipoPremio.rookieDelAno,
+  TipoPremio.masMejorado,
+];
+
+String _nombreDeSituacion(Textos textos, SituacionEquipo s) => switch (s) {
+      SituacionEquipo.aspirante => textos.situacionAspirante,
+      SituacionEquipo.playoffs => textos.situacionPlayoffs,
+      SituacionEquipo.reconstruccion => textos.situacionReconstruccion,
+    };
+
+String _emojiDeMedalla(PuestoSeleccion puesto) => switch (puesto) {
+      PuestoSeleccion.oro => '🥇',
+      PuestoSeleccion.plata => '🥈',
+      PuestoSeleccion.bronce => '🥉',
+      _ => '',
+    };
+
+/// "torneo olímpico" → "Torneo olímpico", para cuando va de título.
+String _mayusInicial(String texto) =>
+    texto.isEmpty ? texto : texto[0].toUpperCase() + texto.substring(1);
+
+/// Lo arriesgada que es una opción, sin decir cuánto ni por qué.
+class _PistaDeRiesgo extends StatelessWidget {
+  final RiesgoOpcion riesgo;
+
+  const _PistaDeRiesgo({required this.riesgo});
+
+  @override
+  Widget build(BuildContext context) {
+    final e = Estilo.de(context);
+    final textos = t(context);
+    final (texto, color) = switch (riesgo) {
+      RiesgoOpcion.segura => (textos.riesgoSegura, e.textoTenue),
+      RiesgoOpcion.arriesgada => (textos.riesgoArriesgada, e.marca),
+      RiesgoOpcion.muyArriesgada => (textos.riesgoMuyArriesgada, e.mal),
+    };
+    return Text(texto,
+        style: TextStyle(
+            fontSize: 11, fontWeight: FontWeight.w700, color: color));
+  }
+}
+
+/// La vitrina: anillos, medallas con la selección y premios individuales.
+/// La comparten la ficha en activo y el resumen de retiro.
+class _Vitrina extends StatelessWidget {
+  final CarreraJugador? carrera;
+  final ExtrasDeCarrera? extras;
+
+  const _Vitrina({required this.carrera, required this.extras});
+
+  @override
+  Widget build(BuildContext context) {
+    final e = Estilo.de(context);
+    final textos = t(context);
+    final anillos = carrera?.anillos.length ?? 0;
+    final etiquetas = [
+      if (anillos > 0)
+        _EtiquetaDePremio(texto: '💍 ${textos.anillos(anillos)}', veces: 1),
+      for (final m in extras?.medallero ??
+          const <({TorneoSeleccion torneo, PuestoSeleccion puesto, int anio})>[])
+        _EtiquetaDePremio(
+          texto: '${_emojiDeMedalla(m.puesto)} '
+              '${_mayusInicial(textos.nombreDeTorneo(m.torneo))} ${m.anio}',
+          veces: 1,
+        ),
+      for (final premio in _premiosDeVitrina)
+        if ((carrera?.vecesGano(premio) ?? 0) > 0)
+          _EtiquetaDePremio(
+            texto: _nombreDePremio(textos, premio),
+            veces: carrera!.vecesGano(premio),
+          ),
+    ];
+    if (etiquetas.isEmpty) {
+      return Row(
+        children: [
+          Icon(Icons.emoji_events_outlined, size: 18, color: e.textoRotulo),
+          const SizedBox(width: 8),
+          Text(mayus(textos.vitrinaVaciaLabel), style: rotulo(e)),
+        ],
+      );
+    }
+    return Wrap(spacing: 8, runSpacing: 8, children: etiquetas);
+  }
+}
 
 /// La ficha del jugador: identidad y sus números de ahora mismo. Mismo
 /// contenido que la tarjeta de Copero — bandera, dorsal y puesto, edad y
@@ -442,7 +652,7 @@ String _nombreDePremio(Textos textos, TipoPremio premio) => switch (premio) {
 class _FichaDeJugador extends StatelessWidget {
   final EstadoCarrera estado;
   final Future<List<FilaLineaDeTiempo>> lineaDeTiempo;
-  final Future<CarreraJugador?> carrera;
+  final Future<(CarreraJugador?, ExtrasDeCarrera)> carrera;
 
   const _FichaDeJugador({
     required this.estado,
@@ -499,9 +709,11 @@ class _FichaDeJugador extends StatelessWidget {
                 ],
                 Expanded(
                   child: Text(
-                    info?.nombreCompleto ??
-                        estado.organizacionActual ??
-                        textos.ofertaJuvenilTitulo,
+                    estado.fase == FaseCarrera.retirado
+                        ? textos.carreraRetiradaTitulo
+                        : info?.nombreCompleto ??
+                            estado.organizacionActual ??
+                            textos.ofertaJuvenilTitulo,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 14, color: e.textoTenue),
@@ -518,7 +730,10 @@ class _FichaDeJugador extends StatelessWidget {
                 // juego. Sin contrato (fase juvenil/predraft) se enseña el
                 // valor de mercado estimado, la única cifra que existe
                 // todavía.
-                if (estado.salario != null && estado.aniosContrato != null)
+                if (estado.fase == FaseCarrera.retirado)
+                  const SizedBox.shrink()
+                else if (estado.salario != null &&
+                    estado.aniosContrato != null)
                   _Estadistica(
                     label: textos.sueldo,
                     valor: textos.contratoAnioMillones(
@@ -552,6 +767,9 @@ class _FichaDeJugador extends StatelessWidget {
                     _Estadistica(
                         label: 'AST',
                         valor: (ultima?.astPg ?? 0).toStringAsFixed(1)),
+                    _Estadistica(
+                        label: 'REB',
+                        valor: (ultima?.trbPg ?? 0).toStringAsFixed(1)),
                   ],
                 );
               },
@@ -559,42 +777,10 @@ class _FichaDeJugador extends StatelessWidget {
             const SizedBox(height: 14),
             const Divider(height: 1),
             const SizedBox(height: 12),
-            FutureBuilder<CarreraJugador?>(
+            FutureBuilder<(CarreraJugador?, ExtrasDeCarrera)>(
               future: carrera,
-              builder: (context, snapshot) {
-                final ganados = <TipoPremio, int>{};
-                for (final premio in [
-                  TipoPremio.mvp,
-                  TipoPremio.mejorDefensor,
-                  TipoPremio.rookieDelAno,
-                  TipoPremio.allStar,
-                ]) {
-                  final veces = snapshot.data?.vecesGano(premio) ?? 0;
-                  if (veces > 0) ganados[premio] = veces;
-                }
-                if (ganados.isEmpty) {
-                  return Row(
-                    children: [
-                      Icon(Icons.emoji_events_outlined,
-                          size: 18, color: e.textoRotulo),
-                      const SizedBox(width: 8),
-                      Text(mayus(textos.vitrinaVaciaLabel),
-                          style: rotulo(e)),
-                    ],
-                  );
-                }
-                return Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final entrada in ganados.entries)
-                      _EtiquetaDePremio(
-                        texto: _nombreDePremio(textos, entrada.key),
-                        veces: entrada.value,
-                      ),
-                  ],
-                );
-              },
+              builder: (context, snapshot) => _Vitrina(
+                  carrera: snapshot.data?.$1, extras: snapshot.data?.$2),
             ),
           ],
         ),
@@ -659,13 +845,20 @@ class _FilaTemporada extends StatelessWidget {
               const SizedBox(width: 8),
             ],
             Expanded(
-              child: Text(
-                  fila.partidos > 0
-                      ? infoDe(fila.lugar).nombreCompleto
-                      : fila.lugar,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: titular(e, tamano: 15)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                      fila.partidos > 0
+                          ? infoDe(fila.lugar).nombreCompleto
+                          : fila.lugar,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: titular(e, tamano: 15)),
+                  if (_hitos(fila) case final hitos when hitos.isNotEmpty)
+                    Text(hitos, style: const TextStyle(fontSize: 13)),
+                ],
+              ),
             ),
             PlacaMedia(media: fila.media, tamano: 28),
             const SizedBox(width: 10),
@@ -680,6 +873,19 @@ class _FilaTemporada extends StatelessWidget {
     );
   }
 }
+
+/// Lo que marcó la temporada, en iconos: anillo, premios, lesión seria y
+/// medalla del verano.
+String _hitos(FilaLineaDeTiempo fila) => [
+      if (fila.campeon) '💍',
+      if (fila.premios.contains(TipoPremio.mvp)) '👑',
+      if (fila.premios.contains(TipoPremio.allStar)) '⭐',
+      if (fila.premios.any(
+          (p) => p != TipoPremio.mvp && p != TipoPremio.allStar))
+        '🏆',
+      if (fila.lesion != null && fila.lesion != GravedadLesion.leve) '🩹',
+      if (fila.puestoSeleccion case final puesto?) _emojiDeMedalla(puesto),
+    ].where((x) => x.isNotEmpty).join(' ');
 
 class _CifraCorta extends StatelessWidget {
   final String label;
@@ -734,11 +940,15 @@ class _DatosDeRetiro {
   final CarreraJugador carrera;
   final bool enHallDeLaFama;
   final List<String> camisetasRetiradas;
+  final ExtrasDeCarrera extras;
+  final int? puestoDraft;
 
   const _DatosDeRetiro({
     required this.carrera,
     required this.enHallDeLaFama,
     required this.camisetasRetiradas,
+    required this.extras,
+    required this.puestoDraft,
   });
 }
 
@@ -761,6 +971,8 @@ class _ResumenDeRetiro extends StatelessWidget {
       carrera: carrera,
       enHallDeLaFama: hof != null,
       camisetasRetiradas: camisetas.map((c) => c.equipo).toList(),
+      extras: await leerExtrasDeCarrera(db),
+      puestoDraft: (await leerPartidaCarrera(db))?.puestoDraft,
     );
   }
 
@@ -778,11 +990,8 @@ class _ResumenDeRetiro extends StatelessWidget {
 
         final e = Estilo.de(context);
         final textos = t(context);
-        final premiosIndividuales = [
-          TipoPremio.mvp,
-          TipoPremio.mejorDefensor,
-          TipoPremio.rookieDelAno,
-        ];
+        final veredicto =
+            veredictoDe(carrera, enElHall: datos.enHallDeLaFama);
         return PanelCortado(
           fondo: e.panel,
           corte: 14,
@@ -793,6 +1002,26 @@ class _ResumenDeRetiro extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(mayus(textos.carreraRetiradaTitulo), style: rotulo(e)),
+                const SizedBox(height: 4),
+                Text(textos.nombreDeVeredicto(veredicto),
+                    style: titular(e, tamano: 22)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _Estadistica(
+                        label: textos.mejorMediaLabel,
+                        valor: '${carrera.mejorMedia}'),
+                    if (datos.puestoDraft != null)
+                      _Estadistica(
+                          label: textos.puestoDraftLabel,
+                          valor: '#${datos.puestoDraft}'),
+                    if (datos.extras.gananciasTotales > 0)
+                      _Estadistica(
+                          label: textos.gananciasLabel,
+                          valor: formatearMillones(
+                              datos.extras.gananciasTotales)),
+                  ],
+                ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -809,8 +1038,8 @@ class _ResumenDeRetiro extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text('${carrera.temporadas} temporadas · '
-                    '${carrera.partidos} partidos'),
+                Text(textos.temporadasYPartidos(
+                    carrera.temporadas, carrera.partidos)),
                 if (datos.enHallDeLaFama) ...[
                   const SizedBox(height: 14),
                   Row(
@@ -845,25 +1074,8 @@ class _ResumenDeRetiro extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (premiosIndividuales.any((p) => carrera.vecesGano(p) > 0) ||
-                    carrera.vecesGano(TipoPremio.allStar) > 0) ...[
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final premio in [
-                        ...premiosIndividuales,
-                        TipoPremio.allStar,
-                      ])
-                        if (carrera.vecesGano(premio) > 0)
-                          _EtiquetaDePremio(
-                            texto: _nombreDePremio(textos, premio),
-                            veces: carrera.vecesGano(premio),
-                          ),
-                    ],
-                  ),
-                ],
+                const SizedBox(height: 14),
+                _Vitrina(carrera: carrera, extras: datos.extras),
               ],
             ),
           ),

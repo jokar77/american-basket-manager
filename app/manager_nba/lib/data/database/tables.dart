@@ -591,6 +591,28 @@ class PartidaCarrera extends Table {
   /// preguntar cada año.
   IntColumn get cadenciaAnios => integer().withDefault(const Constant(1))();
 
+  /// El talento oculto con el que nació (el techo es [potencial]). Ver
+  /// `progresion_de_carrera.dart`. No se enseña en ninguna pantalla.
+  IntColumn get edadPlenitud => integer().withDefault(const Constant(26))();
+  RealColumn get precocidad => real().withDefault(const Constant(1.0))();
+  RealColumn get fragilidad => real().withDefault(const Constant(1.0))();
+
+  /// En qué puesto del draft salió elegido (1-60). Null antes del draft, y
+  /// en las carreras empezadas antes de que se guardara.
+  IntColumn get puestoDraft => integer().nullable()();
+
+  /// Claves de los últimos eventos vistos, separadas por comas, para no
+  /// repetirlos enseguida.
+  TextColumn get eventosVistos => text().withDefault(const Constant(''))();
+
+  /// ¿La última temporada acabó con una lesión media o grave?
+  BoolColumn get vieneDeLesion =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Multiplicador del riesgo de lesión de la próxima temporada: sube si
+  /// has pasado el verano con la selección y baja si has descansado.
+  RealColumn get riesgoDelVerano => real().withDefault(const Constant(1.0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -608,6 +630,54 @@ class HistorialTemporadaJuvenil extends Table {
   RealColumn get ptsPg => real()();
   RealColumn get astPg => real()();
   RealColumn get trbPg => real()();
+}
+
+/// Lo que `HistorialEstadisticasJugador` no cuenta de una temporada del Modo
+/// Carrera: cómo le fue al equipo, si te lesionaste y lo que cobraste.
+@DataClassName('TemporadaNbaCarrera')
+class HistorialTemporadaCarrera extends Table {
+  IntColumn get temporada => integer()();
+  IntColumn get victorias => integer()();
+  IntColumn get derrotas => integer()();
+  IntColumn get puesto => integer()();
+
+  /// 0 sin playoffs, 1-3 eliminado en esa ronda, 4 finalista, 5 campeón.
+  IntColumn get rondaPlayoffs => integer()();
+
+  /// `GravedadLesion.name`, o null si acabó sano.
+  TextColumn get lesion => text().nullable()();
+  IntColumn get partidosBaja => integer().withDefault(const Constant(0))();
+  IntColumn get salario => integer()();
+
+  @override
+  Set<Column> get primaryKey => {temporada};
+}
+
+/// Los torneos jugados con la selección en el Modo Carrera.
+@DataClassName('TorneoJugado')
+class HistorialSeleccion extends Table {
+  IntColumn get anio => integer()();
+
+  /// La edad que tenías ese verano, ya cumplido el año.
+  IntColumn get edad => integer()();
+
+  /// `TorneoSeleccion.name` y `PuestoSeleccion.name`.
+  TextColumn get torneo => text()();
+  TextColumn get puesto => text()();
+
+  @override
+  Set<Column> get primaryKey => {anio};
+}
+
+/// Lo bueno que es cada franquicia en una partida de Modo Carrera, donde no
+/// se simulan las treinta plantillas (ver `liga_de_carrera.dart`).
+@DataClassName('NivelDeEquipo')
+class NivelEquipoCarrera extends Table {
+  TextColumn get equipo => text()();
+  RealColumn get nivel => real()();
+
+  @override
+  Set<Column> get primaryKey => {equipo};
 }
 
 /// Los entrenadores de la liga: uno por franquicia, más los que están sin

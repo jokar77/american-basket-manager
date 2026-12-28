@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/data/importer/jugadores_importer.dart';
+import 'package:manager_nba/domain/carrera_repository.dart';
 import 'package:manager_nba/domain/curva_estadisticas.dart';
 import 'package:manager_nba/domain/equipos_especiales.dart';
 import 'package:manager_nba/domain/equipos_info.dart';
@@ -249,13 +251,14 @@ void main() {
     expect(resumen.mediaDespues - resumen.mediaAntes, greaterThan(5));
   });
 
-  test('avanzarTemporadaNba juega los 82 partidos y archiva la temporada en '
+  test('avanzarTemporadaNba juega tus partidos y archiva la temporada en '
       'HistorialEstadisticasJugador', () async {
     final rng = Random(99);
     final jugadorId = await llevarHastaLaNba(rng);
 
     final resumen = await avanzarTemporadaNba(db, random: rng);
-    expect(resumen.partidosJugados, partidosPorTemporadaNba);
+    expect(resumen.partidosJugados,
+        partidosPorTemporadaNba - (resumen.lesion?.partidosBaja ?? 0));
     expect(resumen.victorias + resumen.derrotas, partidosPorTemporadaNba);
     expect(resumen.temporada, 1);
 
@@ -263,7 +266,7 @@ void main() {
           ..where((t) => t.jugadorId.equals(jugadorId)))
         .get();
     expect(historial, hasLength(1));
-    expect(historial.single.partidosJugados, partidosPorTemporadaNba);
+    expect(historial.single.partidosJugados, resumen.partidosJugados);
 
     final estado = await leerPartidaCarrera(db);
     expect(estado!.temporadaNba, 1);
@@ -397,4 +400,166 @@ void main() {
         .get();
     expect(historial.length, temporadas);
   });
+
+  /// Juega hasta retirarse, quedándose siempre en el mismo equipo.
+  Future<List<ResumenTemporadaNba>> jugarHastaElFinal(Random rng) async {
+    final temporadas = <ResumenTemporadaNba>[];
+    do {
+      temporadas.add(await avanzarTemporadaNba(db, random: rng));
+      if (!temporadas.last.seRetira) {
+        await elegirEquipoTemporada(db, temporadas.last.ofertaQuedarse);
+      }
+    } while (!temporadas.last.seRetira);
+    return temporadas;
+  }
+
+  test('una carrera entera cuadra: récord, playoffs, anillos, lesiones y '
+      'línea de tiempo cuentan lo mismo que los resúmenes', () async {
+    final rng = Random(8);
+    final jugadorId = await llevarHastaLaNba(rng);
+    // Una estrella, para que haya de todo en la vitrina.
+    await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
+        .write(const JugadoresCompanion(
+            media: Value(93), potencial: Value(95), ptsPg: Value(26)));
+
+    final temporadas = await jugarHastaElFinal(rng);
+    final linea = (await leerLineaDeTiempo(db)).where((f) => f.esNba).toList()
+      ..sort((a, b) => a.edad.compareTo(b.edad));
+
+    expect(linea, hasLength(temporadas.length));
+    expect(linea.first.edad, edadDeDraft,
+        reason: 'la primera temporada NBA se juega con la edad del draft');
+    for (var i = 0; i < temporadas.length; i++) {
+      final r = temporadas[i];
+      expect(r.victorias + r.derrotas, partidosPorTemporadaNba);
+      expect(r.puesto, inInclusiveRange(1, 15));
+      expect(r.rondaPlayoffs > 0, r.puesto <= 8);
+      expect(r.rondaPlayoffs == 5, r.campeon == r.equipo);
+      expect(linea[i].rondaPlayoffs, r.rondaPlayoffs);
+      expect(linea[i].lesion, r.lesion?.gravedad);
+      expect(linea[i].premios.toSet(), r.premiosGanados.toSet());
+    }
+
+    final carrera = (await leerCarrera(db, jugadorId))!;
+    final anillos = temporadas.where((r) => r.rondaPlayoffs == 5).length;
+    expect(carrera.anillos, hasLength(anillos));
+    expect(carrera.vecesGano(TipoPremio.allStar), greaterThan(3));
+    expect((await leerExtrasDeCarrera(db)).gananciasTotales, greaterThan(0));
+  });
+
+  test('el puesto del draft se guarda y paga según el puesto', () async {
+    final jugadorId = await llevarHastaLaNba(Random(12));
+    final estado = (await leerPartidaCarrera(db))!;
+    expect(estado.puestoDraft, inInclusiveRange(1, 60));
+    final jugador = await (db.select(db.jugadores)
+          ..where((t) => t.id.equals(jugadorId)))
+        .getSingle();
+    expect(jugador.aniosContrato, estado.puestoDraft! <= 30 ? 4 : 2);
+  });
+
+  test('te retiras cuando quieras, pero no antes de los 33', () async {
+    final jugadorId = await llevarHastaLaNba(Random(4));
+    await avanzarTemporadaNba(db, random: Random(4));
+    expect((await leerPartidaCarrera(db))!.puedeRetirarse, isFalse);
+    expect(() => retirarsePorDecision(db), throwsStateError);
+
+    await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
+        .write(const JugadoresCompanion(edad: Value(33)));
+    expect((await leerPartidaCarrera(db))!.puedeRetirarse, isTrue);
+    await retirarsePorDecision(db);
+
+    final estado = (await leerPartidaCarrera(db))!;
+    expect(estado.fase, FaseCarrera.retirado);
+    expect(estado.equipoNba, isNull);
+  });
+
+  test('ir con la selección se guarda y carga el verano; renunciar lo '
+      'descarga', () async {
+    final jugadorId = await llevarHastaLaNba(Random(4));
+    // 21 años recién cumplidos: verano de 2031, Mundial.
+    await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
+        .write(const JugadoresCompanion(edad: Value(21), media: Value(92)));
+    final convocatoria =
+        (await convocatoriaDelVerano(db, random: Random(1)))!;
+    expect(convocatoria.torneo, TorneoSeleccion.mundial);
+    expect(convocatoria.anio, 2031);
+
+    Future<double> riesgo() async =>
+        (await db.select(db.partidaCarrera).getSingle()).riesgoDelVerano;
+    await descansarElVerano(db);
+    expect(await riesgo(), lessThan(1));
+    final puesto = await irConLaSeleccion(db, convocatoria, random: Random(1));
+    expect(await riesgo(), greaterThan(1));
+
+    final extras = await leerExtrasDeCarrera(db);
+    expect(extras.torneos.single.puesto, puesto);
+    expect(extras.torneos.single.anio, 2031);
+  });
+
+  test('siguienteEvento no repite los últimos y sobrevive a reabrir la '
+      'partida', () async {
+    await llevarHastaLaNba(Random(6));
+    final claves = [
+      for (var i = 0; i < 7; i++)
+        (await siguienteEvento(db, random: Random(i))).clave,
+    ];
+    expect(claves.toSet(), hasLength(7));
+  });
+
+  // Hay partidas publicadas: una actualización no puede llevárselas.
+  for (final version in [29, 30, 31]) {
+    test('una base de la versión $version se actualiza sin perder nada',
+        () async {
+      final carpeta = Directory.systemTemp.createTempSync('migracion');
+      addTearDown(() => carpeta.deleteSync(recursive: true));
+      final fichero = File('${carpeta.path}/partida.sqlite');
+
+      // Se crea la base de hoy y se le quita lo que no existía entonces.
+      final vieja = AppDatabase.forTesting(NativeDatabase(fichero));
+      await crearPartidaCarrera(vieja, identidad, random: Random(1));
+      final media = (await leerPartidaCarrera(vieja))!.media;
+      for (final tabla in [
+        'historial_temporada_carrera',
+        'historial_seleccion',
+        'nivel_equipo_carrera',
+        if (version < 30) ...['partida_carrera', 'historial_temporada_juvenil'],
+      ]) {
+        await vieja.customStatement('DROP TABLE $tabla');
+      }
+      if (version >= 30) {
+        for (final columna in [
+          'edad_plenitud',
+          'precocidad',
+          'fragilidad',
+          'puesto_draft',
+          'eventos_vistos',
+          'viene_de_lesion',
+          'riesgo_del_verano',
+          if (version == 30) 'cadencia_anios',
+        ]) {
+          await vieja.customStatement(
+              'ALTER TABLE partida_carrera DROP COLUMN $columna');
+        }
+      }
+      await vieja.customStatement('PRAGMA user_version = $version');
+      await vieja.close();
+
+      final nueva = AppDatabase.forTesting(NativeDatabase(fichero));
+      addTearDown(nueva.close);
+      final estado = await leerPartidaCarrera(nueva);
+      if (version < 30) {
+        expect(estado, isNull);
+        await crearPartidaCarrera(nueva, identidad, random: Random(1));
+      } else {
+        expect(estado!.apellido, 'Testigo');
+        expect(estado.media, media);
+      }
+      // Y se puede seguir jugando.
+      await elegirOrganizacionJuvenil(
+          nueva, ofertasJuvenilesIniciales('ESP').first);
+      await siguienteEvento(nueva);
+      await avanzarTemporadaJuvenil(nueva);
+      expect((await leerPartidaCarrera(nueva))!.edad, 17);
+    });
+  }
 }

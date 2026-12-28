@@ -28,6 +28,23 @@ https://jokar77.github.io/manager-nba/
 - PowerShell 5.1 **no admite `&&`**; el Bash de Git sí. Los dos están
   disponibles y se usa el que convenga.
 
+## Puesta al día general (28 de diciembre de 2026)
+
+- **Flutter 3.44.8 → 3.50.4** en los dos workflows. Material ya no viene en
+  el SDK: se importa `package:material_ui/material_ui.dart`.
+- **Dependencias** al día (drift 2.36.0, sqlite3 3.9.4, cupertino_icons 2).
+  Se quita `sqlite3_flutter_libs`, que está descatalogado y ya no hace nada.
+- `web/sqlite3.wasm` y `web/drift_worker.js` bajados de las releases que
+  corresponden a esas versiones. Hay que volver a hacerlo cada vez que se
+  suba drift o sqlite3. Caché del service worker: v16.
+- **Android**: AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0 (los de la plantilla de
+  Flutter 3.50). **Sin compilar**: no hay SDK de Android en la nube.
+- **Plantillas**: traspasos Clifford (OKC), Gordon/Nnaji ↔ Hachimura/Jones/
+  Dunn, Porter/Mann ↔ Murphy/Poole, Murray ↔ Green; fichajes y cortes de
+  noviembre y diciembre. Entrenadores interinos en WAS (Caporn) y SAC
+  (Woodson). Fuente: búsquedas web, no el registro oficial de la liga, así
+  que pueden faltar movimientos menores. Solo afecta a partidas nuevas.
+
 ## Modo Carrera: bitácora aparte
 
 Desde el 25 de agosto de 2026 hay un segundo modo de juego en este mismo

@@ -1,314 +1,744 @@
-/// Eventos de decisión del Modo Carrera: antes de cada temporada eliges
-/// entre 2-3 opciones y eso te empuja la media un poco, para arriba o para
-/// abajo — el equivalente sencillo de las decisiones de Copero. Primera
-/// versión sin condiciones de contexto (edad, fase, forma...): un evento al
-/// azar del catálogo, cada temporada. Se puede afinar más adelante sin
-/// tocar cómo se aplica el efecto (ver `avanzarTemporadaJuvenil`/
-/// `avanzarTemporadaNba` en `modo_carrera_repository.dart`).
+/// Las decisiones del Modo Carrera: antes de cada temporada pasa algo y
+/// eliges qué hacer.
+///
+/// Dos reglas de diseño:
+/// - Un evento solo sale cuando tiene sentido ([EventoDeCarrera.encaja]):
+///   la universidad no se plantea a los 30, ni el declive a los 19.
+/// - Elegir no garantiza nada. Cada opción tiene varios [Desenlace] con su
+///   peso, y al jugador solo se le enseña una pista ([RiesgoOpcion]). Las
+///   opciones arriesgadas rinden de media parecido a las seguras, pero con
+///   mucha más dispersión: son para quien quiere jugársela, no la
+///   respuesta correcta.
+///
+/// Los textos están solo en español, como el catálogo original.
 library;
 
 import 'dart:math';
 
-class OpcionDeEventoDeCarrera {
-  final String texto;
+/// La pista que se enseña junto a cada opción.
+enum RiesgoOpcion { segura, arriesgada, muyArriesgada }
 
-  /// Lo que suma (o resta) a tu media esta temporada. Se aplica DESPUÉS de
-  /// la progresión normal, así que nunca sustituye el crecimiento natural
-  /// — solo lo empuja un poco en un sentido u otro.
-  final int efectoMedia;
+/// Una de las cosas que pueden pasar al elegir una opción.
+class Desenlace {
+  /// Cuánto pesa frente a los demás desenlaces de su opción.
+  final int peso;
+
+  /// Lo que empuja tu media esta temporada (nunca por encima de tu techo).
+  final int media;
+
+  /// Lo que mueve tu techo, para siempre. Es raro y no se dice.
+  final int techo;
+
+  /// Probabilidad añadida de lesión seria esta temporada.
+  final double lesion;
 
   final String mensaje;
 
-  const OpcionDeEventoDeCarrera({
-    required this.texto,
-    required this.efectoMedia,
-    required this.mensaje,
+  const Desenlace(
+    this.peso,
+    this.mensaje, {
+    this.media = 0,
+    this.techo = 0,
+    this.lesion = 0,
+  });
+}
+
+class OpcionDeEventoDeCarrera {
+  final String texto;
+  final RiesgoOpcion riesgo;
+  final List<Desenlace> desenlaces;
+
+  const OpcionDeEventoDeCarrera(this.texto, this.riesgo, this.desenlaces);
+
+  Desenlace resolver(Random rng) {
+    var dado = rng.nextInt(desenlaces.fold(0, (a, d) => a + d.peso));
+    for (final d in desenlaces) {
+      dado -= d.peso;
+      if (dado < 0) return d;
+    }
+    return desenlaces.last;
+  }
+}
+
+/// Lo que hace falta saber de tu momento para elegir un evento.
+class MomentoDeCarrera {
+  final bool enLaNba;
+  final int edad;
+  final int media;
+
+  /// ¿Vienes de una temporada con una lesión de las serias?
+  final bool vieneDeLesion;
+
+  const MomentoDeCarrera({
+    required this.enLaNba,
+    required this.edad,
+    required this.media,
+    this.vieneDeLesion = false,
   });
 }
 
 class EventoDeCarrera {
+  /// Identificador estable: se guarda para no repetir evento enseguida.
+  final String clave;
   final String titulo;
   final String descripcion;
   final List<OpcionDeEventoDeCarrera> opciones;
 
+  /// null: puede salir tanto de juvenil como en la NBA.
+  final bool? nba;
+  final int edadMin;
+  final int edadMax;
+  final int mediaMin;
+  final int mediaMax;
+  final bool soloTrasLesion;
+
   const EventoDeCarrera({
+    required this.clave,
     required this.titulo,
     required this.descripcion,
     required this.opciones,
+    this.nba,
+    this.edadMin = 0,
+    this.edadMax = 99,
+    this.mediaMin = 0,
+    this.mediaMax = 99,
+    this.soloTrasLesion = false,
   });
+
+  bool encaja(MomentoDeCarrera m) =>
+      (nba == null || nba == m.enLaNba) &&
+      m.edad >= edadMin &&
+      m.edad <= edadMax &&
+      m.media >= mediaMin &&
+      m.media <= mediaMax &&
+      (!soloTrasLesion || m.vieneDeLesion);
+
+  /// La que se toma sola en los años en los que no se pregunta (cadencia de
+  /// 2 o 3): la más prudente.
+  OpcionDeEventoDeCarrera get opcionPorDefecto => opciones.firstWhere(
+      (o) => o.riesgo == RiesgoOpcion.segura,
+      orElse: () => opciones.first);
 }
 
+const _segura = RiesgoOpcion.segura;
+const _arriesgada = RiesgoOpcion.arriesgada;
+const _muyArriesgada = RiesgoOpcion.muyArriesgada;
+
 const catalogoDeEventosDeCarrera = <EventoDeCarrera>[
+  // --- Solo de juvenil ------------------------------------------------------
   EventoDeCarrera(
+    clave: 'estiron',
+    titulo: 'El estirón',
+    descripcion:
+        'Has crecido varios centímetros en pocos meses y el cuerpo no te responde como antes.',
+    nba: false,
+    opciones: [
+      OpcionDeEventoDeCarrera('Darle tiempo al cuerpo', _segura, [
+        Desenlace(3, 'Vas cogiendo el sitio a tu nuevo cuerpo, sin prisa.'),
+        Desenlace(1, 'En cuanto te acostumbras, juegas con otra altura.',
+            media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Cambiar de estilo de juego', _arriesgada, [
+        Desenlace(2, 'El nuevo estilo te queda como un guante.',
+            media: 2, techo: 1),
+        Desenlace(3, 'Pierdes lo que sabías hacer y no ganas nada nuevo.',
+            media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'subir_categoria',
+    titulo: 'Te suben de categoría',
+    descripcion:
+        'El entrenador quiere que juegues con gente dos años mayor que tú.',
+    nba: false,
+    opciones: [
+      OpcionDeEventoDeCarrera('Quedarte con los de tu edad', _segura, [
+        Desenlace(2, 'Mandas en tu categoría y ganas confianza.', media: 1),
+        Desenlace(1, 'Te sobra nivel y te acabas aburriendo.'),
+      ]),
+      OpcionDeEventoDeCarrera('Dar el salto', _arriesgada, [
+        Desenlace(3, 'Los golpes te hacen mejor. Aprendes a toda velocidad.',
+            media: 3),
+        Desenlace(2, 'Casi no juegas y pierdes medio año.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'estudios',
+    titulo: 'Los estudios',
+    descripcion:
+        'Se acumulan los exámenes y los entrenamientos. No llegas a todo.',
+    nba: false,
+    opciones: [
+      OpcionDeEventoDeCarrera('Repartir el tiempo', _segura, [
+        Desenlace(1, 'Apruebas todo y no pierdes el ritmo.'),
+        Desenlace(1, 'La disciplina también se nota en la pista.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Todo al baloncesto', _arriesgada, [
+        Desenlace(3, 'Horas y horas de gimnasio. Se nota.', media: 2),
+        Desenlace(2, 'Suspendes y el club te aparta varias semanas.',
+            media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'agente',
+    titulo: 'Un agente en la grada',
+    descripcion:
+        'Un representante con fama de tiburón promete ponerte en el escaparate.',
+    nba: false,
+    edadMin: 17,
+    opciones: [
+      OpcionDeEventoDeCarrera('Seguir con tu familia', _segura, [
+        Desenlace(1, 'Sin ruido alrededor, solo juegas.'),
+        Desenlace(1, 'La calma te sienta bien.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Firmar con él', _arriesgada, [
+        Desenlace(1, 'Te mete en los mejores campus del verano.', media: 3),
+        Desenlace(1, 'Mucho evento, mucha foto y poco entrenamiento.',
+            media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'campus',
+    titulo: 'Campus de élite',
+    descripcion:
+        'Te invitan al campus donde van los mejores de tu generación, delante de cien ojeadores.',
+    nba: false,
+    edadMin: 17,
+    opciones: [
+      OpcionDeEventoDeCarrera('Ir a aprender', _segura, [
+        Desenlace(2, 'Vuelves con dos o tres trucos nuevos.', media: 1),
+        Desenlace(1, 'Una buena experiencia, sin más.'),
+      ]),
+      OpcionDeEventoDeCarrera('Ir a comértelos a todos', _muyArriesgada, [
+        Desenlace(2, 'Eres el nombre del que habla todo el mundo.',
+            media: 3, techo: 1),
+        Desenlace(3, 'Te pasas de revoluciones y te ponen en tu sitio.',
+            media: -2),
+        Desenlace(1, 'Fuerzas tanto que sales cojeando.',
+            media: -1, lesion: 0.2),
+      ]),
+    ],
+  ),
+
+  // --- Para cualquier edad --------------------------------------------------
+  EventoDeCarrera(
+    clave: 'pretemporada',
     titulo: 'Plan de pretemporada',
     descripcion:
-        'Tu entrenador te propone un plan de trabajo extra antes de que arranque la temporada.',
+        'Tu entrenador te propone un plan de trabajo extra antes de que arranque el curso.',
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'A tope, sin descanso',
-        efectoMedia: 2,
-        mensaje: 'Llegas más fuerte, aunque algo cansado.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Un plan equilibrado',
-        efectoMedia: 1,
-        mensaje: 'Progresas sin arriesgar de más.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Prefieres descansar',
-        efectoMedia: 0,
-        mensaje: 'Llegas fresco, pero sin ventaja extra.',
-      ),
+      OpcionDeEventoDeCarrera('Un plan equilibrado', _segura, [
+        Desenlace(1, 'Progresas sin arriesgar de más.', media: 1),
+        Desenlace(1, 'Llegas fresco, sin ventaja extra.'),
+      ]),
+      OpcionDeEventoDeCarrera('A tope, sin descanso', _arriesgada, [
+        Desenlace(3, 'Llegas hecho un toro.', media: 2),
+        Desenlace(1, 'Llegas fundido a la primera jornada.', media: -1),
+        Desenlace(1, 'El cuerpo empieza a avisar.', lesion: 0.15),
+      ]),
     ],
   ),
   EventoDeCarrera(
-    titulo: 'Horas extra de tiro',
+    clave: 'mecanica_tiro',
+    titulo: 'Cambiar la mecánica de tiro',
     descripcion:
-        'Puedes quedarte cada día una hora más en la cancha trabajando el tiro.',
+        'Un especialista asegura que tu tiro tiene un defecto y que corregirlo te cambiaría la carrera.',
+    edadMax: 29,
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Todos los días',
-        efectoMedia: 2,
-        mensaje: 'El trabajo de más se nota en tu juego.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Solo antes de partido',
-        efectoMedia: 1,
-        mensaje: 'Un empujón pequeño, sin sobrecargarte.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'No hace falta',
-        efectoMedia: 0,
-        mensaje: 'Te centras en lo de siempre.',
-      ),
+      OpcionDeEventoDeCarrera('Retocar solo un detalle', _segura, [
+        Desenlace(1, 'Un ajuste pequeño que suma.', media: 1),
+        Desenlace(1, 'Todo sigue más o menos igual.'),
+      ]),
+      OpcionDeEventoDeCarrera('Reconstruirla desde cero', _muyArriesgada, [
+        Desenlace(2, 'Meses horribles… y de repente entra todo.',
+            media: 3, techo: 2),
+        Desenlace(3, 'Ni el tiro viejo ni el nuevo. Has perdido la confianza.',
+            media: -3),
+      ]),
     ],
   ),
   EventoDeCarrera(
+    clave: 'video',
     titulo: 'Estudiar vídeo',
     descripcion:
-        'El cuerpo técnico te pasa horas de vídeo de rivales para preparar la temporada.',
+        'El cuerpo técnico te ofrece sesiones de vídeo de los rivales antes de cada partido.',
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Verlo todo con detalle',
-        efectoMedia: 1,
-        mensaje: 'Lees mejor el juego, aunque sea un detalle pequeño.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Un repaso rápido',
-        efectoMedia: 0,
-        mensaje: 'Te quedas con lo básico.',
-      ),
+      OpcionDeEventoDeCarrera('Verlo con detalle', _segura, [
+        Desenlace(2, 'Empiezas a ver las jugadas antes de que pasen.',
+            media: 1),
+        Desenlace(1, 'Interesante, pero no cambia nada.'),
+      ]),
+      OpcionDeEventoDeCarrera('Jugar por instinto', _arriesgada, [
+        Desenlace(1, 'Juegas suelto, sin pensar. Te sale todo.', media: 2),
+        Desenlace(1, 'Los rivales sí te han estudiado a ti.', media: -1),
+      ]),
     ],
   ),
   EventoDeCarrera(
+    clave: 'rodilla',
     titulo: 'Molestia en la rodilla',
     descripcion:
-        'Notas una molestia leve. El fisio te da a elegir cómo llevarla.',
+        'Notas un pinchazo al frenar. El fisio te da a elegir cómo llevarlo.',
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Jugar igual, apretando los dientes',
-        efectoMedia: -1,
-        mensaje: 'Aguantas, pero te pasa factura.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Rehabilitación a fondo',
-        efectoMedia: 1,
-        mensaje: 'Cuidarte a tiempo compensa.',
-      ),
+      OpcionDeEventoDeCarrera('Parar y curarte bien', _segura, [
+        Desenlace(1, 'Pierdes ritmo, pero la rodilla responde.', media: -1),
+        Desenlace(2, 'Vuelves como nuevo.'),
+      ]),
+      OpcionDeEventoDeCarrera('Jugar con dolor', _muyArriesgada, [
+        Desenlace(3, 'Aguantas y encima creces: ya no te asusta nada.',
+            media: 2, lesion: 0.1),
+        Desenlace(2, 'La rodilla dice basta.', media: -1, lesion: 0.5),
+      ]),
     ],
   ),
   EventoDeCarrera(
-    titulo: 'Trabajo con el preparador físico',
-    descripcion: 'Te ofrecen un programa específico de fuerza y explosividad.',
+    clave: 'verano',
+    titulo: 'Meses libres por delante',
+    descripcion: 'Se acabó el curso. ¿Qué haces con el verano?',
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Apuntarte',
-        efectoMedia: 2,
-        mensaje: 'Llegas más explosivo a la temporada.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Seguir con tu rutina de siempre',
-        efectoMedia: 0,
-        mensaje: 'Nada cambia, para bien ni para mal.',
-      ),
+      OpcionDeEventoDeCarrera('Descanso y algo de trabajo', _segura, [
+        Desenlace(1, 'El equilibrio justo.', media: 1),
+        Desenlace(1, 'Vuelves descansado y poco más.'),
+      ]),
+      OpcionDeEventoDeCarrera('Entrenar todos los días', _arriesgada, [
+        Desenlace(3, 'Llegas a la pretemporada como un tren.', media: 2),
+        Desenlace(2, 'Llegas quemado antes de empezar.', media: -1),
+      ]),
+      OpcionDeEventoDeCarrera('Desconectar del todo', _arriesgada, [
+        Desenlace(1, 'Vuelves con unas ganas de jugar que no recordabas.',
+            media: 1),
+        Desenlace(1, 'Vuelves con cinco kilos de más.', media: -2),
+      ]),
     ],
   ),
   EventoDeCarrera(
-    titulo: 'Vida fuera de la cancha',
+    clave: 'musculo',
+    titulo: 'Más músculo',
     descripcion:
-        'Entre viajes, entrevistas y vida social, cuesta encontrar el equilibrio.',
+        'El preparador físico cree que con ocho kilos más serías otro jugador.',
+    edadMax: 28,
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Priorizar el descanso',
-        efectoMedia: 1,
-        mensaje: 'Llegas a los partidos con la cabeza despejada.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Vivir el momento',
-        efectoMedia: -1,
-        mensaje: 'Lo pasas bien, pero se nota en la cancha.',
-      ),
+      OpcionDeEventoDeCarrera('Ganar fuerza poco a poco', _segura, [
+        Desenlace(1, 'Aguantas mejor los choques.', media: 1),
+        Desenlace(1, 'Apenas se nota, pero no molesta.'),
+      ]),
+      OpcionDeEventoDeCarrera('Los ocho kilos, ya', _arriesgada, [
+        Desenlace(2, 'Nadie te mueve. Eres otro jugador.', media: 2, techo: 1),
+        Desenlace(2, 'Has perdido la chispa en el primer paso.', media: -2),
+        Desenlace(1, 'Las articulaciones protestan.', lesion: 0.2),
+      ]),
     ],
   ),
   EventoDeCarrera(
-    titulo: 'Se acaba la temporada: ¿y el verano?',
+    clave: 'psicologo',
+    titulo: 'La cabeza',
     descripcion:
-        'Con la temporada cerrada, tienes por delante meses libres antes de la pretemporada.',
+        'Llevas semanas dándole vueltas a cada fallo. Te ofrecen un psicólogo deportivo.',
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Desconectar del todo',
-        efectoMedia: -1,
-        mensaje:
-            'Vuelves con la cabeza descansada, pero se nota la falta de trabajo.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Vacaciones con algo de trabajo',
-        efectoMedia: 1,
-        mensaje:
-            'Encuentras el equilibrio justo entre descansar y no perder el ritmo.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Entrenar todo el verano',
-        efectoMedia: 2,
-        mensaje:
-            'Llegas a la pretemporada como un tren — aunque sin haber desconectado nada.',
-      ),
+      OpcionDeEventoDeCarrera('Aceptar la ayuda', _segura, [
+        Desenlace(2, 'Los fallos ya no te persiguen.', media: 1),
+        Desenlace(1, 'Te ayuda a dormir mejor, que no es poco.'),
+      ]),
+      OpcionDeEventoDeCarrera('Resolverlo tú solo', _arriesgada, [
+        Desenlace(1, 'Sales más duro de lo que entraste.', media: 2),
+        Desenlace(1, 'La bola se hace más grande.', media: -2),
+      ]),
     ],
   ),
   EventoDeCarrera(
-    titulo: 'Torneo de verano',
+    clave: 'guru',
+    titulo: 'El gurú de internet',
     descripcion:
-        'Te invitan a jugar un torneo amistoso entre profesionales, fuera de la liga.',
+        'Un entrenador con millones de seguidores quiere prepararte con su método, que nadie ha visto en una pista seria.',
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Apuntarte',
-        efectoMedia: 1,
-        mensaje:
-            'Coges ritmo de competición antes de que empiece la liga de verdad.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Pasar del torneo',
-        efectoMedia: 0,
-        mensaje: 'Prefieres llegar fresco a la pretemporada.',
-      ),
+      OpcionDeEventoDeCarrera('Pasar de él', _segura, [
+        Desenlace(1, 'Sigues con los de siempre.'),
+        Desenlace(1, 'Tu entrenador agradece la confianza y se vuelca.',
+            media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Probar su método', _muyArriesgada, [
+        Desenlace(1, 'Contra todo pronóstico, el tipo es un genio.',
+            media: 3, techo: 2),
+        Desenlace(2, 'Mucho vídeo a cámara lenta y cero resultados.',
+            media: -2),
+        Desenlace(1, 'Sus ejercicios te destrozan la espalda.',
+            media: -1, lesion: 0.35),
+      ]),
     ],
   ),
+
+  // --- Primeros años en la NBA ----------------------------------------------
   EventoDeCarrera(
-    titulo: 'Cambio de dieta',
-    descripcion:
-        'Un nutricionista te propone cambiar por completo tu forma de alimentarte.',
-    opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Seguirlo a rajatabla',
-        efectoMedia: 1,
-        mensaje: 'El cuerpo responde mejor de lo que esperabas.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Hacer solo ajustes pequeños',
-        efectoMedia: 0,
-        mensaje: 'Cambios discretos, resultados discretos.',
-      ),
-    ],
-  ),
-  EventoDeCarrera(
-    titulo: 'Oferta publicitaria',
-    descripcion:
-        'Una marca te ofrece un contrato jugoso que te robaría buena parte del verano en sesiones de fotos y anuncios.',
-    opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Firmar el contrato',
-        efectoMedia: -1,
-        mensaje:
-            'El dinero está bien, pero el verano se te ha ido en otras cosas.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Rechazarlo: toca entrenar',
-        efectoMedia: 1,
-        mensaje: 'Te centras en lo tuyo y dejas el dinero fácil para otro año.',
-      ),
-    ],
-  ),
-  EventoDeCarrera(
-    titulo: 'Trabajo mental',
-    descripcion:
-        'El club te ofrece sesiones con un psicólogo deportivo antes de que arranque la temporada.',
-    opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Aprovecharlas',
-        efectoMedia: 1,
-        mensaje: 'Llegas más fuerte de cabeza a los momentos difíciles.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'No las necesitas',
-        efectoMedia: 0,
-        mensaje: 'Sigues con tu rutina de siempre.',
-      ),
-    ],
-  ),
-  EventoDeCarrera(
-    titulo: 'Se lesiona un compañero de posición',
-    descripcion:
-        'En pretemporada, un compañero de tu misma posición se lesiona y el cuerpo técnico te pide dar un paso adelante.',
-    opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Dar un paso adelante',
-        efectoMedia: 2,
-        mensaje:
-            'La responsabilidad extra te hace crecer más rápido de lo normal.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Seguir a tu ritmo',
-        efectoMedia: 0,
-        mensaje: 'Prefieres no precipitarte y esperar tu momento.',
-      ),
-    ],
-  ),
-  EventoDeCarrera(
+    clave: 'g_league',
     titulo: 'Te ofrecen la G League',
     descripcion:
-        'No estás entrando en las rotaciones del primer equipo. El club te '
-        'propone bajar al filial de la G League para sumar minutos de '
-        'verdad, aunque sea un peldaño por debajo.',
+        'No entras en la rotación. El club te propone bajar al filial para tener minutos de verdad.',
+    nba: true,
+    edadMax: 24,
+    mediaMax: 76,
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Aceptar la asignación',
-        efectoMedia: 2,
-        mensaje:
-            'Los minutos de verdad se notan: creces más rápido '
-            'jugando que sentado en el banquillo de la NBA.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Quedarte con el primer equipo',
-        efectoMedia: 0,
-        mensaje:
-            'Sigues entrenando con la plantilla NBA, pero sin '
-            'minutos de partido de verdad.',
-      ),
+      OpcionDeEventoDeCarrera('Aceptar y jugar', _segura, [
+        Desenlace(2, 'Los minutos se notan.', media: 1),
+        Desenlace(1, 'Juegas mucho, aprendes poco.'),
+      ]),
+      OpcionDeEventoDeCarrera('Pelear por tu sitio arriba', _arriesgada, [
+        Desenlace(2, 'Una noche te dan minutos y ya no los sueltas.',
+            media: 3),
+        Desenlace(3, 'Un año entero viendo partidos desde el banquillo.',
+            media: -1),
+      ]),
     ],
   ),
   EventoDeCarrera(
-    titulo: 'Trabajo extra con el cuerpo técnico',
+    clave: 'veterano_mentor',
+    titulo: 'El veterano del vestuario',
     descripcion:
-        'El preparador de tiro del equipo se ofrece a trabajar contigo '
-        'fuera de las sesiones normales, a cambio de llegar antes y '
-        'salir después que el resto de la plantilla.',
+        'Una vieja estrella de tu equipo se ofrece a trabajar contigo, pero a su manera.',
+    nba: true,
+    edadMax: 24,
     opciones: [
-      OpcionDeEventoDeCarrera(
-        texto: 'Aceptar y sumar horas',
-        efectoMedia: 2,
-        mensaje:
-            'El trabajo extra deja huella, aunque el día se te '
-            'hace larguísimo.',
-      ),
-      OpcionDeEventoDeCarrera(
-        texto: 'Con las sesiones normales alcanza',
-        efectoMedia: 0,
-        mensaje: 'Prefieres guardar energía para los partidos.',
-      ),
+      OpcionDeEventoDeCarrera('Escuchar y tomar notas', _segura, [
+        Desenlace(2, 'Te ahorra dos años de errores.', media: 1),
+        Desenlace(1, 'Buenas historias, pocos ejercicios.'),
+      ]),
+      OpcionDeEventoDeCarrera('Uno contra uno cada noche', _arriesgada, [
+        Desenlace(1, 'Te enseña lo que no enseña a nadie.', media: 2, techo: 1),
+        Desenlace(2, 'Te gana siempre y te mina la moral.', media: -1),
+        Desenlace(1, 'Un codo, una caída…', lesion: 0.2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'novato_fiesta',
+    titulo: 'La gran ciudad',
+    descripcion:
+        'Tienes dinero, veinte años y una ciudad entera que quiere invitarte a algo.',
+    nba: true,
+    edadMax: 23,
+    opciones: [
+      OpcionDeEventoDeCarrera('A casa pronto', _segura, [
+        Desenlace(1, 'Aburrido, pero duermes ocho horas.', media: 1),
+        Desenlace(1, 'Nadie habla de ti, para bien o para mal.'),
+      ]),
+      OpcionDeEventoDeCarrera('Vivir el momento', _arriesgada, [
+        Desenlace(1, 'Eres feliz, y se nota cuando juegas.', media: 2),
+        Desenlace(2, 'Llegas tarde a tres entrenamientos seguidos.',
+            media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'muro_rookie',
+    titulo: 'El muro',
+    descripcion:
+        'Nunca habías jugado 82 partidos. A mitad de curso las piernas pesan el doble.',
+    nba: true,
+    edadMax: 21,
+    opciones: [
+      OpcionDeEventoDeCarrera('Pedir menos minutos', _segura, [
+        Desenlace(2, 'Llegas entero al final.'),
+        Desenlace(1, 'Dosificarte te hace más listo.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Apretar los dientes', _arriesgada, [
+        Desenlace(2, 'Rompes el muro y sales más fuerte.', media: 2),
+        Desenlace(2, 'Te arrastras los dos últimos meses.', media: -1),
+        Desenlace(1, 'El cansancio llama a las lesiones.', lesion: 0.25),
+      ]),
+    ],
+  ),
+
+  // --- NBA, según tu nivel --------------------------------------------------
+  EventoDeCarrera(
+    clave: 'companero_lesionado',
+    titulo: 'Se lesiona el titular',
+    descripcion:
+        'El titular de tu puesto se pierde media temporada y todos te miran a ti.',
+    nba: true,
+    mediaMax: 84,
+    opciones: [
+      OpcionDeEventoDeCarrera('Hacer tu trabajo, sin más', _segura, [
+        Desenlace(1, 'Cumples, y el entrenador toma nota.', media: 1),
+        Desenlace(1, 'Nadie te lo reprocha, nadie lo recuerda.'),
+      ]),
+      OpcionDeEventoDeCarrera('Reclamar el equipo', _arriesgada, [
+        Desenlace(2, 'Es tu momento, y lo aprovechas.', media: 3),
+        Desenlace(2, 'Demasiado, demasiado pronto.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'sexto_hombre',
+    titulo: 'Salir desde el banquillo',
+    descripcion:
+        'El entrenador cree que ayudarías más como sexto hombre que como titular.',
+    nba: true,
+    mediaMin: 72,
+    mediaMax: 85,
+    opciones: [
+      OpcionDeEventoDeCarrera('Aceptar el papel', _segura, [
+        Desenlace(1, 'Contra los suplentes te lo pasas en grande.', media: 1),
+        Desenlace(1, 'Te adaptas sin hacer ruido.'),
+      ]),
+      OpcionDeEventoDeCarrera('Exigir la titularidad', _arriesgada, [
+        Desenlace(1, 'Tenías razón, y se lo demuestras.', media: 2),
+        Desenlace(1, 'Pierdes la titularidad y la confianza del técnico.',
+            media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'especialista',
+    titulo: 'Encontrar tu sitio',
+    descripcion:
+        'Los técnicos creen que podrías ganarte la vida muchos años haciendo muy bien una sola cosa.',
+    nba: true,
+    edadMin: 22,
+    edadMax: 29,
+    mediaMax: 79,
+    opciones: [
+      OpcionDeEventoDeCarrera('Ser un especialista', _segura, [
+        Desenlace(3, 'Pocas cosas, pero todas bien.', media: 1),
+        Desenlace(1, 'Tu papel queda claro. Tu margen, también.'),
+      ]),
+      OpcionDeEventoDeCarrera('Querer ser estrella', _muyArriesgada, [
+        Desenlace(1, 'Todos se equivocaban contigo.', media: 3, techo: 3),
+        Desenlace(3, 'Muchos tiros, pocos aciertos y silbidos.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'rival_estrella',
+    titulo: 'Tu rival te menosprecia',
+    descripcion:
+        'Una estrella de la liga dice en público que estás sobrevalorado.',
+    nba: true,
+    mediaMin: 80,
+    opciones: [
+      OpcionDeEventoDeCarrera('No contestar', _segura, [
+        Desenlace(1, 'La mejor respuesta, un buen año.', media: 1),
+        Desenlace(1, 'Se olvida en una semana.'),
+      ]),
+      OpcionDeEventoDeCarrera('Contestar en la pista', _arriesgada, [
+        Desenlace(1, 'Le metes cuarenta en su casa.', media: 2),
+        Desenlace(1, 'Entras al trapo y pierdes la cabeza.', media: -1),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'lider',
+    titulo: 'El vestuario se rompe',
+    descripcion:
+        'Dos compañeros no se hablan y todos esperan que tú hagas algo.',
+    nba: true,
+    edadMin: 24,
+    mediaMin: 80,
+    opciones: [
+      OpcionDeEventoDeCarrera('Dejarlo en manos del técnico', _segura, [
+        Desenlace(2, 'Se arregla solo, más o menos.'),
+        Desenlace(1, 'Te centras en lo tuyo y juegas mejor.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Reunir al equipo', _arriesgada, [
+        Desenlace(3, 'Desde ese día el equipo es tuyo.', media: 2),
+        Desenlace(2, 'Ahora tampoco te hablan a ti.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'publicidad',
+    titulo: 'Oferta publicitaria',
+    descripcion:
+        'Una marca de zapatillas te quiere en todos los carteles. Se llevaría medio verano.',
+    nba: true,
+    mediaMin: 78,
+    opciones: [
+      OpcionDeEventoDeCarrera('Rechazarla: toca entrenar', _segura, [
+        Desenlace(1, 'Un verano serio.', media: 1),
+        Desenlace(1, 'La marca ficha a otro. Tú, a lo tuyo.'),
+      ]),
+      OpcionDeEventoDeCarrera('Firmar', _arriesgada, [
+        Desenlace(1, 'Verte en cada esquina te da una confianza brutal.',
+            media: 2),
+        Desenlace(2, 'Muchas fotos y pocas horas de pista.', media: -1),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'mas_balon',
+    titulo: 'Las llaves del ataque',
+    descripcion:
+        'El entrenador te ofrece que todo el ataque pase por tus manos.',
+    nba: true,
+    edadMin: 21,
+    edadMax: 31,
+    mediaMin: 79,
+    opciones: [
+      OpcionDeEventoDeCarrera('Compartir la responsabilidad', _segura, [
+        Desenlace(1, 'El equipo fluye y tú con él.', media: 1),
+        Desenlace(1, 'Un año sólido.'),
+      ]),
+      OpcionDeEventoDeCarrera('Coger las llaves', _arriesgada, [
+        Desenlace(2, 'Ves pases que nadie ve.', media: 2, techo: 1),
+        Desenlace(2, 'Dobles marcas, pérdidas y críticas.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'pelicula',
+    titulo: 'Hollywood llama',
+    descripcion:
+        'Quieren que hagas de ti mismo en una película que se rueda en agosto.',
+    nba: true,
+    mediaMin: 86,
+    opciones: [
+      OpcionDeEventoDeCarrera('Otro año será', _segura, [
+        Desenlace(1, 'Nadie se acordará de la película. De tu temporada, sí.',
+            media: 1),
+        Desenlace(1, 'La película es un éxito sin ti. Vaya.'),
+      ]),
+      OpcionDeEventoDeCarrera('Luces, cámara…', _arriesgada, [
+        Desenlace(1, 'Entrenas entre toma y toma y llegas volando.', media: 2),
+        Desenlace(2, 'Llegas a la pretemporada sin haber tocado un balón.',
+            media: -2),
+      ]),
+    ],
+  ),
+
+  // --- Tras una lesión ------------------------------------------------------
+  EventoDeCarrera(
+    clave: 'vuelta_lesion',
+    titulo: 'La vuelta',
+    descripcion:
+        'Los médicos te dan el alta, con dudas. Tú sabes que no estás al cien por cien.',
+    soloTrasLesion: true,
+    opciones: [
+      OpcionDeEventoDeCarrera('Esperar un mes más', _segura, [
+        Desenlace(2, 'Vuelves tarde, pero vuelves bien.', media: 1),
+        Desenlace(1, 'Cuesta coger el ritmo.'),
+      ]),
+      OpcionDeEventoDeCarrera('Volver ya', _muyArriesgada, [
+        Desenlace(2, 'Como si nunca te hubieras ido.', media: 3),
+        Desenlace(2, 'Recaída.', media: -1, lesion: 0.6),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'operacion',
+    titulo: '¿Pasar por el quirófano?',
+    descripcion:
+        'Un cirujano cree que puede dejarte mejor que antes. Otro dice que ni se te ocurra.',
+    soloTrasLesion: true,
+    opciones: [
+      OpcionDeEventoDeCarrera('Tratamiento conservador', _segura, [
+        Desenlace(1, 'Lento, pero funciona.', media: 1),
+        Desenlace(1, 'Te apañas.'),
+      ]),
+      OpcionDeEventoDeCarrera('Operarte', _muyArriesgada, [
+        Desenlace(2, 'Un éxito. Hacía años que no saltabas así.',
+            media: 2, techo: 2),
+        Desenlace(2, 'Nunca vuelves a ser del todo el mismo.',
+            media: -2, techo: -2),
+      ]),
+    ],
+  ),
+
+  // --- Veteranos ------------------------------------------------------------
+  EventoDeCarrera(
+    clave: 'reinventarse',
+    titulo: 'Las piernas ya no son las de antes',
+    descripcion:
+        'Los jóvenes te pasan por al lado. O cambias tu juego o cambias de vida.',
+    nba: true,
+    edadMin: 31,
+    opciones: [
+      OpcionDeEventoDeCarrera('Jugar con la cabeza', _segura, [
+        Desenlace(2, 'Llegas antes porque sales antes.', media: 1),
+        Desenlace(1, 'La experiencia tapa algún agujero.'),
+      ]),
+      OpcionDeEventoDeCarrera('Entrenar como a los veinte', _arriesgada, [
+        Desenlace(2, 'Has parado el reloj, al menos este año.', media: 3),
+        Desenlace(1, 'El cuerpo ya no perdona.', media: -1, lesion: 0.3),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'descansar_partidos',
+    titulo: 'Gestión de cargas',
+    descripcion:
+        'El cuerpo médico quiere que te saltes los partidos de días seguidos.',
+    nba: true,
+    edadMin: 30,
+    opciones: [
+      OpcionDeEventoDeCarrera('Hacerles caso', _segura, [
+        Desenlace(1, 'Llegas entero a la primavera.', media: 1),
+        Desenlace(1, 'Descansas, pero te falta ritmo.'),
+      ]),
+      OpcionDeEventoDeCarrera('Jugarlo todo', _arriesgada, [
+        Desenlace(2, 'La gente ha pagado por verte, y se nota que lo sabes.',
+            media: 2),
+        Desenlace(2, 'Demasiados kilómetros.', media: -1, lesion: 0.2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'mentor_tu',
+    titulo: 'Ahora el veterano eres tú',
+    descripcion:
+        'El club ha elegido en el draft a un chaval de tu puesto y te pide que le enseñes.',
+    nba: true,
+    edadMin: 31,
+    opciones: [
+      OpcionDeEventoDeCarrera('Enseñarle todo', _segura, [
+        Desenlace(1, 'Explicarlo te recuerda por qué te gusta esto.',
+            media: 1),
+        Desenlace(1, 'Aprende rápido. Quizá demasiado.'),
+      ]),
+      OpcionDeEventoDeCarrera('Defender tu sitio', _arriesgada, [
+        Desenlace(1, 'Le sientas en el banquillo un año más.', media: 2),
+        Desenlace(1, 'La directiva toma nota, y no para bien.', media: -1),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'clinica',
+    titulo: 'Una clínica en Suiza',
+    descripcion:
+        'Dicen que allí les devuelven cinco años a las rodillas. Dicen.',
+    nba: true,
+    edadMin: 32,
+    opciones: [
+      OpcionDeEventoDeCarrera('Hielo y fisio, como siempre', _segura, [
+        Desenlace(1, 'Lo que funciona no se toca.', media: 1),
+        Desenlace(1, 'Un año más, una bolsa de hielo más.'),
+      ]),
+      OpcionDeEventoDeCarrera('Coger el avión', _muyArriesgada, [
+        Desenlace(1, 'No sabes qué te han hecho, pero vuelas.', media: 4),
+        Desenlace(2, 'Una estafa carísima.', media: -1),
+        Desenlace(1, 'Algo ha ido mal.', media: -2, lesion: 0.4),
+      ]),
     ],
   ),
 ];
 
-/// Un evento al azar del catálogo, para la temporada que empieza.
-EventoDeCarrera eventoDeCarreraAleatorio(Random rng) =>
-    catalogoDeEventosDeCarrera[rng.nextInt(catalogoDeEventosDeCarrera.length)];
+/// Un evento que encaje con [momento], evitando los de [recientes] mientras
+/// quede alguno más.
+EventoDeCarrera elegirEventoDeCarrera(
+  Random rng,
+  MomentoDeCarrera momento, {
+  Iterable<String> recientes = const [],
+}) {
+  final posibles =
+      catalogoDeEventosDeCarrera.where((e) => e.encaja(momento)).toList();
+  final nuevos =
+      posibles.where((e) => !recientes.contains(e.clave)).toList();
+  final donde = nuevos.isEmpty ? posibles : nuevos;
+  // Recién salido de una lesión, lo normal es que el tema sea la lesión.
+  final deLesion = donde.where((e) => e.soloTrasLesion).toList();
+  if (deLesion.isNotEmpty && rng.nextDouble() < 0.7) {
+    return deLesion[rng.nextInt(deLesion.length)];
+  }
+  return donde[rng.nextInt(donde.length)];
+}

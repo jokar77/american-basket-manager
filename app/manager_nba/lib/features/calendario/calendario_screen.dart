@@ -1,10 +1,9 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../../data/calendario/generador_calendario.dart';
 import '../../data/database/app_database.dart';

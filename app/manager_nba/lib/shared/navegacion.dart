@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../i18n/textos.dart';
 /// Nombres de ruta para las pantallas a las que hace falta poder volver de

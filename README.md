@@ -65,7 +65,7 @@ Publicar es automático: cada push a `main` dispara
 tests fallan, no se publica.
 
 **En cada publicación que cambie el juego hay que subir `CACHE` en
-`web/sw.js`** (ahora `manager-nba-v3` → `-v4`). No solo al tocar `web/`:
+`web/sw.js`** (el número de `CACHE`, uno más cada vez). No solo al tocar `web/`:
 `main.dart.js` es el juego entero compilado, está en la lista de precarga
 del service worker, y el service worker no vuelve a pedir lo que ya tiene
 guardado. Sin subir la versión, quien ya tenga el juego se queda con el

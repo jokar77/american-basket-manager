@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../i18n/textos.dart';
 /// La cruz blanca sobre fondo rojo con la que se marcan las lesiones en

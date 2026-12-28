@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/textos.dart';
 import '../../shared/barra_de_club.dart';
@@ -25,6 +25,7 @@ String _tituloPremio(BuildContext context, TipoPremio tipo) {
     TipoPremio.mvpRisingStars =>
       t(context).premioMvpRisingStars(t(context).risingStars),
     TipoPremio.allStar => t(context).allStar,
+    TipoPremio.mvpFinales => t(context).premioMvpFinales,
   };
 }
 

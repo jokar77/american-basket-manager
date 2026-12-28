@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lluvia de confeti para las celebraciones. Se dibuja con un
 /// `CustomPainter` sobre lo que haya debajo — nada de dependencias ni de

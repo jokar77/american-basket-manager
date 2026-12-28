@@ -324,28 +324,28 @@
   "temporadas": 1
  },
  {
-  "nombre_ficticio": "Brian Keef",
-  "nombre_real": "Brian Keefe",
+  "nombre_ficticio": "Adam Capron",
+  "nombre_real": "Adam Caporn",
   "equipo": "WAS",
-  "edad": 45,
-  "atr_ataque": 62,
-  "atr_defensa": 66,
+  "edad": 44,
+  "atr_ataque": 60,
+  "atr_defensa": 62,
   "atr_desarrollo": 70,
   "anillos": 0,
   "premios": 0,
-  "temporadas": 2
+  "temporadas": 0
  },
  {
-  "nombre_ficticio": "Doug Christy",
-  "nombre_real": "Doug Christie",
+  "nombre_ficticio": "Mike Woodsen",
+  "nombre_real": "Mike Woodson",
   "equipo": "SAC",
-  "edad": 55,
-  "atr_ataque": 62,
-  "atr_defensa": 66,
-  "atr_desarrollo": 64,
+  "edad": 68,
+  "atr_ataque": 68,
+  "atr_defensa": 72,
+  "atr_desarrollo": 62,
   "anillos": 0,
   "premios": 0,
-  "temporadas": 1
+  "temporadas": 9
  },
  {
   "nombre_ficticio": "Jordan Otte",
@@ -694,5 +694,29 @@
   "anillos": 0,
   "premios": 0,
   "temporadas": 4
+ },
+ {
+  "nombre_ficticio": "Brian Keef",
+  "nombre_real": "Brian Keefe",
+  "equipo": "FA",
+  "edad": 45,
+  "atr_ataque": 62,
+  "atr_defensa": 66,
+  "atr_desarrollo": 70,
+  "anillos": 0,
+  "premios": 0,
+  "temporadas": 2
+ },
+ {
+  "nombre_ficticio": "Doug Christy",
+  "nombre_real": "Doug Christie",
+  "equipo": "FA",
+  "edad": 55,
+  "atr_ataque": 62,
+  "atr_defensa": 66,
+  "atr_desarrollo": 64,
+  "anillos": 0,
+  "premios": 0,
+  "temporadas": 1
  }
 ]

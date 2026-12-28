@@ -1256,8 +1256,6 @@ class TextosZh extends Textos {
   @override
   String get carreraRetiradaTitulo => '生涯结束';
   @override
-  String draftResultadoMensaje(String equipo) => '$equipo选中了你。';
-  @override
   String get entraEnHallDeLaFamaMensaje => '你入选名人堂！';
   @override
   String get noEntraEnHallDeLaFamaMensaje => '你未能入选名人堂。';
@@ -1316,4 +1314,128 @@ class TextosZh extends Textos {
   @override
   String get avisoRanuraBloqueadaMensaje =>
       '此存档位属于完整版：购买后即可同时进行三条职业生涯。';
+  @override
+  String get premioMvpFinales => '总决赛最有价值球员';
+  @override
+  String get riesgoSegura => '稳妥';
+  @override
+  String get riesgoArriesgada => '有风险';
+  @override
+  String get riesgoMuyArriesgada => '风险极高';
+  @override
+  String get situacionAspirante => '争冠球队';
+  @override
+  String get situacionPlayoffs => '季后赛球队';
+  @override
+  String get situacionReconstruccion => '重建中';
+  @override
+  String get convocatoriaTitulo => '国家队征召';
+  @override
+  String get irConLaSeleccionBtn => '加入国家队';
+  @override
+  String get descansarVeranoBtn => '婉拒并休息';
+  @override
+  String get retirarmeBtn => '退役';
+  @override
+  String get retirarmeConfirmacion => '确定退役吗？此操作无法撤销。';
+  @override
+  String get seguirJugandoBtn => '继续打球';
+  @override
+  String get gananciasLabel => '总收入';
+  @override
+  String get mejorMediaLabel => '巅峰能力';
+  @override
+  String get puestoDraftLabel => '选秀';
+  @override
+  String draftPuestoMensaje(int puesto, String equipo) =>
+      '$equipo在选秀第$puesto顺位选中了你。';
+  @override
+  String recordYPuesto(int victorias, int derrotas, int puesto) =>
+      '$victorias胜$derrotas负 · 分区第$puesto';
+  @override
+  String campeonDeLaLiga(String equipo) =>
+      '总冠军：$equipo';
+  @override
+  String ptsEnPlayoffs(String puntos) =>
+      '季后赛场均$puntos分';
+  @override
+  String convocatoriaMensaje(String torneo, int anio) =>
+      '国家队希望你参加$anio年$torneo。参赛会让你更疲惫地迎接新赛季，休息则状态更好。';
+  @override
+  String temporadasYPartidos(int temporadas, int partidos) =>
+      '$temporadas个赛季 · $partidos场比赛';
+  @override
+  String resultadoPlayoffs(int ronda) => switch (ronda) {
+        0 =>
+          '无缘季后赛',
+        1 =>
+          '首轮出局',
+        2 =>
+          '分区半决赛出局',
+        3 =>
+          '分区决赛出局',
+        4 =>
+          '总决赛落败',
+        _ =>
+          'NBA总冠军！',
+      };
+  @override
+  String lesionDeCarrera(GravedadLesion gravedad, int partidos) => switch (gravedad) {
+        GravedadLesion.leve =>
+          '轻伤：缺席$partidos场',
+        GravedadLesion.media =>
+          '较重伤病：缺席$partidos场',
+        GravedadLesion.grave =>
+          '重伤：缺席$partidos场，将留下后遗症',
+      };
+  @override
+  String lesionJuvenil(GravedadLesion gravedad) => switch (gravedad) {
+        GravedadLesion.leve =>
+          '轻伤让你休息了几天',
+        GravedadLesion.media =>
+          '较重伤病让你缺席数月',
+        GravedadLesion.grave =>
+          '重伤让你几乎整年缺阵',
+      };
+  @override
+  String nombreDeTorneo(TorneoSeleccion torneo) => switch (torneo) {
+        TorneoSeleccion.mundial =>
+          '世界杯',
+        TorneoSeleccion.juegos =>
+          '奥运会',
+        TorneoSeleccion.eurobasket =>
+          '欧锦赛',
+        TorneoSeleccion.americup =>
+          '美洲杯',
+        TorneoSeleccion.asiaCup =>
+          '亚洲杯',
+      };
+  @override
+  String nombreDePuesto(PuestoSeleccion puesto) => switch (puesto) {
+        PuestoSeleccion.oro =>
+          '金牌',
+        PuestoSeleccion.plata =>
+          '银牌',
+        PuestoSeleccion.bronce =>
+          '铜牌',
+        PuestoSeleccion.cuarto =>
+          '第四名',
+        PuestoSeleccion.cuartos =>
+          '八强出局',
+        PuestoSeleccion.grupos =>
+          '小组赛出局',
+      };
+  @override
+  String nombreDeVeredicto(VeredictoDeCarrera veredicto) => switch (veredicto) {
+        VeredictoDeCarrera.leyenda =>
+          'NBA传奇',
+        VeredictoDeCarrera.estrella =>
+          '联盟球星',
+        VeredictoDeCarrera.titular =>
+          '可靠首发',
+        VeredictoDeCarrera.rotacion =>
+          '轮换球员',
+        VeredictoDeCarrera.fondoDeArmario =>
+          '未能兑现的天赋',
+      };
 }
