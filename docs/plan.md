@@ -5872,3 +5872,27 @@ los casos están en `test/partidas_a_salvo_test.dart`.
 
 **Se queda fuera a propósito** (decisión del usuario): las partidas de
 esquema 20 a 26, de agosto, siguen sin poder migrarse.
+
+## Arreglos rápidos de la auditoría (a 2026-12-28)
+
+- **Lesiones a destiempo.** Cada equipo va por su propio día del
+  calendario, así que una lesión de marzo dejaba fuera al jugador en un
+  partido de noviembre. `lesionesActivasEn` mira ahora también cuándo
+  empezó; se deduce de los partidos de baja, sin tocar el esquema.
+- **El dinero de patrocinadores ya sirve para fichar.** `puedeAsumir` y el
+  presupuesto del entrenador usan `espacioSalarial`, el mismo número que se
+  enseña. En los traspasos no cuenta: su regla de encaje ya era aparte.
+- **Ventaja de campo:** 1,5 puntos (`PesosAtributos.ventajaDeCampo`), un 55%
+  de victorias en casa. Los 2,5 que proponía la auditoría daban un 58%.
+  All-Star, Rising Stars y NBA Cup van en campo neutral.
+- **Legibilidad.** `colorLegibleComoTexto` garantiza 4,5:1 con los 30
+  equipos en los dos modos, y la tarjeta del próximo partido ya lo usa. Los
+  botones de menos de 50 de alto van en una línea y encogen.
+- **Textos:** el número de ofertas de patrocinio (faltaba en los siete
+  idiomas), los partidos de baja con su unidad, y la conferencia y la media
+  del entrenador traducidas en el menú principal.
+- **Atascos al empezar una partida** (salieron probando lo anterior): tocar
+  dos veces «Elegir este equipo», o volver atrás desde la alineación para
+  cambiar de equipo, cerraba la base con la pantalla todavía abierta y se
+  quedaba cargando para siempre. Un segundo toque en Guardar rotación o al
+  confirmar patrocinadores tampoco repite ya la acción.

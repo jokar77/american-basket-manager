@@ -1273,7 +1273,7 @@ class TextosDe extends Textos {
   @override
   String sinPatrocinioFirmado(int ofertas) => ofertas == 1
       ? 'Nicht unterschrieben · 1 Angebot'
-      : 'Nicht unterschrieben ·  Angebote';
+      : 'Nicht unterschrieben · $ofertas Angebote';
   @override
   String margenPatrocinio(String importe) => '+$importe Gehaltsspielraum';
   @override

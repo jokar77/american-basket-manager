@@ -105,4 +105,23 @@ void main() {
       isEmpty,
     );
   });
+
+  test('una lesión de marzo no cuenta en noviembre', () async {
+    final dia = DateTime(2027, 3, 10);
+    final nuevas = await tirarLesionesPartido(
+        db, List.generate(3000, (i) => i), dia,
+        random: Random(3));
+    expect(nuevas.map((n) => n.gravedad).toSet(), {'leve', 'grave'});
+
+    // Los equipos no van al mismo día del calendario: otro puede jugar en
+    // noviembre con el tuyo ya en marzo.
+    final noviembre = DateTime(2026, 11, 10);
+    expect(await jugadoresLesionadosEn(db, noviembre), isEmpty);
+    expect(await jugadoresFueraDeJuegoEn(db, noviembre), isEmpty);
+    expect(await factoresLesionLeveEn(db, noviembre), isEmpty);
+
+    // Y desde el día en que se lesionan, todos.
+    expect(await jugadoresLesionadosEn(db, dia),
+        nuevas.map((n) => n.jugadorId).toSet());
+  });
 }

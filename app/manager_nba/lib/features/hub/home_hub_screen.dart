@@ -359,7 +359,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         titulo: textos.entrenador,
         subtitulo: estado.entrenador == null
             ? textos.banquilloVacante
-            : '${estado.entrenador} · media ${estado.mediaEntrenador}',
+            : '${estado.entrenador} · '
+                '${textos.mediaJugador(estado.mediaEntrenador)}',
         onTap: () => _abrir(
             (context) => EntrenadorScreen(db: db, equipoUsuario: equipo)),
       ),
@@ -779,7 +780,8 @@ class _CabeceraEquipo extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              mayus('${info.ciudad} · ${estado.conferencia}'),
+                              mayus('${info.ciudad} · '
+                                  '${_nombreDeConferencia(context, estado.conferencia)}'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -898,7 +900,7 @@ class _Marcador extends StatelessWidget {
         valor: '${estado.victorias}-${estado.derrotas}',
       ),
       _DatoDeMarcador(
-        etiqueta: estado.conferencia,
+        etiqueta: _nombreDeConferencia(context, estado.conferencia),
         valor: estado.puestoConferencia == 0
             ? '—'
             : '${estado.puestoConferencia}º',
@@ -1269,7 +1271,14 @@ class _TarjetaProximoPartidoState extends State<_TarjetaProximoPartido> {
     final textos = t(context);
     final tuInfo = infoDe(widget.equipoUsuario);
     final rivalInfo = infoDe(widget.partido.rival);
-    final acento = acentoDeEquipo(tuInfo.colorPrimario, tuInfo.colorSecundario);
+    // La tarjeta es blanca en modo claro: el segundo color de medio liga es
+    // claro y ahí no se leía.
+    // Si los dos del club se parecen, `acentoDeEquipo` cae a blanco o negro;
+    // aquí no hay banda de club detrás, así que manda el principal.
+    final delClub = acentoDeEquipo(tuInfo.colorPrimario, tuInfo.colorSecundario);
+    final acento = colorLegibleComoTexto(
+        delClub == tuInfo.colorSecundario ? delClub : tuInfo.colorPrimario,
+        context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -1376,6 +1385,12 @@ class _TarjetaProximoPartidoState extends State<_TarjetaProximoPartido> {
     );
   }
 }
+
+/// El código interno de la conferencia, en el idioma del jugador.
+String _nombreDeConferencia(BuildContext context, String conferencia) =>
+    conferencia == 'Este'
+        ? t(context).conferenciaEste
+        : t(context).conferenciaOeste;
 
 String _fechaCorta(DateTime fecha) =>
     '${fecha.day.toString().padLeft(2, '0')}/'

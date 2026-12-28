@@ -121,12 +121,8 @@ Future<List<NuevaLesion>> tirarLesionesPartido(
 /// Para saber quién no puede jugar de verdad, usa
 /// [jugadoresFueraDeJuegoEn]; esta función es para lo que solo necesita
 /// saber "¿está tocado?" (p. ej. el aviso en la ficha del jugador).
-Future<Set<int>> jugadoresLesionadosEn(AppDatabase db, DateTime fecha) async {
-  final filas = await (db.select(db.lesiones)
-        ..where((t) => t.fechaFin.isBiggerThanValue(fecha)))
-      .get();
-  return filas.map((f) => f.jugadorId).toSet();
-}
+Future<Set<int>> jugadoresLesionadosEn(AppDatabase db, DateTime fecha) async =>
+    (await lesionesActivasEn(db, fecha)).keys.toSet();
 
 /// Ids de los jugadores que NO pueden jugar en [fecha]: solo cuenta la
 /// lesión grave. Con una leve se puede seguir alineando al jugador —rinde
@@ -153,6 +149,23 @@ Future<Map<int, double>> factoresLesionLeveEn(
   };
 }
 
+/// Si [lesion] ya se había producido en [fecha].
+///
+/// Cada equipo tiene su propio calendario y no van al mismo día: con el tuyo
+/// ya en marzo, otro puede estar jugando un partido de noviembre. Mirando
+/// solo la fecha de vuelta, la lesión de marzo le dejaba fuera también en
+/// noviembre.
+///
+/// El día en que se lesionó no se guarda, pero sale de los partidos de baja,
+/// que se calcularon a partir de los días (como mucho adelanta uno). Sin ese
+/// dato (0) se da por empezada.
+bool _yaHabiaEmpezado(Lesion lesion, DateTime fecha) {
+  if (lesion.partidosEstimados <= 0) return true;
+  final inicio = lesion.fechaFin.subtract(
+      Duration(days: lesion.partidosEstimados * _diasPorPartido));
+  return !fecha.isBefore(inicio);
+}
+
 /// La lesión activa (la más reciente) de cada jugador que sigue lesionado
 /// a fecha [fecha] — para mostrar motivo, gravedad y vuelta estimada.
 Future<Map<int, Lesion>> lesionesActivasEn(AppDatabase db, DateTime fecha) async {
@@ -161,6 +174,7 @@ Future<Map<int, Lesion>> lesionesActivasEn(AppDatabase db, DateTime fecha) async
       .get();
   final activas = <int, Lesion>{};
   for (final f in filas) {
+    if (!_yaHabiaEmpezado(f, fecha)) continue;
     final actual = activas[f.jugadorId];
     if (actual == null || f.fechaFin.isAfter(actual.fechaFin)) {
       activas[f.jugadorId] = f;

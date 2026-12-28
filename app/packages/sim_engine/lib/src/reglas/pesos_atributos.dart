@@ -33,6 +33,14 @@ class PesosAtributos {
   /// conversión rating -> marcador.
   static const double puntosLigaMedios = 112;
 
+  /// Puntos de ventaja del equipo de casa, repartidos a medias: el local suma
+  /// la mitad y el visitante pierde la otra, para no mover el total.
+  ///
+  /// Medido sobre 34.800 partidos entre las 30 plantillas reales: con 0 el
+  /// local gana el 50%, con 1,5 cerca del 55% (lo de la NBA de los últimos
+  /// años) y con 2,5 ya se iba al 58%.
+  static const double ventajaDeCampo = 1.5;
+
   /// Atributo de un entrenador del montón, y cuánto se separan de él los
   /// extremos. Medido sobre los 30 entrenadores del asset: la media de
   /// ataque y de defensa es 76 y el recorrido a cada lado ronda los 16

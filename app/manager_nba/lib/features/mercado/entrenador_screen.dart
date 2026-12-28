@@ -4,7 +4,6 @@ import '../../data/database/app_database.dart';
 import '../../domain/entrenadores_repository.dart';
 import '../../domain/equipos_especiales.dart' show esFranquicia;
 import '../../domain/equipos_info.dart';
-import '../../domain/salarios.dart' show topeSalarial;
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 import '../../shared/barra_de_club.dart';
@@ -617,7 +616,11 @@ class _Presupuesto extends StatelessWidget {
                 etiqueta: t(context).masaSalarialConBanquillo,
                 importe: presupuesto.masaSalarialTotal),
             _LineaDeGasto(
-                etiqueta: t(context).topeDeLaFranquicia, importe: topeSalarial),
+                etiqueta: t(context).topeDeLaFranquicia,
+                // Con tus patrocinadores ya sumados: las cuentas de esta
+                // tarjeta tienen que cuadrar entre sí.
+                importe: presupuesto.masaSalarialTotal +
+                    presupuesto.espacioEnElTope),
             const SizedBox(height: 8),
             Text(
               presupuesto.espacioEnElTope <= 0

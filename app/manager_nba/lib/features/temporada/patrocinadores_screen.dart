@@ -178,7 +178,12 @@ class _PatrocinadoresScreenState extends State<PatrocinadoresScreen> {
   /// firmado. Se hace al confirmar y no en cada toque: así puedes probar
   /// combinaciones sin que cada una deje rastro, y lo que cuenta es con lo
   /// que sales de aquí.
+  bool _confirmando = false;
+
   Future<void> _confirmar() async {
+    // Dos toques seguidos aplicaban los compromisos dos veces.
+    if (_confirmando) return;
+    _confirmando = true;
     await aplicarCompromisosDePatrocinio(widget.db);
     if (!mounted) return;
     widget.onContinuar();

@@ -1188,7 +1188,7 @@ class TextosZh extends Textos {
   @override
   String get alAnioSufijo => '每年';
   @override
-  String sinPatrocinioFirmado(int ofertas) => '未签约 ·  份报价';
+  String sinPatrocinioFirmado(int ofertas) => '未签约 · $ofertas份报价';
   @override
   String margenPatrocinio(String importe) => '+$importe 薪资空间';
   @override

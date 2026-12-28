@@ -1264,7 +1264,7 @@ class TextosPt extends Textos {
   String get alAnioSufijo => 'por ano';
   @override
   String sinPatrocinioFirmado(int ofertas) =>
-      ofertas == 1 ? 'Sem assinar · 1 proposta' : 'Sem assinar ·  propostas';
+      ofertas == 1 ? 'Sem assinar · 1 proposta' : 'Sem assinar · $ofertas propostas';
   @override
   String margenPatrocinio(String importe) => '+$importe de margem salarial';
   @override

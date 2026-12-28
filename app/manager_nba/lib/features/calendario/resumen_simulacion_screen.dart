@@ -6,6 +6,7 @@ import '../../i18n/textos.dart';
 import '../../shared/barra_de_club.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
+import '../../shared/pantalla.dart';
 import '../../shared/icono_lesion.dart';
 
 import '../../data/database/app_database.dart';
@@ -110,6 +111,9 @@ class _ResumenSimulacionScreenState extends State<ResumenSimulacionScreen> {
   @override
   Widget build(BuildContext context) {
     final e = Estilo.de(context);
+    // Tres botones en fila: en un móvil el verbo no cabe (mismo criterio que
+    // los del calendario).
+    final compacto = tamanoDe(context).esCompacto;
     final partidos = _resultado.partidos;
     // Cuántas has ganado en el tramo: simulando un mes entero, contar los
     // marcadores a ojo para saber cómo te ha ido no es razonable.
@@ -164,7 +168,7 @@ class _ResumenSimulacionScreenState extends State<ResumenSimulacionScreen> {
               children: [
                 Expanded(
                   child: BotonPerfilado(
-                    texto: t(context).simularUnPartido,
+                    texto: compacto ? t(context).nPartidos(1) : t(context).simularUnPartido,
                     color: e.texto,
                     alto: 44,
                     onTap: _simulando
@@ -181,7 +185,7 @@ class _ResumenSimulacionScreenState extends State<ResumenSimulacionScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: BotonPerfilado(
-                    texto: t(context).simularUnaSemana,
+                    texto: compacto ? t(context).unaSemana : t(context).simularUnaSemana,
                     color: e.texto,
                     alto: 44,
                     onTap: _simulando
@@ -198,7 +202,7 @@ class _ResumenSimulacionScreenState extends State<ResumenSimulacionScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: BotonPerfilado(
-                    texto: t(context).simularUnMes,
+                    texto: compacto ? t(context).unMes : t(context).simularUnMes,
                     color: e.texto,
                     alto: 44,
                     onTap: _simulando
@@ -265,7 +269,7 @@ class _AvisoDeLesiones extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: titular(e, tamano: 15)),
                     Text(
-                      '${l.motivo} · ${l.partidosEstimados} · '
+                      '${l.motivo} · ${t(context).nPartidos(l.partidosEstimados)} · '
                       '${_formatearFecha(l.vuelve)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -230,6 +230,24 @@ void main() {
       expect(conSegundaProrroga / conProrroga, lessThan(0.3));
     });
 
+    test('jugar en casa ayuda un poco, y en campo neutral nada', () {
+      final a = _equipoUniforme('A');
+      final b = _equipoUniforme('B');
+      double enCasa({required bool neutral}) {
+        const partidos = 12000;
+        var ganados = 0;
+        for (var seed = 0; seed < partidos; seed++) {
+          final box = simularPartido(
+              local: a, visitante: b, seed: seed, campoNeutral: neutral);
+          if (box.marcadorLocal > box.marcadorVisitante) ganados++;
+        }
+        return ganados / partidos;
+      }
+
+      expect(enCasa(neutral: false), inInclusiveRange(0.53, 0.575));
+      expect(enCasa(neutral: true), inInclusiveRange(0.485, 0.515));
+    });
+
     test('un equipo con mejor ataque anota más de media que uno peor '
         'contra la misma defensa rival', () {
       final rival = _equipoUniforme('Rival', atrDefensa: 70);
@@ -502,7 +520,7 @@ void main() {
       final visitante = _equipoUniforme('Visitante');
 
       final boxscores = [
-        for (var seed = 0; seed < 200; seed++)
+        for (var seed = 0; seed < 4000; seed++)
           simularPartido(local: local, visitante: visitante, seed: seed),
       ];
       final mediaLocal =

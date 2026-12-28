@@ -373,7 +373,20 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
     });
   }
 
+  bool _guardando = false;
+
+  /// Un segundo toque mientras guarda cerraba dos pantallas en vez de una.
   Future<void> _guardar() async {
+    if (_guardando) return;
+    _guardando = true;
+    try {
+      await _guardarYAvisar();
+    } finally {
+      _guardando = false;
+    }
+  }
+
+  Future<void> _guardarYAvisar() async {
     final filas = <RotacionJugadorCompanion>[];
     for (final entry in _asignaciones.entries) {
       final posicion = entry.key;

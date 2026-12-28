@@ -344,8 +344,9 @@ Future<({SerieTorneo serie, sim.Boxscore? boxscore})> _simularPartidoDeSerieTorn
   final equipoB = await construir(serie.equipoB);
 
   // Partido único, sin ida y vuelta (no hay fechas reales que decidan
-  // quién juega en casa): A siempre local.
-  final boxscore = sim.simularPartido(local: equipoA, visitante: equipoB);
+  // quién juega en casa): se juega en campo neutral.
+  final boxscore = sim.simularPartido(
+      local: equipoA, visitante: equipoB, campoNeutral: true);
   final ganaA = boxscore.marcadorLocal > boxscore.marcadorVisitante;
   final ganador = ganaA ? serie.equipoA : serie.equipoB;
 

@@ -105,7 +105,13 @@ Future<bool> _paso(
     MaterialPageRoute(
       builder: (context) => PopScope(
         canPop: false,
-        child: pantalla(() => Navigator.of(context).pop(true)),
+        child: pantalla(() {
+          // Solo si sigue siendo la de encima: un segundo toque cerraría
+          // también la que hay debajo.
+          if (ModalRoute.of(context)?.isCurrent ?? false) {
+            Navigator.of(context).pop(true);
+          }
+        }),
       ),
     ),
   );

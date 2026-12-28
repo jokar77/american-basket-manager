@@ -269,6 +269,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
 
     final sesionTerminada = Completer<void>();
     var jugadorCreado = false;
+    var clubElegido = false;
 
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (context) => CrearJugadorScreen(
@@ -280,6 +281,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
               db: db,
               estado: estado,
               onElegida: (estado2) {
+                clubElegido = true;
                 Navigator.of(context)
                     .pushAndRemoveUntil(
                       MaterialPageRoute(
@@ -293,7 +295,11 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                     .then((_) => sesionTerminada.complete());
               },
             ),
-          ));
+          )).then((_) {
+            // Atrás sin elegir club: la carrera se queda guardada y se
+            // retoma con Continuar.
+            if (!clubElegido) sesionTerminada.complete();
+          });
         },
       ),
     )).then((_) {
@@ -367,13 +373,17 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     // guardó la alineación o no), evita eso.
     final sesionTerminada = Completer<void>();
     var equipoElegido = false;
-    var configuracionGuardada = false;
+    var haEntradoAlHub = false;
+    var selectorCerrado = false;
 
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (context) => TeamSelectorScreen(
         db: db,
         titulo: t(context).eligeTuEquipoTitulo,
         onSeleccionado: (equipo) async {
+          // Un doble toque creaba la franquicia dos veces y dejaba la
+          // alineación cargando para siempre.
+          if (equipoElegido) return;
           equipoElegido = true;
           await crearFranquicia(db, equipo);
           if (!context.mounted) return;
@@ -383,7 +393,6 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
               equipo: equipo,
               esConfiguracionInicial: true,
               onGuardado: () {
-                configuracionGuardada = true;
                 // Los patrocinadores se eligen también el primer año, antes
                 // de entrar al menú: es la misma decisión de pretemporada
                 // que se repite cada cambio de temporada (ver
@@ -394,6 +403,8 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                     db: db,
                     equipoUsuario: equipo,
                     onContinuar: () {
+                      if (haEntradoAlHub) return;
+                      haEntradoAlHub = true;
                       Navigator.of(context)
                           .pushAndRemoveUntil(
                             MaterialPageRoute(
@@ -411,11 +422,16 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
               },
             ),
           )).then((_) {
-            if (!configuracionGuardada) sesionTerminada.complete();
+            if (haEntradoAlHub) return;
+            // Atrás desde la alineación: vuelve a la lista de equipos, que
+            // sigue usando esta base. Se cierra al salir de ella.
+            equipoElegido = false;
+            if (selectorCerrado) sesionTerminada.complete();
           });
         },
       ),
     )).then((_) {
+      selectorCerrado = true;
       if (!equipoElegido) sesionTerminada.complete();
     });
 
@@ -571,7 +587,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
         BotonPerfilado(
           texto: textos.modoCarreraOpcion,
           icono: Icons.person,
-          color: colorModoCarrera,
+          color: colorLegibleComoTexto(colorModoCarrera, context),
           onTap: _procesando
               ? null
               : () => _elegirModoNuevaPartida(_ModoPartida.carrera),
@@ -589,7 +605,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
         BotonPerfilado(
           texto: textos.modoCarreraOpcion,
           icono: Icons.person,
-          color: colorModoCarrera,
+          color: colorLegibleComoTexto(colorModoCarrera, context),
           onTap: _procesando
               ? null
               : () => _elegirModoNuevaPartida(_ModoPartida.carrera),
