@@ -1463,8 +1463,28 @@ class $FranquiciaTable extends Franquicia
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _estiloMeta = const VerificationMeta('estilo');
   @override
-  List<GeneratedColumn> get $columns => [id, equipo];
+  late final GeneratedColumn<String> estilo = GeneratedColumn<String>(
+    'estilo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tutorialMeta = const VerificationMeta(
+    'tutorial',
+  );
+  @override
+  late final GeneratedColumn<String> tutorial = GeneratedColumn<String>(
+    'tutorial',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, equipo, estilo, tutorial];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1488,6 +1508,18 @@ class $FranquiciaTable extends Franquicia
     } else if (isInserting) {
       context.missing(_equipoMeta);
     }
+    if (data.containsKey('estilo')) {
+      context.handle(
+        _estiloMeta,
+        estilo.isAcceptableOrUnknown(data['estilo']!, _estiloMeta),
+      );
+    }
+    if (data.containsKey('tutorial')) {
+      context.handle(
+        _tutorialMeta,
+        tutorial.isAcceptableOrUnknown(data['tutorial']!, _tutorialMeta),
+      );
+    }
     return context;
   }
 
@@ -1505,6 +1537,14 @@ class $FranquiciaTable extends Franquicia
         DriftSqlType.string,
         data['${effectivePrefix}equipo'],
       )!,
+      estilo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estilo'],
+      ),
+      tutorial: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tutorial'],
+      ),
     );
   }
 
@@ -1517,17 +1557,46 @@ class $FranquiciaTable extends Franquicia
 class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
   final int id;
   final String equipo;
-  const FranquiciaData({required this.id, required this.equipo});
+
+  /// El estilo de juego que has elegido, o null si se lo dejas al
+  /// entrenador. Ver `estilo_repository.dart` para el formato.
+  final String? estilo;
+
+  /// Los consejos del tutorial que ya has visto, separados por comas. Null:
+  /// esta partida no lleva tutorial (o ya lo terminaste). Ver
+  /// `tutorial_repository.dart`.
+  final String? tutorial;
+  const FranquiciaData({
+    required this.id,
+    required this.equipo,
+    this.estilo,
+    this.tutorial,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['equipo'] = Variable<String>(equipo);
+    if (!nullToAbsent || estilo != null) {
+      map['estilo'] = Variable<String>(estilo);
+    }
+    if (!nullToAbsent || tutorial != null) {
+      map['tutorial'] = Variable<String>(tutorial);
+    }
     return map;
   }
 
   FranquiciaCompanion toCompanion(bool nullToAbsent) {
-    return FranquiciaCompanion(id: Value(id), equipo: Value(equipo));
+    return FranquiciaCompanion(
+      id: Value(id),
+      equipo: Value(equipo),
+      estilo: estilo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(estilo),
+      tutorial: tutorial == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tutorial),
+    );
   }
 
   factory FranquiciaData.fromJson(
@@ -1538,6 +1607,8 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
     return FranquiciaData(
       id: serializer.fromJson<int>(json['id']),
       equipo: serializer.fromJson<String>(json['equipo']),
+      estilo: serializer.fromJson<String?>(json['estilo']),
+      tutorial: serializer.fromJson<String?>(json['tutorial']),
     );
   }
   @override
@@ -1546,15 +1617,28 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'equipo': serializer.toJson<String>(equipo),
+      'estilo': serializer.toJson<String?>(estilo),
+      'tutorial': serializer.toJson<String?>(tutorial),
     };
   }
 
-  FranquiciaData copyWith({int? id, String? equipo}) =>
-      FranquiciaData(id: id ?? this.id, equipo: equipo ?? this.equipo);
+  FranquiciaData copyWith({
+    int? id,
+    String? equipo,
+    Value<String?> estilo = const Value.absent(),
+    Value<String?> tutorial = const Value.absent(),
+  }) => FranquiciaData(
+    id: id ?? this.id,
+    equipo: equipo ?? this.equipo,
+    estilo: estilo.present ? estilo.value : this.estilo,
+    tutorial: tutorial.present ? tutorial.value : this.tutorial,
+  );
   FranquiciaData copyWithCompanion(FranquiciaCompanion data) {
     return FranquiciaData(
       id: data.id.present ? data.id.value : this.id,
       equipo: data.equipo.present ? data.equipo.value : this.equipo,
+      estilo: data.estilo.present ? data.estilo.value : this.estilo,
+      tutorial: data.tutorial.present ? data.tutorial.value : this.tutorial,
     );
   }
 
@@ -1562,46 +1646,67 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
   String toString() {
     return (StringBuffer('FranquiciaData(')
           ..write('id: $id, ')
-          ..write('equipo: $equipo')
+          ..write('equipo: $equipo, ')
+          ..write('estilo: $estilo, ')
+          ..write('tutorial: $tutorial')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, equipo);
+  int get hashCode => Object.hash(id, equipo, estilo, tutorial);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is FranquiciaData &&
           other.id == this.id &&
-          other.equipo == this.equipo);
+          other.equipo == this.equipo &&
+          other.estilo == this.estilo &&
+          other.tutorial == this.tutorial);
 }
 
 class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
   final Value<int> id;
   final Value<String> equipo;
+  final Value<String?> estilo;
+  final Value<String?> tutorial;
   const FranquiciaCompanion({
     this.id = const Value.absent(),
     this.equipo = const Value.absent(),
+    this.estilo = const Value.absent(),
+    this.tutorial = const Value.absent(),
   });
   FranquiciaCompanion.insert({
     this.id = const Value.absent(),
     required String equipo,
+    this.estilo = const Value.absent(),
+    this.tutorial = const Value.absent(),
   }) : equipo = Value(equipo);
   static Insertable<FranquiciaData> custom({
     Expression<int>? id,
     Expression<String>? equipo,
+    Expression<String>? estilo,
+    Expression<String>? tutorial,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (equipo != null) 'equipo': equipo,
+      if (estilo != null) 'estilo': estilo,
+      if (tutorial != null) 'tutorial': tutorial,
     });
   }
 
-  FranquiciaCompanion copyWith({Value<int>? id, Value<String>? equipo}) {
+  FranquiciaCompanion copyWith({
+    Value<int>? id,
+    Value<String>? equipo,
+    Value<String?>? estilo,
+    Value<String?>? tutorial,
+  }) {
     return FranquiciaCompanion(
       id: id ?? this.id,
       equipo: equipo ?? this.equipo,
+      estilo: estilo ?? this.estilo,
+      tutorial: tutorial ?? this.tutorial,
     );
   }
 
@@ -1614,6 +1719,12 @@ class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
     if (equipo.present) {
       map['equipo'] = Variable<String>(equipo.value);
     }
+    if (estilo.present) {
+      map['estilo'] = Variable<String>(estilo.value);
+    }
+    if (tutorial.present) {
+      map['tutorial'] = Variable<String>(tutorial.value);
+    }
     return map;
   }
 
@@ -1621,7 +1732,9 @@ class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
   String toString() {
     return (StringBuffer('FranquiciaCompanion(')
           ..write('id: $id, ')
-          ..write('equipo: $equipo')
+          ..write('equipo: $equipo, ')
+          ..write('estilo: $estilo, ')
+          ..write('tutorial: $tutorial')
           ..write(')'))
         .toString();
   }
@@ -16447,9 +16560,19 @@ typedef $$JugadoresTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 typedef $$FranquiciaTableCreateCompanionBuilder =
-    FranquiciaCompanion Function({Value<int> id, required String equipo});
+    FranquiciaCompanion Function({
+      Value<int> id,
+      required String equipo,
+      Value<String?> estilo,
+      Value<String?> tutorial,
+    });
 typedef $$FranquiciaTableUpdateCompanionBuilder =
-    FranquiciaCompanion Function({Value<int> id, Value<String> equipo});
+    FranquiciaCompanion Function({
+      Value<int> id,
+      Value<String> equipo,
+      Value<String?> estilo,
+      Value<String?> tutorial,
+    });
 
 class $$FranquiciaTableFilterComposer
     extends Composer<_$AppDatabase, $FranquiciaTable> {
@@ -16467,6 +16590,16 @@ class $$FranquiciaTableFilterComposer
 
   ColumnFilters<String> get equipo => $composableBuilder(
     column: $table.equipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estilo => $composableBuilder(
+    column: $table.estilo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tutorial => $composableBuilder(
+    column: $table.tutorial,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -16489,6 +16622,16 @@ class $$FranquiciaTableOrderingComposer
     column: $table.equipo,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get estilo => $composableBuilder(
+    column: $table.estilo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tutorial => $composableBuilder(
+    column: $table.tutorial,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FranquiciaTableAnnotationComposer
@@ -16505,6 +16648,12 @@ class $$FranquiciaTableAnnotationComposer
 
   GeneratedColumn<String> get equipo =>
       $composableBuilder(column: $table.equipo, builder: (column) => column);
+
+  GeneratedColumn<String> get estilo =>
+      $composableBuilder(column: $table.estilo, builder: (column) => column);
+
+  GeneratedColumn<String> get tutorial =>
+      $composableBuilder(column: $table.tutorial, builder: (column) => column);
 }
 
 class $$FranquiciaTableTableManager
@@ -16540,12 +16689,26 @@ class $$FranquiciaTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> equipo = const Value.absent(),
-              }) => FranquiciaCompanion(id: id, equipo: equipo),
+                Value<String?> estilo = const Value.absent(),
+                Value<String?> tutorial = const Value.absent(),
+              }) => FranquiciaCompanion(
+                id: id,
+                equipo: equipo,
+                estilo: estilo,
+                tutorial: tutorial,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String equipo,
-              }) => FranquiciaCompanion.insert(id: id, equipo: equipo),
+                Value<String?> estilo = const Value.absent(),
+                Value<String?> tutorial = const Value.absent(),
+              }) => FranquiciaCompanion.insert(
+                id: id,
+                equipo: equipo,
+                estilo: estilo,
+                tutorial: tutorial,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (

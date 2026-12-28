@@ -9,6 +9,7 @@ import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
 import '../../shared/navegacion.dart';
 import '../../shared/pantalla.dart';
+import 'tarjeta_temporada_screen.dart';
 
 /// El balance de tu temporada regular al terminarla: récord y puesto, la
 /// clasificación de los 30 equipos, y los promedios de cada jugador.
@@ -75,7 +76,21 @@ class _ResumenTemporadaScreenState extends State<ResumenTemporadaScreen> {
               resumen.etiquetaTemporada.isEmpty
                   ? t(context).tituloResumenDeLaTemporada
                   : t(context).temporadaConEtiqueta(resumen.etiquetaTemporada),
-              acciones: const [BotonMenuPrincipal()],
+              acciones: [
+                IconButton(
+                  icon: const Icon(Icons.share),
+                  tooltip: t(context).compartir,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => TarjetaTemporadaScreen(
+                        db: widget.db,
+                        equipoUsuario: widget.equipoUsuario,
+                      ),
+                    ),
+                  ),
+                ),
+                const BotonMenuPrincipal(),
+              ],
               bottom: TabBar(tabs: [
                 Tab(text: t(context).pestanaBalance),
                 Tab(text: t(context).clasificacion),

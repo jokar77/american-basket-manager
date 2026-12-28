@@ -544,6 +544,10 @@ void main() {
       }
       await vieja.customStatement(
           'ALTER TABLE draft_en_curso DROP COLUMN elegidos');
+      await vieja
+          .customStatement('ALTER TABLE franquicia DROP COLUMN estilo');
+      await vieja
+          .customStatement('ALTER TABLE franquicia DROP COLUMN tutorial');
       await vieja.customStatement('PRAGMA user_version = $version');
       await vieja.close();
 

@@ -50,12 +50,18 @@ class JugadorEnPartido {
 
   /// Todo lo que modula el rendimiento del jugador en este partido
   /// concreto, junto: fuera de posición, estado de forma y cansancio.
-  double get rendimiento =>
-      penalizacionFueraDePosicion * factorForma * factorCansancio(minutos);
+  double rendimientoCon(int minutosSinCansancio) =>
+      penalizacionFueraDePosicion *
+      factorForma *
+      factorCansancio(minutos, minutosSinCansancio);
 
   /// Lo que rinde alguien que juega [minutos], de 1.0 (fresco) para abajo.
-  static double factorCansancio(int minutos) {
-    final deMas = minutos - PesosAtributos.minutosSinCansancio;
+  /// A ritmo rápido se aguantan menos minutos (ver `EstiloDeJuego`).
+  static double factorCansancio(
+    int minutos, [
+    int minutosSinCansancio = PesosAtributos.minutosSinCansancio,
+  ]) {
+    final deMas = minutos - minutosSinCansancio;
     if (deMas <= 0) return 1.0;
     return 1 - deMas * deMas * PesosAtributos.cansancioPorMinuto;
   }

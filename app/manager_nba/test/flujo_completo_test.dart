@@ -55,6 +55,10 @@ void main() {
     // ranuras; se estrena la primera.
     await esperarTexto('Nueva partida');
     await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
+    await tester.pumpAndSettle();
+    // La primera partida pregunta por el tutorial.
+    await tester.tap(find.text('NO HACE FALTA'));
+    await tester.pumpAndSettle();
     await tester.pump();
     await esperarTexto('Ranura vacía');
     await tester.tap(find.widgetWithText(OutlinedButton, 'EMPEZAR').first);

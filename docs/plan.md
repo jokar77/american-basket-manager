@@ -5924,3 +5924,45 @@ para comparar: con el mismo equipo salen entre 50 y 70.
 - **Probado y descartado** por no mover la medida: acercar a la media las
   rondas lejanas, exigir un 10% de margen, y que la CPU rechace lo que
   debilite su plantilla. Subir el recargo a 1,5 solo bajaba 1,5 más.
+
+## Estilo de juego, tutorial y tarjeta (a 2026-12-28)
+
+- **Estilo de juego** (`EstiloDeJuego`, en el motor). Cuatro decisiones:
+  mentalidad, ataque (triples, interior, estrella), defensa (perímetro,
+  interior) y ritmo. Cada una suma o resta según encaje con la plantilla
+  (`encajeDe…`), comparada consigo misma y no con la liga: si contara el
+  nivel, sería otro premio a los que ya son buenos. La CPU juega siempre a
+  lo que mejor le va, y tú también si lo dejas en Automático.
+- **Cuánto pesa**, en victorias de 82 partidos en casa contra toda la liga:
+
+  | | OKC | CHI | LAL | UTA | WAS | DEN | CLE |
+  |---|---|---|---|---|---|---|---|
+  | Sin estilo | 50,6 | 28,5 | 41,5 | 49,1 | 47,7 | 52,6 | 47,0 |
+  | El que mejor le va | 53,0 | 28,5 | 43,2 | 53,2 | 50,5 | 56,8 | 48,9 |
+
+  Una sola decisión equivocada cuesta hasta unas 2 victorias.
+- **Tutorial.** Se elige en el menú, y la primera partida lo pregunta. Cada
+  pantalla se explica la primera vez que se abre (`ConsejoTutorial`) y el
+  menú principal dice por dónde seguir. Se guarda por partida
+  (`Franquicia.tutorial`) y acaba en la primera pretemporada.
+- **Tarjeta de la temporada.** Sale antes de cerrar el año, porque después
+  ya no hay estadísticas ni cuadro; también desde el resumen. Donde el
+  navegador no sabe compartir imágenes, la descarga (`share_plus`).
+- **Esquema 34:** `Franquicia.estilo` y `Franquicia.tutorial`.
+
+## Ideas acordadas para más adelante
+
+- **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo
+  equipo y nadie te echa. Los objetivos de la directiva, los despidos y las
+  ofertas de otros clubes van en un modo aparte.
+- **Logros y retos** (falta que el usuario elija). Ya existen las marcas de
+  anillo y copa por equipo en el selector. Propuesto: unos 20 logros con su
+  pantalla (dos anillos seguidos, 65 victorias, anillo y copa el mismo año,
+  campeón con un jugador drafteado por ti), y después retos con condiciones
+  (salvar al peor equipo, sin traspasos, sin pasar del tope, solo menores de
+  25) y de colección (una conferencia entera, un anillo con cada estilo).
+- **Pantallas a mejorar** (el siguiente paso, ya acordado): traspasos,
+  draft con confirmación y momentos clave con más emoción. Y en Premios, un
+  icono propio para cada uno (MVP, defensor, rookie, más mejorado,
+  quintetos), dibujado para el juego: los trofeos oficiales no se pueden
+  usar.

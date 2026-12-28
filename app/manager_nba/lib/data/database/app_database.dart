@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 33;
+  int get schemaVersion => 34;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -210,6 +210,14 @@ class AppDatabase extends _$AppDatabase {
           if (from < 33) {
             await m.createTable(veranoEnCurso);
             await m.addColumn(draftEnCurso, draftEnCurso.elegidos);
+          }
+
+          // 34: el estilo de juego y el tutorial. Las dos vacías: una
+          // partida en curso sigue jugando a lo que diga su entrenador y sin
+          // consejos.
+          if (from < 34) {
+            await m.addColumn(franquicia, franquicia.estilo);
+            await m.addColumn(franquicia, franquicia.tutorial);
           }
         },
       );

@@ -1,4 +1,5 @@
 import 'entrenador_en_partido.dart';
+import 'estilo_de_juego.dart';
 import 'jugador_en_partido.dart';
 
 /// Una plantilla de 5 titulares + banquillo, lista para simular un partido.
@@ -12,10 +13,14 @@ class EquipoPartido {
   /// funcionando igual.
   final EntrenadorEnPartido? entrenador;
 
+  /// Cómo juega. El de por defecto no cambia nada.
+  final EstiloDeJuego estilo;
+
   EquipoPartido({
     required this.nombre,
     required this.jugadores,
     this.entrenador,
+    this.estilo = const EstiloDeJuego(),
   }) {
     final sumaMinutos =
         jugadores.fold<int>(0, (acc, j) => acc + j.minutos);

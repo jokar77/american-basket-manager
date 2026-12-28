@@ -31,7 +31,9 @@ import '../reglas/pesos_atributos.dart';
 /// 5. Nunca hay empates: si el marcador de los 4 cuartos queda igualado,
 ///    se juegan prórrogas de 5 minutos (una tras otra si hiciera falta)
 ///    hasta que alguien gane.
-/// 6. El local juega con [PesosAtributos.ventajaDeCampo], salvo que sea
+/// 6. El [EstiloDeJuego] de cada equipo suma o resta rating según encaje con
+///    su plantilla, cambia el ritmo de los dos y mueve quién anota.
+/// 7. El local juega con [PesosAtributos.ventajaDeCampo], salvo que sea
 ///    [campoNeutral] (All-Star, final de la NBA Cup).
 Boxscore simularPartido({
   required EquipoPartido local,
@@ -49,8 +51,11 @@ Boxscore simularPartido({
   // Un único sorteo para los dos equipos: es lo que hace que un partido se
   // sienta de anotación baja, media o alta de verdad (ver PesosAtributos.
   // sigmaRitmo), en vez de que cada equipo ande por su cuenta.
-  final factorRitmo = (1 + _ruidoGaussiano(random) * PesosAtributos.sigmaRitmo)
-      .clamp(PesosAtributos.factorRitmoMinimo, PesosAtributos.factorRitmoMaximo);
+  final ritmoDeLosDos =
+      (local.estilo.factorRitmo + visitante.estilo.factorRitmo) / 2;
+  final factorRitmo = ritmoDeLosDos *
+      (1 + _ruidoGaussiano(random) * PesosAtributos.sigmaRitmo).clamp(
+          PesosAtributos.factorRitmoMinimo, PesosAtributos.factorRitmoMaximo);
 
   final empujeLocal = campoNeutral ? 0.0 : PesosAtributos.ventajaDeCampo / 2;
 
@@ -206,12 +211,15 @@ double _ratingOfensivoEquipo(EquipoPartido equipo) {
   double sumaPesos = 0;
   for (final jep in activos) {
     final peso = _pesoJugador(jep, esRolAtaque: true);
-    sumaPonderada += jep.jugador.indiceOfensivo * jep.rendimiento * peso;
+    sumaPonderada += jep.jugador.indiceOfensivo *
+        jep.rendimientoCon(equipo.estilo.minutosSinCansancio) *
+        peso;
     sumaPesos += peso;
   }
   if (sumaPesos == 0) return PesosAtributos.ratingLigaMedio;
   return sumaPonderada / sumaPesos +
-      aporteDelEntrenador(equipo.entrenador?.ataque);
+      aporteDelEntrenador(equipo.entrenador?.ataque) +
+      equipo.estilo.aporteOfensivo(activos);
 }
 
 double _ratingDefensivoEquipo(EquipoPartido equipo) {
@@ -220,12 +228,15 @@ double _ratingDefensivoEquipo(EquipoPartido equipo) {
   double sumaPesos = 0;
   for (final jep in activos) {
     final peso = _pesoJugador(jep, esRolAtaque: false);
-    sumaPonderada += jep.jugador.indiceDefensivo * jep.rendimiento * peso;
+    sumaPonderada += jep.jugador.indiceDefensivo *
+        jep.rendimientoCon(equipo.estilo.minutosSinCansancio) *
+        peso;
     sumaPesos += peso;
   }
   if (sumaPesos == 0) return PesosAtributos.ratingLigaMedio;
   return sumaPonderada / sumaPesos +
-      aporteDelEntrenador(equipo.entrenador?.defensa);
+      aporteDelEntrenador(equipo.entrenador?.defensa) +
+      equipo.estilo.aporteDefensivo(activos);
 }
 
 int _marcadorEquipo({
@@ -279,6 +290,8 @@ List<EstadisticasJugador> _statsEquipo(
   final pesosPuntos = <JugadorEnPartido, double>{};
   for (final jep in activos) {
     final j = jep.jugador;
+    final rendimiento =
+        jep.rendimientoCon(equipo.estilo.minutosSinCansancio);
     final priorPts = j.ptsPg * _escalaPorMinutos(jep.minutos);
     final multiplicadorAtributo = PesosAtributos.multiplicadorAtributoMin +
         (PesosAtributos.multiplicadorAtributoMax -
@@ -303,7 +316,8 @@ List<EstadisticasJugador> _statsEquipo(
       priorPts *
           multiplicadorAtributo *
           multiplicadorRol *
-          jep.rendimiento *
+          rendimiento *
+          equipo.estilo.pesoAnotador(jep) *
           ruido,
       0.5,
     );
@@ -334,10 +348,12 @@ List<EstadisticasJugador> _statsEquipo(
   return activos.map((jep) {
     final j = jep.jugador;
     final escalaMinutos = _escalaPorMinutos(jep.minutos);
+    final rendimiento =
+        jep.rendimientoCon(equipo.estilo.minutosSinCansancio);
     final asistencias =
-        _statSecundaria(j.astPg, escalaMinutos, jep.rendimiento, random);
+        _statSecundaria(j.astPg, escalaMinutos, rendimiento, random);
     final rebotes =
-        _statSecundaria(j.trbPg, escalaMinutos, jep.rendimiento, random);
+        _statSecundaria(j.trbPg, escalaMinutos, rendimiento, random);
 
     return EstadisticasJugador(
       jugadorId: j.id,

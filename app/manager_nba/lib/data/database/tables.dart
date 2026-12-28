@@ -251,6 +251,15 @@ class Franquicia extends Table {
   IntColumn get id => integer().withDefault(const Constant(0))();
   TextColumn get equipo => text()();
 
+  /// El estilo de juego que has elegido, o null si se lo dejas al
+  /// entrenador. Ver `estilo_repository.dart` para el formato.
+  TextColumn get estilo => text().nullable()();
+
+  /// Los consejos del tutorial que ya has visto, separados por comas. Null:
+  /// esta partida no lleva tutorial (o ya lo terminaste). Ver
+  /// `tutorial_repository.dart`.
+  TextColumn get tutorial => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

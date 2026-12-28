@@ -45,6 +45,10 @@ void main() {
     // directas (Modo Jugador, del 25 de agosto de 2026, es la otra), no la
     // lista de guardados.
     await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
+    await tester.pumpAndSettle();
+    // La primera partida pregunta por el tutorial.
+    await tester.tap(find.text('NO HACE FALTA'));
+    await tester.pumpAndSettle();
     await tester.pump();
     expect(find.text('Ranura vacía'), findsNWidgets(numeroDeSlots));
 

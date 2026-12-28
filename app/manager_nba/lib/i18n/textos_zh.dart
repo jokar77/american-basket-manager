@@ -1445,4 +1445,195 @@ class TextosZh extends Textos {
         VeredictoDeCarrera.fondoDeArmario =>
           '未能兑现的天赋',
       };
+
+  @override
+  String get estiloDeJuego => '比赛风格';
+  @override
+  String get estiloAutomatico => '自动';
+  @override
+  String get estiloAutomaticoDetalle => '每场比赛都采用最适合你阵容的打法。';
+  @override
+  String get mentalidad => '战术倾向';
+  @override
+  String get ritmo => '节奏';
+  @override
+  String get encajaBien => '适合你的球队';
+  @override
+  String get encajaNormal => '没有明显影响';
+  @override
+  String get encajaMal => '不适合你的球队';
+  @override
+  String get tutorial => '新手教程';
+  @override
+  String get tutorialPregunta => '需要新手教程吗？';
+  @override
+  String get tutorialPreguntaDetalle => '你会打一个真实的赛季，每个页面第一次打开时都会有说明。';
+  @override
+  String get tutorialSi => '好的，开始教程';
+  @override
+  String get tutorialNo => '不需要';
+  @override
+  String get tutorialDejar => '退出教程';
+  @override
+  String get tutorialSiguiente => '教程 · 下一步';
+  @override
+  String get tuTemporada => '你的赛季';
+  @override
+  String get compartir => '分享';
+  @override
+  String get noSePudoCompartir => '无法分享图片。';
+  @override
+  String get maximoAnotadorLabel => '得分王';
+  @override
+  String nombreMentalidad(Mentalidad valor) => switch (valor) {
+        Mentalidad.defensiva => '防守',
+        Mentalidad.equilibrada => '均衡',
+        Mentalidad.ofensiva => '进攻',
+      };
+  @override
+  String detalleMentalidad(Mentalidad valor) => switch (valor) {
+        Mentalidad.defensiva => '失分更少，但得分也更少。适合防守强于进攻的球队。',
+        Mentalidad.equilibrada => '攻守兼顾，不走极端。',
+        Mentalidad.ofensiva => '得分更多，但失分也更多。适合进攻强于防守的球队。',
+      };
+  @override
+  String nombreEstiloAtaque(EstiloDeAtaque valor) => switch (valor) {
+        EstiloDeAtaque.equilibrado => '均衡',
+        EstiloDeAtaque.triples => '三分',
+        EstiloDeAtaque.interior => '内线',
+        EstiloDeAtaque.estrella => '围绕球星',
+      };
+  @override
+  String detalleEstiloAtaque(EstiloDeAtaque valor) => switch (valor) {
+        EstiloDeAtaque.equilibrado => '球自由传导，不特别寻找某个人。',
+        EstiloDeAtaque.triples => '以射手为主。需要整个轮换都有外线投射。',
+        EstiloDeAtaque.interior => '把球交给大前锋和中锋。需要能得分的内线球员。',
+        EstiloDeAtaque.estrella => '一切围绕你的进攻核心。他必须远强于队友才有效。',
+      };
+  @override
+  String nombreEstiloDefensa(EstiloDeDefensa valor) => switch (valor) {
+        EstiloDeDefensa.equilibrada => '均衡',
+        EstiloDeDefensa.perimetro => '外线',
+        EstiloDeDefensa.interior => '内线',
+      };
+  @override
+  String detalleEstiloDefensa(EstiloDeDefensa valor) => switch (valor) {
+        EstiloDeDefensa.equilibrada => '内外线防守力度相同。',
+        EstiloDeDefensa.perimetro => '紧逼射手。需要优秀的外线防守者。',
+        EstiloDeDefensa.interior => '封锁禁区。需要会防守的内线球员。',
+      };
+  @override
+  String nombreRitmo(Ritmo valor) => switch (valor) {
+        Ritmo.lento => '慢',
+        Ritmo.normal => '正常',
+        Ritmo.rapido => '快',
+      };
+  @override
+  String detalleRitmo(Ritmo valor) => switch (valor) {
+        Ritmo.lento => '回合更少，体力更充沛。适合老将。',
+        Ritmo.normal => '平常的节奏。',
+        Ritmo.rapido => '双方回合和得分都更多，但首发更快疲劳。适合年轻球队。',
+      };
+  @override
+  String resultadoEnPlayoffsTexto(ResultadoEnPlayoffs valor) => switch (valor) {
+        ResultadoEnPlayoffs.pendiente => '尚未结束',
+        ResultadoEnPlayoffs.fuera => '无缘季后赛',
+        ResultadoEnPlayoffs.playIn => '附加赛出局',
+        ResultadoEnPlayoffs.primeraRonda => '首轮',
+        ResultadoEnPlayoffs.semifinales => '分区半决赛',
+        ResultadoEnPlayoffs.finalConferencia => '分区决赛',
+        ResultadoEnPlayoffs.finalista => '亚军',
+        ResultadoEnPlayoffs.campeon => '总冠军',
+      };
+  @override
+  String compartirTemporadaTexto(
+          String equipo, String temporada, int victorias, int derrotas) =>
+      '战绩：$victorias-$derrotas，$equipo，$temporada赛季。你能做得更好吗？';
+  @override
+  ({String titulo, String texto}) consejo(PasoTutorial paso) => switch (paso) {
+        PasoTutorial.elegirEquipo => (
+            titulo: '选择你的球队',
+            texto: '能力值表示球队强弱。选强队可以马上争冠，选弱队就要慢慢建设。在这里你是老板，没有人能解雇你。'
+          ),
+        PasoTutorial.alineacion => (
+            titulo: '你的阵容',
+            texto: '每个位置有一名首发和一名替补。点击自动排阵可以快速开始，然后随意调整。出场超过34分钟球员会疲劳。在下方选择你的核心球员和第六人。'
+          ),
+        PasoTutorial.estilo => (
+            titulo: '球队怎么打',
+            texto: '没有哪种风格最好，要看你的球员。每个选项的提示会告诉你是否适合球队。不想费心就保持自动。'
+          ),
+        PasoTutorial.patrocinadores => (
+            titulo: '赞助商',
+            texto: '每年夏天由你选择谁来出钱。他们给的钱会加到你可用于薪水的额度里。'
+          ),
+        PasoTutorial.menu => (
+            titulo: '你的办公室',
+            texto: '在这里管理整支球队。上方显示战绩和薪资总额。我会提示下一步去哪里，但你可以随意进入：每个页面第一次打开都会有说明。'
+          ),
+        PasoTutorial.entrenador => (
+            titulo: '主教练',
+            texto: '能提升进攻、防守，或帮助年轻球员成长。你可以换教练，但他的薪水和球员用的是同一笔钱。'
+          ),
+        PasoTutorial.clasificacion => (
+            titulo: '排名',
+            texto: '每个分区前六名直接进入季后赛。第七到第十名在附加赛中争夺最后两个名额。'
+          ),
+        PasoTutorial.traspasos => (
+            titulo: '交易',
+            texto: '选择球队、你给出什么、想要什么。薪水必须匹配，而且每支球队需求不同：有的要年轻人和选秀权，有的想马上赢球。二月交易市场关闭。'
+          ),
+        PasoTutorial.ofertas => (
+            titulo: '收到的报价',
+            texto: '其他球队想要你的球员时会显示在这里。你可以接受、拒绝或要求别的条件。'
+          ),
+        PasoTutorial.agenciaLibre => (
+            titulo: '自由市场',
+            texto: '这里是没有球队的球员。只要还有名额和薪资空间，就可以用来补位或顶替长期伤员。'
+          ),
+        PasoTutorial.calendario => (
+            titulo: '赛程',
+            texto: '在这里比赛。可以一场一场打，也可以一次推进多场。如果有伤病或报价等重要事情，会通知你来决定。'
+          ),
+        PasoTutorial.nbaCup => (
+            titulo: '杯赛',
+            texto: '赛季初的一些比赛也计入杯赛。成绩最好的球队进入淘汰赛，争夺另一座奖杯。'
+          ),
+        PasoTutorial.allStar => (
+            titulo: '全明星',
+            texto: '二月由各分区最好的球员对决。这里可以看投票情况，赛后可以看结果。'
+          ),
+        PasoTutorial.resumen => (
+            titulo: '赛季总结',
+            texto: '你的年度数据：连胜、最好和最差的比赛，以及每名球员的统计。续约或交易前先看看谁表现好。'
+          ),
+        PasoTutorial.premios => (
+            titulo: '奖项',
+            texto: '常规赛的MVP和其他奖项。获奖很有面子，但真正重要的现在才开始：季后赛。'
+          ),
+        PasoTutorial.playoffs => (
+            titulo: '季后赛',
+            texto: '七场四胜制的系列赛。你可以一场一场打。开始前先检查阵容里有没有伤员。'
+          ),
+        PasoTutorial.legado => (
+            titulo: '球队传承',
+            texto: '你俱乐部的历史：传奇、退役球衣和纪录。你赢得的一切都会永远留在这里。'
+          ),
+        PasoTutorial.tarjeta => (
+            titulo: '赛季结束',
+            texto: '这是你这一年的总结图，可以发给任何人。接下来是夏天：续约、选秀和签约。'
+          ),
+        PasoTutorial.renovaciones => (
+            titulo: '续约',
+            texto: '这些球员的合同即将到期。不续约他们就会免费离开。不必留下所有人：把钱留给真正重要的球员。'
+          ),
+        PasoTutorial.draft => (
+            titulo: '选秀',
+            texto: '最好的年轻球员，轮流挑选：成绩差的球队先选。除了能力值也要看潜力，他们需要几年才能成长到顶峰。'
+          ),
+        PasoTutorial.pretemporada => (
+            titulo: '你已经会玩了',
+            texto: '这就是你新赛季的球队。教程到此结束，从现在起全靠你了。祝你好运！'
+          ),
+      };
 }

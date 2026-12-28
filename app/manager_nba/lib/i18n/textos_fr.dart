@@ -1547,4 +1547,195 @@ class TextosFr extends Textos {
         VeredictoDeCarrera.fondoDeArmario =>
           'L\'espoir qui n\'a pas percé',
       };
+
+  @override
+  String get estiloDeJuego => 'Style de jeu';
+  @override
+  String get estiloAutomatico => 'Automatique';
+  @override
+  String get estiloAutomaticoDetalle => 'L\'équipe joue ce qui convient le mieux à ta composition à chaque match.';
+  @override
+  String get mentalidad => 'Mentalité';
+  @override
+  String get ritmo => 'Rythme';
+  @override
+  String get encajaBien => 'Convient à ton équipe';
+  @override
+  String get encajaNormal => 'Ni mieux ni moins bien';
+  @override
+  String get encajaMal => 'Ne convient pas à ton équipe';
+  @override
+  String get tutorial => 'Tutoriel';
+  @override
+  String get tutorialPregunta => 'Tu veux le tutoriel ?';
+  @override
+  String get tutorialPreguntaDetalle => 'Tu joues une vraie saison et chaque écran t\'est expliqué la première fois que tu l\'ouvres.';
+  @override
+  String get tutorialSi => 'Oui, avec tutoriel';
+  @override
+  String get tutorialNo => 'Pas besoin';
+  @override
+  String get tutorialDejar => 'Quitter le tutoriel';
+  @override
+  String get tutorialSiguiente => 'Tutoriel · la suite par ici';
+  @override
+  String get tuTemporada => 'Ta saison';
+  @override
+  String get compartir => 'Partager';
+  @override
+  String get noSePudoCompartir => 'Impossible de partager l\'image.';
+  @override
+  String get maximoAnotadorLabel => 'Meilleur marqueur';
+  @override
+  String nombreMentalidad(Mentalidad valor) => switch (valor) {
+        Mentalidad.defensiva => 'Défensive',
+        Mentalidad.equilibrada => 'Équilibrée',
+        Mentalidad.ofensiva => 'Offensive',
+      };
+  @override
+  String detalleMentalidad(Mentalidad valor) => switch (valor) {
+        Mentalidad.defensiva => 'Tu encaisses moins, mais tu marques moins aussi. Pour les équipes qui défendent mieux qu\'elles n\'attaquent.',
+        Mentalidad.equilibrada => 'Ni repliés derrière ni complètement ouverts.',
+        Mentalidad.ofensiva => 'Tu marques plus, mais tu encaisses plus aussi. Pour les équipes qui attaquent mieux qu\'elles ne défendent.',
+      };
+  @override
+  String nombreEstiloAtaque(EstiloDeAtaque valor) => switch (valor) {
+        EstiloDeAtaque.equilibrado => 'Équilibrée',
+        EstiloDeAtaque.triples => 'Trois points',
+        EstiloDeAtaque.interior => 'Jeu intérieur',
+        EstiloDeAtaque.estrella => 'Pour la star',
+      };
+  @override
+  String detalleEstiloAtaque(EstiloDeAtaque valor) => switch (valor) {
+        EstiloDeAtaque.equilibrado => 'Le ballon circule sans chercher quelqu\'un en particulier.',
+        EstiloDeAtaque.triples => 'Les tireurs mènent le jeu. Il faut de l\'adresse extérieure dans toute la rotation.',
+        EstiloDeAtaque.interior => 'Le ballon va aux intérieurs. Il faut des grands qui marquent.',
+        EstiloDeAtaque.estrella => 'Tout passe par ta star offensive. Efficace si elle est bien au-dessus des autres.',
+      };
+  @override
+  String nombreEstiloDefensa(EstiloDeDefensa valor) => switch (valor) {
+        EstiloDeDefensa.equilibrada => 'Équilibrée',
+        EstiloDeDefensa.perimetro => 'Périmètre',
+        EstiloDeDefensa.interior => 'Intérieure',
+      };
+  @override
+  String detalleEstiloDefensa(EstiloDeDefensa valor) => switch (valor) {
+        EstiloDeDefensa.equilibrada => 'Même effort dehors et dedans.',
+        EstiloDeDefensa.perimetro => 'Pression sur les tireurs. Il faut de bons défenseurs extérieurs.',
+        EstiloDeDefensa.interior => 'La raquette est fermée. Il faut des grands qui défendent.',
+      };
+  @override
+  String nombreRitmo(Ritmo valor) => switch (valor) {
+        Ritmo.lento => 'Lent',
+        Ritmo.normal => 'Normal',
+        Ritmo.rapido => 'Rapide',
+      };
+  @override
+  String detalleRitmo(Ritmo valor) => switch (valor) {
+        Ritmo.lento => 'Moins de possessions et des jambes plus fraîches. Convient aux vétérans.',
+        Ritmo.normal => 'Le rythme habituel.',
+        Ritmo.rapido => 'Plus de possessions et plus de points pour tous, mais les titulaires fatiguent plus vite. Pour les équipes jeunes.',
+      };
+  @override
+  String resultadoEnPlayoffsTexto(ResultadoEnPlayoffs valor) => switch (valor) {
+        ResultadoEnPlayoffs.pendiente => 'Pas terminé',
+        ResultadoEnPlayoffs.fuera => 'Hors des playoffs',
+        ResultadoEnPlayoffs.playIn => 'Élimination au play-in',
+        ResultadoEnPlayoffs.primeraRonda => 'Premier tour',
+        ResultadoEnPlayoffs.semifinales => 'Demi-finales de conférence',
+        ResultadoEnPlayoffs.finalConferencia => 'Finale de conférence',
+        ResultadoEnPlayoffs.finalista => 'Finaliste',
+        ResultadoEnPlayoffs.campeon => 'Champions',
+      };
+  @override
+  String compartirTemporadaTexto(
+          String equipo, String temporada, int victorias, int derrotas) =>
+      'Bilan : $victorias-$derrotas avec $equipo en $temporada. Tu fais mieux ?';
+  @override
+  ({String titulo, String texto}) consejo(PasoTutorial paso) => switch (paso) {
+        PasoTutorial.elegirEquipo => (
+            titulo: 'Choisis ton équipe',
+            texto: 'La note indique la force de chacune. Avec une bonne équipe tu viseras le titre tout de suite ; avec une faible il faudra construire. Ici tu présides le club : personne ne peut te renvoyer.'
+          ),
+        PasoTutorial.alineacion => (
+            titulo: 'Ta composition',
+            texto: 'Chaque poste a un titulaire et un remplaçant. Utilise le bouton d\'alignement automatique pour aller vite, puis change ce que tu veux. Au-delà de 34 minutes, les joueurs fatiguent. En bas, tu choisis tes stars et ton sixième homme.'
+          ),
+        PasoTutorial.estilo => (
+            titulo: 'Comment joue ton équipe',
+            texto: 'Aucun style n\'est meilleur qu\'un autre : tout dépend de tes joueurs. L\'indication sur chaque option dit si elle convient à ton effectif. Pour faire simple, laisse sur Automatique.'
+          ),
+        PasoTutorial.patrocinadores => (
+            titulo: 'Les sponsors',
+            texto: 'Chaque été tu choisis qui apporte l\'argent. Ce qu\'ils donnent s\'ajoute à ce que tu peux dépenser en salaires.'
+          ),
+        PasoTutorial.menu => (
+            titulo: 'Ton bureau',
+            texto: 'D\'ici tu gères toute l\'équipe. En haut, tu vois tes résultats et ta masse salariale. Je t\'indiquerai la suite, mais va où tu veux : chaque écran s\'explique la première fois.'
+          ),
+        PasoTutorial.entrenador => (
+            titulo: 'L\'entraîneur',
+            texto: 'Il apporte en attaque, en défense, ou aide les jeunes à progresser. Tu peux en changer, mais son salaire vient du même budget que celui des joueurs.'
+          ),
+        PasoTutorial.clasificacion => (
+            titulo: 'Le classement',
+            texto: 'Les six premiers de chaque conférence vont directement en playoffs. Du septième au dixième, on se dispute les deux dernières places au play-in.'
+          ),
+        PasoTutorial.traspasos => (
+            titulo: 'Les échanges',
+            texto: 'Choisis une équipe, ce que tu donnes et ce que tu demandes. Les salaires doivent correspondre et chaque équipe veut autre chose : certaines cherchent des jeunes et des choix de draft, d\'autres veulent gagner maintenant. Le marché ferme en février.'
+          ),
+        PasoTutorial.ofertas => (
+            titulo: 'Offres reçues',
+            texto: 'Quand une équipe veut un de tes joueurs, tu le vois ici. Tu peux accepter, refuser ou demander autre chose en échange.'
+          ),
+        PasoTutorial.agenciaLibre => (
+            titulo: 'Les agents libres',
+            texto: 'Voici les joueurs sans équipe. Pratique pour combler un trou ou une longue blessure, s\'il te reste de la place et du budget.'
+          ),
+        PasoTutorial.calendario => (
+            titulo: 'Le calendrier',
+            texto: 'C\'est ici qu\'on joue. Avance match par match ou plusieurs d\'un coup. S\'il se passe quelque chose d\'important, comme une blessure ou une offre, on te prévient et tu décides.'
+          ),
+        PasoTutorial.nbaCup => (
+            titulo: 'La coupe',
+            texto: 'Quelques matchs du début de saison comptent aussi pour la coupe. Les meilleurs passent en phase éliminatoire et jouent un titre à part.'
+          ),
+        PasoTutorial.allStar => (
+            titulo: 'Le All-Star',
+            texto: 'En février, les meilleurs de chaque conférence s\'affrontent. Suis ici le vote et, ensuite, le résultat du match.'
+          ),
+        PasoTutorial.resumen => (
+            titulo: 'Le résumé',
+            texto: 'Tes chiffres de l\'année : séries, meilleur et pire match, et les statistiques de chaque joueur. Regarde qui est performant avant de prolonger ou d\'échanger.'
+          ),
+        PasoTutorial.premios => (
+            titulo: 'Les récompenses',
+            texto: 'Le MVP et les autres trophées de la saison régulière. C\'est prestigieux, mais l\'essentiel commence maintenant : les playoffs.'
+          ),
+        PasoTutorial.playoffs => (
+            titulo: 'Les playoffs',
+            texto: 'Séries au meilleur des sept matchs : il faut quatre victoires. Tu peux avancer match par match. Avant de commencer, vérifie ta composition en cas de blessure.'
+          ),
+        PasoTutorial.legado => (
+            titulo: 'L\'héritage',
+            texto: 'L\'histoire de ton club : légendes, maillots retirés et records. Ce que tu gagnes y reste pour toujours.'
+          ),
+        PasoTutorial.tarjeta => (
+            titulo: 'Fin de la saison',
+            texto: 'Voici ton année en une image, prête à envoyer à qui tu veux. Ensuite vient l\'été : prolongations, draft et recrutement.'
+          ),
+        PasoTutorial.renovaciones => (
+            titulo: 'Les prolongations',
+            texto: 'Le contrat de ces joueurs se termine. Sans prolongation, ils partent gratuitement. Inutile de garder tout le monde : garde de l\'argent pour ceux qui comptent vraiment.'
+          ),
+        PasoTutorial.draft => (
+            titulo: 'La draft',
+            texto: 'Les meilleurs jeunes, à tour de rôle : les moins bonnes équipes choisissent d\'abord. Regarde le potentiel autant que la note, car il leur faut quelques années pour arriver au sommet.'
+          ),
+        PasoTutorial.pretemporada => (
+            titulo: 'Tu sais jouer',
+            texto: 'Voilà ton équipe pour la nouvelle année. Le tutoriel s\'arrête ici : à toi de jouer. Bonne chance !'
+          ),
+      };
 }

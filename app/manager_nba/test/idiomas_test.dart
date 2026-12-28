@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:manager_nba/domain/tutorial_repository.dart';
 import 'package:manager_nba/i18n/textos.dart';
+import 'package:sim_engine/sim_engine.dart';
 
 /// Lo que vigila este fichero: que cambiar de idioma sirva de algo y que
 /// ningún idioma se quede a medias.
@@ -30,6 +32,18 @@ void main() {
         t.especialistaDefensa, t.formadorDeJovenes, t.loQuePuedesOfrecer,
         t.topeDeLaFranquicia, t.finiquitos, t.aceptariaLaOferta, t.todaviaNo,
         t.noVaAAceptar, t.anios(1), t.anios(3), t.alAnio('8,0M'),
+        t.estiloDeJuego, t.estiloAutomatico, t.estiloAutomaticoDetalle,
+        t.mentalidad, t.ritmo, t.encajaBien, t.encajaNormal, t.encajaMal,
+        t.tutorialPregunta, t.tutorialPreguntaDetalle, t.tutorialDejar,
+        t.tuTemporada, t.compartir, t.noSePudoCompartir,
+        for (final m in Mentalidad.values) t.detalleMentalidad(m),
+        for (final a in EstiloDeAtaque.values) t.detalleEstiloAtaque(a),
+        for (final d in EstiloDeDefensa.values) t.detalleEstiloDefensa(d),
+        for (final r in Ritmo.values) t.detalleRitmo(r),
+        for (final p in PasoTutorial.values) ...[
+          t.consejo(p).titulo,
+          t.consejo(p).texto,
+        ],
       ];
 
   test('los siete idiomas existen y ninguno deja un texto vacío', () {
