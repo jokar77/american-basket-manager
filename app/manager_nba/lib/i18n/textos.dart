@@ -12,7 +12,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:sim_engine/sim_engine.dart'
-    show EstiloDeAtaque, EstiloDeDefensa, Mentalidad, Ritmo;
+    show EstiloDeAtaque, EstiloDeDefensa, Mentalidad, Ritmo, FactorDePartido;
 
 import '../domain/modo_carrera_repository.dart'
     show GravedadLesion, PuestoSeleccion, TorneoSeleccion, VeredictoDeCarrera;
@@ -933,4 +933,14 @@ abstract class Textos {
 
   /// Lo que acaba de pasarte en los playoffs.
   ({String titulo, String texto}) momento(MomentoDePlayoffs momento);
+
+  String get porQueHasGanado;
+  String get porQueHasPerdido;
+  String get queHaPesado;
+  String get puntosDeCadaCosa;
+  String get puntosPorPartido;
+  String factorDePartido(FactorDePartido factor);
+
+  /// Qué hacer si algo falla. Vacío en lo que no está en tu mano.
+  String consejoDePartido(FactorDePartido factor);
 }

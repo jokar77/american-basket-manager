@@ -1917,4 +1917,49 @@ class TextosPt extends Textos {
             texto: 'Finais perdidas. Este time ficou a um triz de ganhar tudo.'
           ),
       };
+
+  @override
+  String get porQueHasGanado =>
+      'Por que você venceu';
+  @override
+  String get porQueHasPerdido =>
+      'Por que você perdeu';
+  @override
+  String get queHaPesado =>
+      'O que pesou nestes jogos';
+  @override
+  String get puntosDeCadaCosa =>
+      'Pontos que cada coisa deu ou tirou de você';
+  @override
+  String get puntosPorPartido =>
+      'Pontos que cada coisa dá ou tira de você, em média por jogo';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => 'Nível do elenco',
+        FactorDePartido.bajas => 'Lesões',
+        FactorDePartido.puestos => 'Jogadores fora de posição',
+        FactorDePartido.cansancio => 'Cansaço',
+        FactorDePartido.entrenador => 'Treinador',
+        FactorDePartido.estilo => 'Estilo de jogo',
+        FactorDePartido.campo => 'Fator casa',
+        FactorDePartido.aciertoPropio => 'Sua pontaria',
+        FactorDePartido.aciertoRival => 'A pontaria do rival',
+        FactorDePartido.prorroga => 'Prorrogação',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          'O rival tem um elenco melhor. Isso leva tempo: trocas, draft e agentes livres.',
+        FactorDePartido.bajas =>
+          'Os lesionados fazem falta. Um banco mais forte cobriria a ausência.',
+        FactorDePartido.puestos =>
+          'Há jogadores fora de posição. Revise as posições na escalação.',
+        FactorDePartido.cansancio =>
+          'Seu time está mais cansado que o rival. Divida os minutos: a partir de 34 começa a pesar.',
+        FactorDePartido.entrenador =>
+          'O treinador rival tira mais do time dele. Um melhor daria pontos a você toda noite.',
+        FactorDePartido.estilo =>
+          'Seu estilo não combina com seus jogadores. No automático, é escolhido o que melhor combina.',
+        _ => '',
+      };
 }

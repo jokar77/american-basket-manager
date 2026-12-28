@@ -1920,4 +1920,49 @@ class TextosIt extends Textos {
             texto: 'Finals perse. Questa squadra è arrivata a un soffio dal vincere tutto.'
           ),
       };
+
+  @override
+  String get porQueHasGanado =>
+      'Perché hai vinto';
+  @override
+  String get porQueHasPerdido =>
+      'Perché hai perso';
+  @override
+  String get queHaPesado =>
+      'Cosa ha pesato in queste partite';
+  @override
+  String get puntosDeCadaCosa =>
+      'Punti che ogni cosa ti ha dato o tolto';
+  @override
+  String get puntosPorPartido =>
+      'Punti che ogni cosa ti dà o ti toglie, in media a partita';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => 'Livello della rosa',
+        FactorDePartido.bajas => 'Infortuni',
+        FactorDePartido.puestos => 'Giocatori fuori ruolo',
+        FactorDePartido.cansancio => 'Stanchezza',
+        FactorDePartido.entrenador => 'Allenatore',
+        FactorDePartido.estilo => 'Stile di gioco',
+        FactorDePartido.campo => 'Fattore campo',
+        FactorDePartido.aciertoPropio => 'La tua precisione',
+        FactorDePartido.aciertoRival => 'La precisione dell\'avversario',
+        FactorDePartido.prorroga => 'Supplementari',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          'L\'avversario ha una rosa migliore. Serve tempo: scambi, draft e free agent.',
+        FactorDePartido.bajas =>
+          'Ti mancano gli infortunati. Una panchina più lunga li coprirebbe.',
+        FactorDePartido.puestos =>
+          'Alcuni giocano fuori ruolo. Controlla i ruoli nella formazione.',
+        FactorDePartido.cansancio =>
+          'La tua squadra è più stanca dell\'avversario. Distribuisci i minuti: oltre i 34 si inizia a sentire.',
+        FactorDePartido.entrenador =>
+          'L\'allenatore avversario ottiene di più dai suoi. Uno migliore ti darebbe punti ogni sera.',
+        FactorDePartido.estilo =>
+          'Il tuo stile non si adatta ai tuoi giocatori. In automatico si sceglie quello più adatto.',
+        _ => '',
+      };
 }

@@ -1908,4 +1908,49 @@ class TextosEn extends Textos {
             texto: 'You lost the Finals. This team came within touching distance of it all.'
           ),
       };
+
+  @override
+  String get porQueHasGanado =>
+      'Why you won';
+  @override
+  String get porQueHasPerdido =>
+      'Why you lost';
+  @override
+  String get queHaPesado =>
+      'What made the difference in these games';
+  @override
+  String get puntosDeCadaCosa =>
+      'Points each thing gave you or cost you';
+  @override
+  String get puntosPorPartido =>
+      'Points each thing gives or costs you, average per game';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => 'Roster quality',
+        FactorDePartido.bajas => 'Injuries',
+        FactorDePartido.puestos => 'Players out of position',
+        FactorDePartido.cansancio => 'Fatigue',
+        FactorDePartido.entrenador => 'Coach',
+        FactorDePartido.estilo => 'Playing style',
+        FactorDePartido.campo => 'Home court',
+        FactorDePartido.aciertoPropio => 'Your shooting',
+        FactorDePartido.aciertoRival => 'Opponent\'s shooting',
+        FactorDePartido.prorroga => 'Overtime',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          'They have the better roster. That takes time: trades, the draft and free agents.',
+        FactorDePartido.bajas =>
+          'You miss your injured players. A deeper bench would cover for them.',
+        FactorDePartido.puestos =>
+          'Some players are out of position. Check the spots in your lineup.',
+        FactorDePartido.cansancio =>
+          'Your players are more tired than theirs. Spread the minutes: beyond 34 it starts to show.',
+        FactorDePartido.entrenador =>
+          'Their coach gets more out of the team. A better one would give you points every night.',
+        FactorDePartido.estilo =>
+          'Your style doesn\'t suit your players. Automatic picks the one that fits them best.',
+        _ => '',
+      };
 }

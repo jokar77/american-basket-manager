@@ -5990,6 +5990,21 @@ Franquicia y siempre activos.
   sigue con su celebración.
 - **Premios.** Un trofeo por premio, dibujado en código (`IconoDePremio`).
 
+## Por qué ganas o pierdes
+
+- El motor reparte la diferencia del marcador entre plantilla, bajas,
+  puestos, cansancio, entrenador, estilo, pista, acierto de cada uno y
+  prórroga (`PorQue` en `sim_engine`). Los puntos suman exactamente la
+  diferencia, porque salen de las mismas cuentas con las que se juega, y
+  calcularlo no gasta azar: con la misma semilla, el mismo marcador.
+- Las bajas son una estimación: se supone que el lesionado jugaría 30
+  minutos en lugar de los peores.
+- `PanelPorQue` sale en la ficha de tus partidos, tras simular y al final de
+  una serie. Con varios partidos enseña la media. Da un solo consejo, sobre
+  lo peor que se puede arreglar.
+- Va dentro del JSON del boxscore, sin tocar la base de datos. En los
+  partidos guardados de antes no sale.
+
 ## Ideas acordadas para más adelante
 
 - **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo

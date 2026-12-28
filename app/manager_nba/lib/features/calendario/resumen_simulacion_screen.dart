@@ -13,6 +13,7 @@ import '../../data/database/app_database.dart';
 import '../../domain/calendario_repository.dart';
 import '../../shared/navegacion.dart';
 import '../partido/boxscore_screen.dart';
+import '../partido/panel_por_que.dart';
 import '../premios/premios_screen.dart';
 import '../temporada/resumen_temporada_screen.dart';
 import 'simulacion_ui.dart';
@@ -108,6 +109,16 @@ class _ResumenSimulacionScreenState extends State<ResumenSimulacionScreen> {
     ));
   }
 
+  Widget _filaDe(PartidoSimuladoInfo p) => _FilaDePartido(
+      partido: p,
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (context) =>
+            BoxscoreScreen(
+                boxscore: p.boxscore,
+                equipoUsuario: widget.equipoUsuario),
+      )),
+    );
+
   @override
   Widget build(BuildContext context) {
     final e = Estilo.de(context);
@@ -149,14 +160,19 @@ class _ResumenSimulacionScreenState extends State<ResumenSimulacionScreen> {
                   _AvisoDeLesiones(lesiones: _resultado.lesionesActivas),
                   const SizedBox(height: 12),
                 ],
-                for (final p in partidos) ...[
-                  _FilaDePartido(
-                    partido: p,
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) =>
-                          BoxscoreScreen(boxscore: p.boxscore),
-                    )),
-                  ),
+                if (partidos.length == 1) ...[
+                  _filaDe(partidos.first),
+                  const SizedBox(height: 6),
+                ],
+                PanelPorQue(
+                  equipo: widget.equipoUsuario,
+                  partidos: [for (final p in partidos) p.boxscore],
+                ),
+                const SizedBox(height: 12),
+                for (final p in partidos.length == 1
+                    ? const <PartidoSimuladoInfo>[]
+                    : partidos) ...[
+                  _filaDe(p),
                   const SizedBox(height: 6),
                 ],
               ],

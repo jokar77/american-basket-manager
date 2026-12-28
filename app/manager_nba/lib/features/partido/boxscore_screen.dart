@@ -8,13 +8,17 @@ import '../../domain/equipos_info.dart';
 import '../../shared/contraste.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
+import 'panel_por_que.dart';
 
 /// Pantalla de resultado: marcador final y tabla de estadísticas por
 /// jugador de ambos equipos.
 class BoxscoreScreen extends StatelessWidget {
   final sim.Boxscore boxscore;
 
-  const BoxscoreScreen({super.key, required this.boxscore});
+  /// Tu equipo, si jugabas tú: es a quien se le explica el resultado.
+  final String? equipoUsuario;
+
+  const BoxscoreScreen({super.key, required this.boxscore, this.equipoUsuario});
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +39,10 @@ class BoxscoreScreen extends StatelessWidget {
           _Marcador(boxscore: boxscore),
           const SizedBox(height: 10),
           _ParcialesCuartos(boxscore: boxscore),
+          if (equipoUsuario case final equipo?) ...[
+            const SizedBox(height: 10),
+            PanelPorQue(equipo: equipo, partidos: [boxscore]),
+          ],
           const SizedBox(height: 18),
           _TablaEquipo(
             nombreEquipo: boxscore.equipoLocal,

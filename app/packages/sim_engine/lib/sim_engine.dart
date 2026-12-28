@@ -6,6 +6,7 @@ export 'src/models/jugador_en_partido.dart';
 export 'src/models/entrenador_en_partido.dart';
 export 'src/models/equipo_partido.dart';
 export 'src/models/boxscore.dart';
+export 'src/simulacion/por_que.dart';
 export 'src/simulacion/simulador_partido.dart';
 export 'src/models/estilo_de_juego.dart';
 export 'src/reglas/pesos_atributos.dart';

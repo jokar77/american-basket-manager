@@ -158,7 +158,9 @@ void main() {
         builder: (context) => Scaffold(
           body: TextButton(
             onPressed: () => abrirEstadisticasDeSerie(context, db,
-                origen: 'playoffs', serieId: playIn.id),
+                origen: 'playoffs',
+                serieId: playIn.id,
+                equipoUsuario: 'DEN'),
             child: const Text('abrir'),
           ),
         ),

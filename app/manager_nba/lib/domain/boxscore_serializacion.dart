@@ -15,6 +15,7 @@ String boxscoreAJson(sim.Boxscore b) {
     'parcialesVisitante': b.parcialesVisitante,
     'statsLocal': b.statsLocal.map(_statsAMapa).toList(),
     'statsVisitante': b.statsVisitante.map(_statsAMapa).toList(),
+    if (b.porQue case final p?) 'porQue': p.aJson(),
   });
 }
 
@@ -52,5 +53,6 @@ sim.Boxscore boxscoreDesdeJson(String json) {
     statsVisitante: stats('statsVisitante'),
     parcialesLocal: (mapa['parcialesLocal'] as List).cast<int>(),
     parcialesVisitante: (mapa['parcialesVisitante'] as List).cast<int>(),
+    porQue: sim.PorQue.desdeJson(mapa['porQue'] as Map<String, dynamic>?),
   );
 }

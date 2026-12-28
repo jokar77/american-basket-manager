@@ -6,6 +6,7 @@ import '../../shared/estilo.dart';import 'package:sim_engine/sim_engine.dart' as
 import '../../data/database/app_database.dart';
 import '../../domain/boxscores_serie_repository.dart';
 import 'boxscore_screen.dart';
+import 'panel_por_que.dart';
 
 /// Abre las estadísticas de una serie ya empezada (playoffs o NBA Cup): si
 /// solo tiene un partido jugado (siempre el caso en la Cup, al ser
@@ -16,6 +17,7 @@ Future<void> abrirEstadisticasDeSerie(
   AppDatabase db, {
   required String origen,
   required int serieId,
+  required String equipoUsuario,
 }) async {
   final boxscores =
       await leerBoxscoresDeSerie(db, origen: origen, serieId: serieId);
@@ -23,13 +25,15 @@ Future<void> abrirEstadisticasDeSerie(
 
   if (boxscores.length == 1) {
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (context) => BoxscoreScreen(boxscore: boxscores.first),
+      builder: (context) => BoxscoreScreen(
+          boxscore: boxscores.first, equipoUsuario: equipoUsuario),
     ));
     return;
   }
 
   await Navigator.of(context).push(MaterialPageRoute(
-    builder: (context) => SerieBoxscoresScreen(boxscores: boxscores),
+    builder: (context) => SerieBoxscoresScreen(
+        boxscores: boxscores, equipoUsuario: equipoUsuario),
   ));
 }
 
@@ -38,7 +42,10 @@ Future<void> abrirEstadisticasDeSerie(
 class SerieBoxscoresScreen extends StatelessWidget {
   final List<sim.Boxscore> boxscores;
 
-  const SerieBoxscoresScreen({super.key, required this.boxscores});
+  final String equipoUsuario;
+
+  const SerieBoxscoresScreen(
+      {super.key, required this.boxscores, required this.equipoUsuario});
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +56,15 @@ class SerieBoxscoresScreen extends StatelessWidget {
       appBar: BarraNeutraAppBar(titulo: t(context).tituloPartidosDeLaSerie),
       body: ListView.builder(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-        itemCount: boxscores.length,
+        itemCount: boxscores.length + 1,
         itemBuilder: (context, i) {
+          // Lo que ha pesado en toda la serie, al final de los partidos.
+          if (i == boxscores.length) {
+            return Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: PanelPorQue(equipo: equipoUsuario, partidos: boxscores),
+            );
+          }
           final b = boxscores[i];
           return Padding(
             padding: const EdgeInsets.only(bottom: 6),
@@ -62,7 +76,8 @@ class SerieBoxscoresScreen extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => BoxscoreScreen(boxscore: b),
+                    builder: (context) => BoxscoreScreen(
+                        boxscore: b, equipoUsuario: equipoUsuario),
                   )),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),

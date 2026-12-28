@@ -1933,4 +1933,49 @@ class TextosFr extends Textos {
             texto: 'Finales perdues. Cette équipe est passée tout près de tout gagner.'
           ),
       };
+
+  @override
+  String get porQueHasGanado =>
+      'Pourquoi tu as gagné';
+  @override
+  String get porQueHasPerdido =>
+      'Pourquoi tu as perdu';
+  @override
+  String get queHaPesado =>
+      'Ce qui a pesé dans ces matchs';
+  @override
+  String get puntosDeCadaCosa =>
+      'Points que chaque chose t\'a donnés ou coûtés';
+  @override
+  String get puntosPorPartido =>
+      'Points que chaque chose te donne ou te coûte, en moyenne par match';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => 'Niveau de l\'effectif',
+        FactorDePartido.bajas => 'Blessures',
+        FactorDePartido.puestos => 'Joueurs hors de leur poste',
+        FactorDePartido.cansancio => 'Fatigue',
+        FactorDePartido.entrenador => 'Entraîneur',
+        FactorDePartido.estilo => 'Style de jeu',
+        FactorDePartido.campo => 'Avantage du terrain',
+        FactorDePartido.aciertoPropio => 'Ton adresse',
+        FactorDePartido.aciertoRival => 'L\'adresse de l\'adversaire',
+        FactorDePartido.prorroga => 'Prolongation',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          'L\'adversaire a un meilleur effectif. Ça prend du temps : échanges, draft et agents libres.',
+        FactorDePartido.bajas =>
+          'Tes blessés te manquent. Un banc plus profond les remplacerait.',
+        FactorDePartido.puestos =>
+          'Certains ne jouent pas à leur poste. Vérifie ta composition.',
+        FactorDePartido.cansancio =>
+          'Ton équipe est plus fatiguée que l\'adversaire. Répartis les minutes : au-delà de 34, ça se ressent.',
+        FactorDePartido.entrenador =>
+          'L\'entraîneur adverse tire plus de son équipe. Un meilleur te donnerait des points chaque soir.',
+        FactorDePartido.estilo =>
+          'Ton style ne convient pas à tes joueurs. En automatique, le jeu choisit celui qui leur va le mieux.',
+        _ => '',
+      };
 }

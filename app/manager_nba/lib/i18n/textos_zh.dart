@@ -1832,4 +1832,49 @@ class TextosZh extends Textos {
             texto: '总决赛失利。这支球队差一点就赢得了一切。'
           ),
       };
+
+  @override
+  String get porQueHasGanado =>
+      '你为什么赢了';
+  @override
+  String get porQueHasPerdido =>
+      '你为什么输了';
+  @override
+  String get queHaPesado =>
+      '这些比赛的关键因素';
+  @override
+  String get puntosDeCadaCosa =>
+      '每个因素为你带来或损失的分数';
+  @override
+  String get puntosPorPartido =>
+      '每个因素平均每场为你带来或损失的分数';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => '阵容实力',
+        FactorDePartido.bajas => '伤病缺阵',
+        FactorDePartido.puestos => '球员错位',
+        FactorDePartido.cansancio => '疲劳',
+        FactorDePartido.entrenador => '教练',
+        FactorDePartido.estilo => '比赛风格',
+        FactorDePartido.campo => '主场优势',
+        FactorDePartido.aciertoPropio => '你的手感',
+        FactorDePartido.aciertoRival => '对手的手感',
+        FactorDePartido.prorroga => '加时赛',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          '对手的阵容更强。这需要时间：交易、选秀和自由球员。',
+        FactorDePartido.bajas =>
+          '你缺少受伤的球员。更深的替补席可以弥补。',
+        FactorDePartido.puestos =>
+          '有球员打错了位置。请检查阵容中的位置。',
+        FactorDePartido.cansancio =>
+          '你的球员比对手更疲劳。分配好上场时间：超过34分钟就会有影响。',
+        FactorDePartido.entrenador =>
+          '对手的教练更能发挥球队实力。更好的教练每晚都能为你带来分数。',
+        FactorDePartido.estilo =>
+          '你的风格不适合你的球员。自动模式会选择最适合他们的风格。',
+        _ => '',
+      };
 }

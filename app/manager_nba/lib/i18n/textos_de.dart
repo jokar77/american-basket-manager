@@ -1926,4 +1926,49 @@ class TextosDe extends Textos {
             texto: 'Die Finals sind verloren. Dieses Team stand kurz vor dem ganz großen Wurf.'
           ),
       };
+
+  @override
+  String get porQueHasGanado =>
+      'Warum du gewonnen hast';
+  @override
+  String get porQueHasPerdido =>
+      'Warum du verloren hast';
+  @override
+  String get queHaPesado =>
+      'Was in diesen Spielen den Ausschlag gab';
+  @override
+  String get puntosDeCadaCosa =>
+      'Punkte, die dir jede Sache gebracht oder gekostet hat';
+  @override
+  String get puntosPorPartido =>
+      'Punkte pro Spiel im Schnitt, die dir jede Sache bringt oder kostet';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => 'Kaderqualität',
+        FactorDePartido.bajas => 'Verletzte',
+        FactorDePartido.puestos => 'Spieler auf falscher Position',
+        FactorDePartido.cansancio => 'Müdigkeit',
+        FactorDePartido.entrenador => 'Trainer',
+        FactorDePartido.estilo => 'Spielstil',
+        FactorDePartido.campo => 'Heimvorteil',
+        FactorDePartido.aciertoPropio => 'Deine Trefferquote',
+        FactorDePartido.aciertoRival => 'Trefferquote des Gegners',
+        FactorDePartido.prorroga => 'Verlängerung',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          'Der Gegner hat den besseren Kader. Das braucht Zeit: Trades, Draft und Free Agents.',
+        FactorDePartido.bajas =>
+          'Dir fehlen deine Verletzten. Eine tiefere Bank würde sie auffangen.',
+        FactorDePartido.puestos =>
+          'Einige spielen auf der falschen Position. Prüfe die Aufstellung.',
+        FactorDePartido.cansancio =>
+          'Deine Spieler sind müder als der Gegner. Verteile die Minuten: Ab 34 macht es sich bemerkbar.',
+        FactorDePartido.entrenador =>
+          'Der gegnerische Trainer holt mehr heraus. Ein besserer brächte dir jeden Abend Punkte.',
+        FactorDePartido.estilo =>
+          'Dein Stil passt nicht zu deinen Spielern. Automatisch wählt den passendsten.',
+        _ => '',
+      };
 }

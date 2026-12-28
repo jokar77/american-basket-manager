@@ -1912,4 +1912,49 @@ class TextosEs extends Textos {
             texto: 'Finales perdidas. Este equipo ha estado a nada de ganarlo todo.'
           ),
       };
+
+  @override
+  String get porQueHasGanado =>
+      'Por qué has ganado';
+  @override
+  String get porQueHasPerdido =>
+      'Por qué has perdido';
+  @override
+  String get queHaPesado =>
+      'Qué ha pesado en estos partidos';
+  @override
+  String get puntosDeCadaCosa =>
+      'Puntos que te ha dado o quitado cada cosa';
+  @override
+  String get puntosPorPartido =>
+      'De media por partido, puntos que te da o te quita cada cosa';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => 'Nivel de la plantilla',
+        FactorDePartido.bajas => 'Bajas por lesión',
+        FactorDePartido.puestos => 'Jugadores fuera de su puesto',
+        FactorDePartido.cansancio => 'Cansancio',
+        FactorDePartido.entrenador => 'Entrenador',
+        FactorDePartido.estilo => 'Estilo de juego',
+        FactorDePartido.campo => 'Factor cancha',
+        FactorDePartido.aciertoPropio => 'Tu acierto',
+        FactorDePartido.aciertoRival => 'El acierto del rival',
+        FactorDePartido.prorroga => 'Prórroga',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          'El rival tiene mejor plantilla. Se arregla con el tiempo: traspasos, draft y agentes libres.',
+        FactorDePartido.bajas =>
+          'Echas de menos a los lesionados. Un banquillo más largo te cubriría.',
+        FactorDePartido.puestos =>
+          'Tienes gente jugando donde no rinde. Revisa los puestos en la alineación.',
+        FactorDePartido.cansancio =>
+          'Los tuyos llegan más cansados que el rival. Reparte minutos: a partir de 34 se empieza a notar.',
+        FactorDePartido.entrenador =>
+          'El entrenador rival saca más de los suyos. Uno mejor te daría puntos cada noche.',
+        FactorDePartido.estilo =>
+          'Tu estilo no encaja con tus jugadores. En automático se elige el que mejor les va.',
+        _ => '',
+      };
 }
