@@ -590,6 +590,15 @@ void main() {
               PesosAtributos.desvioMaximoEntrenador));
     });
   });
+
+  test('el cansancio empieza a los 34 minutos y crece cada vez más', () {
+    double f(int m) => JugadorEnPartido.factorCansancio(m);
+    expect(f(16), 1.0);
+    expect(f(34), 1.0);
+    expect(f(38), inExclusiveRange(0.98, 1.0));
+    expect(f(48), inInclusiveRange(0.90, 0.94));
+    expect(f(42) - f(48), greaterThan(f(36) - f(42)));
+  });
 }
 
 int _totalDePartido({

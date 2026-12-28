@@ -485,6 +485,13 @@ class TextosZh extends Textos {
   };
   @override
   String get minutosTitularLabel => '首发时间：';
+
+  @override
+  String avisoCansancio(int minutos, int porCiento) =>
+      '超过$minutos分钟会疲劳：表现下降$porCiento%';
+
+  @override
+  String get porEncimaDelLimiteDeLujo => '超过奢侈线';
   @override
   String fueraPorLesion(String nombres) => '因伤缺阵：$nombres';
   @override

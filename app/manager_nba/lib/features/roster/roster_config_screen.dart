@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:material_ui/material_ui.dart';
+import 'package:sim_engine/sim_engine.dart' as sim;
 
 import '../../data/database/app_database.dart';
 import '../../domain/calendario_repository.dart';
@@ -630,6 +631,13 @@ class _PuestoCard extends StatelessWidget {
     final e = Estilo.de(context);
     final hayDos =
         asignacion.titularId != null && asignacion.suplenteId != null;
+    // Lo que pierde por cansancio quien más juega de los dos.
+    final masMinutos =
+        asignacion.minutosTitular > asignacion.minutosSuplente
+            ? asignacion.minutosTitular
+            : asignacion.minutosSuplente;
+    final perdida =
+        ((1 - sim.JugadorEnPartido.factorCansancio(masMinutos)) * 100).ceil();
     // El puesto entero se marca en rojo si su titular está lesionado: así se
     // ve el agujero desde fuera, sin abrir nada.
     final titularLesionado = lesionados[asignacion.titularId] != null;
@@ -715,6 +723,18 @@ class _PuestoCard extends StatelessWidget {
                     onTap: () => onCambiarMinutosTitular(1),
                   ),
                 ],
+              ),
+            ),
+          if (hayDos && perdida > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+              child: Text(
+                t(context).avisoCansancio(
+                  sim.PesosAtributos.minutosSinCansancio,
+                  perdida,
+                ),
+                key: ValueKey('cansancio-$posicion'),
+                style: rotulo(e, tamano: 10, color: e.mal),
               ),
             ),
           _HuecoJugador(

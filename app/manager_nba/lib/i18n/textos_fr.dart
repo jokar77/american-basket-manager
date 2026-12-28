@@ -509,6 +509,13 @@ class TextosFr extends Textos {
   };
   @override
   String get minutosTitularLabel => 'Minutes du titulaire : ';
+
+  @override
+  String avisoCansancio(int minutos, int porCiento) =>
+      'Au-delà de $minutos min, fatigue : rendement -$porCiento %';
+
+  @override
+  String get porEncimaDelLimiteDeLujo => 'Limite de luxe dépassée';
   @override
   String fueraPorLesion(String nombres) => 'Absents sur blessure : $nombres';
   @override

@@ -5,6 +5,7 @@ import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/franquicia_repository.dart';
 import 'package:manager_nba/domain/lesiones_repository.dart';
+import 'package:sim_engine/sim_engine.dart' as sim;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,8 +61,14 @@ void main() {
     expect(idsEnCancha.contains(filaSuplente.jugadorId.toString()), isTrue);
     final suplenteEnPartido = equipo.jugadores
         .firstWhere((j) => j.jugador.id == filaSuplente.jugadorId.toString());
-    expect(suplenteEnPartido.minutos, 48,
-        reason: 'el suplente cubre los 48 minutos del puesto');
+    expect(suplenteEnPartido.minutos, sim.PesosAtributos.minutosSinCansancio,
+        reason: 'juega de titular, sin reventarlo');
+    expect(equipo.jugadores.fold<int>(0, (a, j) => a + j.minutos), 240,
+        reason: 'el resto lo cubre alguien de fuera de la rotación');
+    expect(idsEnCancha.length, equipo.jugadores.length,
+        reason: 'nadie puede aparecer dos veces en el mismo partido');
+    final enRotacion = {for (final f in rotacion) '${f.jugadorId}'};
+    expect(idsEnCancha.difference(enRotacion), hasLength(1));
   });
 
   test('una lesión leve no impide jugar, pero penaliza el rendimiento',

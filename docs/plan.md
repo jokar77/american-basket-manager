@@ -5896,3 +5896,31 @@ esquema 20 a 26, de agosto, siguen sin poder migrarse.
   cambiar de equipo, cerraba la base con la pantalla todavía abierta y se
   quedaba cargando para siempre. Un segundo toque en Guardar rotación o al
   confirmar patrocinadores tampoco repite ya la acción.
+
+## Dificultad (a 2026-12-28)
+
+Medido con un bot que prueba todos los traspasos y se queda con el mejor,
+en victorias esperadas con minutos 32/16. Las temporadas sueltas no sirven
+para comparar: con el mismo equipo salen entre 50 y 70.
+
+| | CHI | LAL | SAC | WAS | media |
+|---|---|---|---|---|---|
+| Antes | 72,0 | 75,2 | 71,7 | 75,3 | 73,6 |
+| Ahora | 60,8 | 67,0 | 55,3 | 59,9 | 60,8 |
+
+- **Cansancio.** Desde el minuto 34 se pierde rendimiento por el cuadrado
+  de los minutos de más (`PesosAtributos.cansancioPorMinuto`): 48 minutos
+  cuestan un 8%. Jugar todo el partido con los titulares daba unas 14
+  victorias de más y ahora resta entre 5 y 21; lo mejor es 36–40. La CPU
+  no pasa de 34. La pantalla de rotación avisa.
+- **Lesionados.** Si falta uno del puesto, el otro juega 34 minutos y el
+  resto lo cubre alguien de fuera de la rotación. Antes jugaba 48.
+- **Traspasos.** El nivel vale al cubo (`valorDelNivel`), cada equipo
+  valora la edad según aspire o reconstruya (`ProyectoDeEquipo`) y pide un
+  30% más por sus tres figuras. Al rechazar dice cuánto falta y qué busca.
+- **Límite de lujo** (`limiteDeLujo`, 260M en jugadores): por encima no se
+  puede recibir más sueldo del que se suelta. No es un impuesto porque no
+  hay caja de la que cobrarlo. Antes se llegaba a 366M.
+- **Probado y descartado** por no mover la medida: acercar a la media las
+  rondas lejanas, exigir un 10% de margen, y que la CPU rechace lo que
+  debilite su plantilla. Subir el recargo a 1,5 solo bajaba 1,5 más.

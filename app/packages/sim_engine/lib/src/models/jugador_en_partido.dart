@@ -1,3 +1,4 @@
+import '../reglas/pesos_atributos.dart';
 import 'jugador.dart';
 
 /// Un jugador con su configuración para un partido concreto: minutos y roles.
@@ -48,6 +49,14 @@ class JugadorEnPartido {
   bool get juega => minutos > 0;
 
   /// Todo lo que modula el rendimiento del jugador en este partido
-  /// concreto, junto: fuera de posición y estado de forma.
-  double get rendimiento => penalizacionFueraDePosicion * factorForma;
+  /// concreto, junto: fuera de posición, estado de forma y cansancio.
+  double get rendimiento =>
+      penalizacionFueraDePosicion * factorForma * factorCansancio(minutos);
+
+  /// Lo que rinde alguien que juega [minutos], de 1.0 (fresco) para abajo.
+  static double factorCansancio(int minutos) {
+    final deMas = minutos - PesosAtributos.minutosSinCansancio;
+    if (deMas <= 0) return 1.0;
+    return 1 - deMas * deMas * PesosAtributos.cansancioPorMinuto;
+  }
 }

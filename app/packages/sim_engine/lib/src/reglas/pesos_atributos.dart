@@ -41,6 +41,18 @@ class PesosAtributos {
   /// años) y con 2,5 ya se iba al 58%.
   static const double ventajaDeCampo = 1.5;
 
+  /// Minutos que un jugador aguanta a pleno rendimiento. A partir de ahí se
+  /// cansa (ver [cansancioPorMinuto]).
+  static const int minutosSinCansancio = 34;
+
+  /// Cuánto rendimiento se pierde por el CUADRADO de los minutos de más: los
+  /// primeros casi no se notan (37 minutos: 0,5%) y los últimos son una losa
+  /// (42: 3%; 48: 10%).
+  ///
+  /// Sin esto, poner a los cinco titulares 48 minutos daba unas 14 victorias
+  /// más por temporada y dejaba el banquillo de adorno.
+  static const double cansancioPorMinuto = 0.0004;
+
   /// Atributo de un entrenador del montón, y cuánto se separan de él los
   /// extremos. Medido sobre los 30 entrenadores del asset: la media de
   /// ataque y de defensa es 76 y el recorrido a cada lado ronda los 16

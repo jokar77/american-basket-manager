@@ -136,4 +136,32 @@ void main() {
     expect(find.textContaining('pts ·'), findsWidgets);
     expect(find.textContaining('20.0 pts'), findsOneWidget);
   });
+
+  testWidgets('pasar de 34 minutos avisa del cansancio',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+      home: RosterConfigScreen(
+        db: db,
+        equipo: 'LAL',
+        esConfiguracionInicial: false,
+        onGuardado: () {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ALINEAR AUTOMÁTICAMENTE'));
+    await tester.pumpAndSettle();
+
+    final aviso = find.byKey(const ValueKey('cansancio-PG'));
+    expect(aviso, findsNothing);
+    for (var i = 0; i < 16; i++) {
+      await tester.tap(find.byIcon(Icons.add).first);
+      await tester.pump();
+    }
+    expect(tester.widget<Text>(aviso).data, contains('8%'));
+    expect(find.byKey(const ValueKey('cansancio-SG')), findsNothing);
+  });
 }

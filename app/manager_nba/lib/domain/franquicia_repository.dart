@@ -484,8 +484,9 @@ sim.JugadorEnPartido _jugadorEnPartidoDesde(
 /// fuera de posición cuando el puesto asignado no coincide con la
 /// posición real del jugador, y respeta las lesiones activas ese día —
 /// una lesión grave deja fuera al jugador (si el titular de un puesto está
-/// así, juega el suplente los 48 minutos, y si los dos lo están se ficha
-/// de emergencia al mejor disponible de la plantilla); una leve no le
+/// así, el suplente juega de titular y el mejor de los que no entran en la
+/// rotación descansa sus minutos, y si los dos lo están se tira de los dos
+/// mejores disponibles de la plantilla); una leve no le
 /// impide jugar, pero rinde peor ese partido.
 Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
   AppDatabase db,
@@ -543,6 +544,36 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
   final usadosIds = <int>{};
   final jugadoresEnPartido = <sim.JugadorEnPartido>[];
 
+  // Quien cubre un hueco sale de los que no están en la rotación: si no, se
+  // le podía sacar de otro puesto y aparecer dos veces en el partido.
+  final enRotacion = {for (final f in filas) f.jugadorId};
+  Jugador? recambioPara(String posicion) {
+    final sanos = plantilla
+        .where((j) =>
+            !lesionados.contains(j.id) &&
+            !enRotacion.contains(j.id) &&
+            !usadosIds.contains(j.id))
+        .toList()
+      ..sort((a, b) => (b.media * factorDePuesto(b, posicion))
+          .compareTo(a.media * factorDePuesto(a, posicion)));
+    return sanos.firstOrNull;
+  }
+
+  // Los minutos que deja libres quien se queda solo en su puesto. Si no hay
+  // nadie más, los juega todos y lo paga en cansancio.
+  void cubrirPuesto(
+      String posicion, sim.JugadorEnPartido Function(int minutos) principal) {
+    final recambio = recambioPara(posicion);
+    if (recambio == null) {
+      jugadoresEnPartido.add(principal(48));
+      return;
+    }
+    const minutos = sim.PesosAtributos.minutosSinCansancio;
+    jugadoresEnPartido.add(principal(minutos));
+    jugadoresEnPartido.add(enPartido(recambio, posicion, 48 - minutos));
+    usadosIds.add(recambio.id);
+  }
+
   for (final posicion in posicionesEquipo) {
     final filaTitular =
         porPuesto[posicion]!.firstWhere((f) => f.esTitular);
@@ -576,25 +607,38 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
       usadosIds.add(filaTitular.jugadorId);
       usadosIds.add(filaSuplente.jugadorId);
     } else if (titularOk) {
-      jugadoresEnPartido.add(enPartido(
-        plantillaPorId[filaTitular.jugadorId]!,
-        posicion,
-        48,
-        esEstrellaAtaque: filaTitular.esEstrellaAtaque,
-        esEstrellaDefensa: filaTitular.esEstrellaDefensa,
-      ));
       usadosIds.add(filaTitular.jugadorId);
-    } else if (suplenteOk) {
-      jugadoresEnPartido.add(enPartido(
-        plantillaPorId[filaSuplente.jugadorId]!,
+      cubrirPuesto(
         posicion,
-        48,
-        esEstrellaAtaque: filaSuplente.esEstrellaAtaque,
-        esEstrellaDefensa: filaSuplente.esEstrellaDefensa,
-        esSextoHombre: filaSuplente.esSextoHombre,
-      ));
+        (minutos) => enPartido(
+          plantillaPorId[filaTitular.jugadorId]!,
+          posicion,
+          minutos,
+          esEstrellaAtaque: filaTitular.esEstrellaAtaque,
+          esEstrellaDefensa: filaTitular.esEstrellaDefensa,
+        ),
+      );
+    } else if (suplenteOk) {
       usadosIds.add(filaSuplente.jugadorId);
+      cubrirPuesto(
+        posicion,
+        (minutos) => enPartido(
+          plantillaPorId[filaSuplente.jugadorId]!,
+          posicion,
+          minutos,
+          esEstrellaAtaque: filaSuplente.esEstrellaAtaque,
+          esEstrellaDefensa: filaSuplente.esEstrellaDefensa,
+          esSextoHombre: filaSuplente.esSextoHombre,
+        ),
+      );
     } else {
+      final recambio = recambioPara(posicion);
+      if (recambio != null) {
+        usadosIds.add(recambio.id);
+        cubrirPuesto(posicion,
+            (minutos) => enPartido(recambio, posicion, minutos));
+        continue;
+      }
       var emergencia = plantilla
           .where((j) =>
               !lesionados.contains(j.id) && !usadosIds.contains(j.id))
