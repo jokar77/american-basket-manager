@@ -16065,7 +16065,16 @@ class $$JugadoresTableTableManager
                 prestigioPrevio: prestigioPrevio,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$JugadoresTable, Jugador>(table),
+                  BaseReferences<_$AppDatabase, $JugadoresTable, Jugador>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -16187,7 +16196,16 @@ class $$FranquiciaTableTableManager
                 required String equipo,
               }) => FranquiciaCompanion.insert(id: id, equipo: equipo),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$FranquiciaTable, FranquiciaData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FranquiciaTable,
+                    FranquiciaData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -16450,7 +16468,18 @@ class $$RotacionJugadorTableTableManager
                 esSextoHombre: esSextoHombre,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RotacionJugadorTable, RotacionJugadorData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RotacionJugadorTable,
+                    RotacionJugadorData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -16760,7 +16789,18 @@ class $$PartidosCalendarioTableTableManager
                 marcadorRival: marcadorRival,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PartidosCalendarioTable, PartidosCalendarioData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PartidosCalendarioTable,
+                    PartidosCalendarioData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -16922,7 +16962,18 @@ class $$EventosTemporadaTableTableManager
                 tipo: tipo,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$EventosTemporadaTable, EventosTemporadaData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $EventosTemporadaTable,
+                    EventosTemporadaData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -17138,7 +17189,16 @@ class $$LesionesTableTableManager
                 partidosEstimados: partidosEstimados,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$LesionesTable, Lesion>(table),
+                  BaseReferences<_$AppDatabase, $LesionesTable, Lesion>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -17352,7 +17412,19 @@ class $$EstadisticasTemporadaJugadorTableTableManager
                 rebotesTotales: rebotesTotales,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $EstadisticasTemporadaJugadorTable,
+                    EstadisticasTemporadaJugadorData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $EstadisticasTemporadaJugadorTable,
+                    EstadisticasTemporadaJugadorData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -17527,7 +17599,18 @@ class $$ResultadoTemporadaTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ResultadoTemporadaTable, ResultadoTemporadaData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ResultadoTemporadaTable,
+                    ResultadoTemporadaData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -17693,7 +17776,18 @@ class $$PremiosTemporadaTableTableManager
                 jugadorId: jugadorId,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PremiosTemporadaTable, PremiosTemporadaData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PremiosTemporadaTable,
+                    PremiosTemporadaData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -18031,7 +18125,16 @@ class $$SeriesPlayoffsTableTableManager
                 ganador: ganador,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SeriesPlayoffsTable, Serie>(table),
+                  BaseReferences<_$AppDatabase, $SeriesPlayoffsTable, Serie>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -18183,7 +18286,16 @@ class $$AjustesTableTableManager
                 idioma: idioma,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AjustesTable, Ajuste>(table),
+                  BaseReferences<_$AppDatabase, $AjustesTable, Ajuste>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -18400,7 +18512,16 @@ class $$HistorialCampeonesTableTableManager
                 logradoPorUsuario: logradoPorUsuario,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HistorialCampeonesTable, Campeonato>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistorialCampeonesTable,
+                    Campeonato
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -18581,7 +18702,16 @@ class $$IstTemporadaTableTableManager
                 equipoCampeon: equipoCampeon,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$IstTemporadaTable, IstTemporadaData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $IstTemporadaTable,
+                    IstTemporadaData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -18853,7 +18983,16 @@ class $$SeriesTorneoTableTableManager
                 ganador: ganador,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SeriesTorneoTable, SerieTorneo>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SeriesTorneoTable,
+                    SerieTorneo
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -19055,7 +19194,16 @@ class $$BoxscoresSerieTableTableManager
                 boxscoreJson: boxscoreJson,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$BoxscoresSerieTable, BoxscoresSerieData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $BoxscoresSerieTable,
+                    BoxscoresSerieData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -19207,7 +19355,16 @@ class $$FormaTemporadaJugadorTableTableManager
                 factor: factor,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$FormaTemporadaJugadorTable, FormaJugador>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FormaTemporadaJugadorTable,
+                    FormaJugador
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -19432,7 +19589,16 @@ class $$TemporadaTableTableManager
                 bonusSalarial: bonusSalarial,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TemporadaTable, TemporadaData>(table),
+                  BaseReferences<_$AppDatabase, $TemporadaTable, TemporadaData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -19641,7 +19807,18 @@ class $$HistorialTemporadaEquipoTableTableManager
                 derrotas: derrotas,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HistorialTemporadaEquipoTable, RecordHistorico>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistorialTemporadaEquipoTable,
+                    RecordHistorico
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -19866,7 +20043,16 @@ class $$HistorialPremiosTableTableManager
                 equipo: equipo,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HistorialPremiosTable, PremioHistorico>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistorialPremiosTable,
+                    PremioHistorico
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -20159,7 +20345,19 @@ class $$HistorialEstadisticasJugadorTableTableManager
                 rebotesTotales: rebotesTotales,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $HistorialEstadisticasJugadorTable,
+                    TemporadaDeCarrera
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistorialEstadisticasJugadorTable,
+                    TemporadaDeCarrera
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -20387,7 +20585,18 @@ class $$CamisetasRetiradasTableTableManager
                 temporada: temporada,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$CamisetasRetiradasTable, CamisetaRetirada>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CamisetasRetiradasTable,
+                    CamisetaRetirada
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -20595,7 +20804,16 @@ class $$HallDeLaFamaTableTableManager
                 puntuacion: puntuacion,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HallDeLaFamaTable, MiembroHallDeLaFama>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HallDeLaFamaTable,
+                    MiembroHallDeLaFama
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -20772,7 +20990,16 @@ class $$DraftEnCursoTableTableManager
                 indice: indice,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DraftEnCursoTable, DraftEnCursoData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DraftEnCursoTable,
+                    DraftEnCursoData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -20989,7 +21216,16 @@ class $$PicksDraftTableTableManager
                 usado: usado,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PicksDraftTable, PickDraft>(table),
+                  BaseReferences<_$AppDatabase, $PicksDraftTable, PickDraft>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -21232,7 +21468,16 @@ class $$OfertasTraspasoTableTableManager
                 vista: vista,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$OfertasTraspasoTable, OfertaTraspaso>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OfertasTraspasoTable,
+                    OfertaTraspaso
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -21670,7 +21915,16 @@ class $$EntrenadoresTableTableManager
                 aniosDeFiniquito: aniosDeFiniquito,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$EntrenadoresTable, Entrenador>(table),
+                  BaseReferences<_$AppDatabase, $EntrenadoresTable, Entrenador>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -21893,7 +22147,18 @@ class $$EfectosDeEventoTableTableManager
                 partidosRestantes: partidosRestantes,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$EfectosDeEventoTable, EfectosDeEventoData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $EfectosDeEventoTable,
+                    EfectosDeEventoData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -22104,7 +22369,18 @@ class $$PatrociniosActivosTableTableManager
                 aniosRestantes: aniosRestantes,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PatrociniosActivosTable, PatrociniosActivo>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PatrociniosActivosTable,
+                    PatrociniosActivo
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -22674,7 +22950,16 @@ class $$PartidaCarreraTableTableManager
                 riesgoDelVerano: riesgoDelVerano,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PartidaCarreraTable, PartidaCarreraData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PartidaCarreraTable,
+                    PartidaCarreraData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -22923,7 +23208,19 @@ class $$HistorialTemporadaJuvenilTableTableManager
                 trbPg: trbPg,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $HistorialTemporadaJuvenilTable,
+                    TemporadaJuvenil
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistorialTemporadaJuvenilTable,
+                    TemporadaJuvenil
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -23197,7 +23494,19 @@ class $$HistorialTemporadaCarreraTableTableManager
                 salario: salario,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $HistorialTemporadaCarreraTable,
+                    TemporadaNbaCarrera
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistorialTemporadaCarreraTable,
+                    TemporadaNbaCarrera
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -23385,7 +23694,16 @@ class $$HistorialSeleccionTableTableManager
                 puesto: puesto,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HistorialSeleccionTable, TorneoJugado>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistorialSeleccionTable,
+                    TorneoJugado
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -23537,7 +23855,16 @@ class $$NivelEquipoCarreraTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$NivelEquipoCarreraTable, NivelDeEquipo>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $NivelEquipoCarreraTable,
+                    NivelDeEquipo
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
