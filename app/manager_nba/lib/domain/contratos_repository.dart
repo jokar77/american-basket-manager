@@ -92,8 +92,9 @@ Future<bool> puedeAsumir(
   int salarioQueLibera = 0,
 }) async {
   if (salario <= salarioMinimo) return true;
-  final masa = await masaSalarial(db, equipo);
-  return masa - salarioQueLibera + salario <= topeSalarial;
+  // El mismo espacio que se enseña en pantalla, patrocinadores y eventos
+  // incluidos: antes se veía libre un dinero que luego se rechazaba.
+  return salario <= await espacioSalarial(db, equipo) + salarioQueLibera;
 }
 
 /// Descuenta un año a todos los contratos en vigor. Se llama una vez al

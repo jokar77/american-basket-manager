@@ -295,7 +295,7 @@ void main() {
 
     test('un equipo pasado de tope puede recibir un sueldo parecido al que '
         'suelta, pero no absorber uno grande a cambio de nada', () {
-      const masa = 260000000;
+      const masa = 250000000;
       expect(
           encajeSalarialRoto(
               masaPrevia: masa,
@@ -310,6 +310,49 @@ void main() {
               salarioQueEntra: 50000000),
           isNotNull,
           reason: 'eso es meterse 47M más estando ya pasado de tope');
+    });
+
+    test('pasado el límite de lujo no se puede sumar más sueldo, pero sí '
+        'cambiarlo por otro igual o menor', () {
+      String? encaje(int sale, int entra) => encajeSalarialRoto(
+          masaPrevia: limiteDeLujo + 5000000,
+          salarioQueSale: sale,
+          salarioQueEntra: entra);
+      expect(encaje(50000000, 51000000), contains('límite de lujo'));
+      expect(encaje(50000000, 50000000), isNull);
+      expect(encaje(50000000, 30000000), isNull);
+    });
+
+    test('dos jugadores medianos no valen una estrella', () async {
+      final base = (await plantillaParaTraspasos(db, 'BOS')).first;
+      Jugador con(int media) => base.copyWith(
+          media: media, potencial: media, edad: 28, salario: 20000000);
+      expect(valorDelNivel(80) * 2, lessThan(valorDelNivel(90)));
+      expect(valorDeTraspaso(con(90)), greaterThan(valorDeTraspaso(con(80))));
+    });
+
+    test('quien aspira al título paga más por un veterano y quien '
+        'reconstruye, por un chaval', () async {
+      final base = (await plantillaParaTraspasos(db, 'BOS')).first;
+      double valor(int edad, ProyectoDeEquipo p) =>
+          valorDeTraspaso(base.copyWith(edad: edad), proyecto: p);
+      expect(valor(33, ProyectoDeEquipo.aspirante),
+          greaterThan(valor(33, ProyectoDeEquipo.reconstruccion)));
+      expect(valor(20, ProyectoDeEquipo.reconstruccion),
+          greaterThan(valor(20, ProyectoDeEquipo.aspirante)));
+    });
+
+    test('cada equipo pide un recargo por sus figuras, no por el resto',
+        () async {
+      final mercado = await cargarMercado(db);
+      final plantilla = [...mercado.plantillaDe('BOS')]
+        ..sort((a, b) => b.media.compareTo(a.media));
+      final figura = ActivoDeTraspaso.deJugador(plantilla.first);
+      final fondo = ActivoDeTraspaso.deJugador(plantilla.last);
+      expect(mercado.valorQuePide('BOS', figura),
+          greaterThanOrEqualTo(figura.valor * recargoPorFigura));
+      expect(mercado.valorQuePide('BOS', fondo),
+          lessThan(fondo.valor * recargoPorFigura));
     });
 
     test('quien acaba por debajo del tope puede absorber lo que quiera', () {

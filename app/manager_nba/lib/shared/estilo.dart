@@ -541,6 +541,7 @@ class BotonPrincipal extends StatelessWidget {
             texto: texto,
             icono: icono,
             tamano: 20,
+            unaLinea: alto < _altoParaDosLineas,
             mayusculas: mayusculas),
       ),
     );
@@ -596,39 +597,60 @@ class BotonPerfilado extends StatelessWidget {
             texto: texto,
             icono: icono,
             tamano: 17,
+            unaLinea: alto < _altoParaDosLineas,
             mayusculas: mayusculas),
       ),
     );
   }
 }
 
+/// Por debajo de este alto no caben dos renglones: el segundo salía cortado
+/// por la mitad.
+const double _altoParaDosLineas = 50;
+
 /// El contenido de los dos botones: icono opcional y el texto en
-/// mayúsculas, recortado antes que desbordar.
+/// mayúsculas. En los botones bajos va en una sola línea y encoge lo que
+/// haga falta; en los altos puede partirse en dos.
 class _EtiquetaDeBoton extends StatelessWidget {
   final String texto;
   final IconData? icono;
   final double tamano;
   final bool mayusculas;
+  final bool unaLinea;
 
   const _EtiquetaDeBoton({
     required this.texto,
     required this.icono,
     required this.tamano,
     required this.mayusculas,
+    required this.unaLinea,
   });
 
   @override
   Widget build(BuildContext context) {
+    final rotulo = mayusculas ? mayus(texto) : texto;
+    final dibujo = [
+      if (icono != null) ...[
+        Icon(icono, size: tamano - 2),
+        const SizedBox(width: 9),
+      ],
+    ];
+    if (unaLinea) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [...dibujo, Text(rotulo, maxLines: 1)],
+        ),
+      );
+    }
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icono != null) ...[
-          Icon(icono, size: tamano - 2),
-          const SizedBox(width: 9),
-        ],
+        ...dibujo,
         Flexible(
-          child: Text(mayusculas ? mayus(texto) : texto,
+          child: Text(rotulo,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis),

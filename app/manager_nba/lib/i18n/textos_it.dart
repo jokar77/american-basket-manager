@@ -505,6 +505,13 @@ class TextosIt extends Textos {
   };
   @override
   String get minutosTitularLabel => 'Minuti da titolare: ';
+
+  @override
+  String avisoCansancio(int minutos, int porCiento) =>
+      'Oltre $minutos min si stanca: rende il $porCiento% in meno';
+
+  @override
+  String get porEncimaDelLimiteDeLujo => 'Limite di lusso superato';
   @override
   String fueraPorLesion(String nombres) => 'Fuori per infortunio: $nombres';
   @override
@@ -1267,7 +1274,7 @@ class TextosIt extends Textos {
   String get alAnioSufijo => "all'anno";
   @override
   String sinPatrocinioFirmado(int ofertas) =>
-      ofertas == 1 ? 'Non firmato · 1 offerta' : 'Non firmato ·  offerte';
+      ofertas == 1 ? 'Non firmato · 1 offerta' : 'Non firmato · $ofertas offerte';
   @override
   String margenPatrocinio(String importe) => '+$importe di margine salariale';
   @override

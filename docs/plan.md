@@ -5845,3 +5845,82 @@ como "instantánea estática" los ficheros fuera de la carpeta de
 proyecto que reconoce, así que no se pudo interactuar con la página
 para comprobarla del todo — cabe una revisión visual humana antes de
 darla por definitiva.
+
+## Cerrar el juego en mal momento ya no rompe partidas (a 2026-12-28)
+
+Sale de la auditoría del mismo día. Todo reproducido antes de arreglarlo;
+los casos están en `test/partidas_a_salvo_test.dart`.
+
+- **Cambio de temporada.** Cerrar la app a mitad del verano (o pulsar Atrás
+  mientras procesaba) dejaba cerrar el mismo año otra vez: la liga
+  envejecía dos años y salían 120 novatos. Ahora cada paso queda apuntado
+  en la tabla nueva `VeranoEnCurso` (esquema 33) y el menú principal lo
+  retoma donde iba. Los tres tramos que escriben (`cerrarTemporada`,
+  `finalizarPretemporada`, `cerrarVentanaDeAgenciaLibre`) son una
+  transacción cada uno y no se repiten si ya estaban hechos. Ver
+  `verano_repository.dart`.
+- **Atrás en Renovaciones** saltaba al draft perdiendo a los que quedaran
+  por firmar. Ningún paso del verano se puede saltar ya con Atrás.
+- **Ranuras.** Empezar una partida encima de otra vacía la ranura entera,
+  sea del modo que sea. Incluye los títulos de esa partida; los trofeos del
+  selector de equipos viven en el registro compartido y no se tocan.
+- **Playoffs.** Jugar un partido de serie es una transacción, y al
+  continuar una partida `repararPlayoffs` desatasca los brackets que ya se
+  hubieran quedado sin ronda siguiente.
+- **Alineación inicial.** Cerrar ahí dejaba la franquicia sin rotación y no
+  se podía simular; al continuar se pone la automática.
+
+**Se queda fuera a propósito** (decisión del usuario): las partidas de
+esquema 20 a 26, de agosto, siguen sin poder migrarse.
+
+## Arreglos rápidos de la auditoría (a 2026-12-28)
+
+- **Lesiones a destiempo.** Cada equipo va por su propio día del
+  calendario, así que una lesión de marzo dejaba fuera al jugador en un
+  partido de noviembre. `lesionesActivasEn` mira ahora también cuándo
+  empezó; se deduce de los partidos de baja, sin tocar el esquema.
+- **El dinero de patrocinadores ya sirve para fichar.** `puedeAsumir` y el
+  presupuesto del entrenador usan `espacioSalarial`, el mismo número que se
+  enseña. En los traspasos no cuenta: su regla de encaje ya era aparte.
+- **Ventaja de campo:** 1,5 puntos (`PesosAtributos.ventajaDeCampo`), un 55%
+  de victorias en casa. Los 2,5 que proponía la auditoría daban un 58%.
+  All-Star, Rising Stars y NBA Cup van en campo neutral.
+- **Legibilidad.** `colorLegibleComoTexto` garantiza 4,5:1 con los 30
+  equipos en los dos modos, y la tarjeta del próximo partido ya lo usa. Los
+  botones de menos de 50 de alto van en una línea y encogen.
+- **Textos:** el número de ofertas de patrocinio (faltaba en los siete
+  idiomas), los partidos de baja con su unidad, y la conferencia y la media
+  del entrenador traducidas en el menú principal.
+- **Atascos al empezar una partida** (salieron probando lo anterior): tocar
+  dos veces «Elegir este equipo», o volver atrás desde la alineación para
+  cambiar de equipo, cerraba la base con la pantalla todavía abierta y se
+  quedaba cargando para siempre. Un segundo toque en Guardar rotación o al
+  confirmar patrocinadores tampoco repite ya la acción.
+
+## Dificultad (a 2026-12-28)
+
+Medido con un bot que prueba todos los traspasos y se queda con el mejor,
+en victorias esperadas con minutos 32/16. Las temporadas sueltas no sirven
+para comparar: con el mismo equipo salen entre 50 y 70.
+
+| | CHI | LAL | SAC | WAS | media |
+|---|---|---|---|---|---|
+| Antes | 72,0 | 75,2 | 71,7 | 75,3 | 73,6 |
+| Ahora | 60,8 | 67,0 | 55,3 | 59,9 | 60,8 |
+
+- **Cansancio.** Desde el minuto 34 se pierde rendimiento por el cuadrado
+  de los minutos de más (`PesosAtributos.cansancioPorMinuto`): 48 minutos
+  cuestan un 8%. Jugar todo el partido con los titulares daba unas 14
+  victorias de más y ahora resta entre 5 y 21; lo mejor es 36–40. La CPU
+  no pasa de 34. La pantalla de rotación avisa.
+- **Lesionados.** Si falta uno del puesto, el otro juega 34 minutos y el
+  resto lo cubre alguien de fuera de la rotación. Antes jugaba 48.
+- **Traspasos.** El nivel vale al cubo (`valorDelNivel`), cada equipo
+  valora la edad según aspire o reconstruya (`ProyectoDeEquipo`) y pide un
+  30% más por sus tres figuras. Al rechazar dice cuánto falta y qué busca.
+- **Límite de lujo** (`limiteDeLujo`, 260M en jugadores): por encima no se
+  puede recibir más sueldo del que se suelta. No es un impuesto porque no
+  hay caja de la que cobrarlo. Antes se llegaba a 366M.
+- **Probado y descartado** por no mover la medida: acercar a la media las
+  rondas lejanas, exigir un 10% de margen, y que la CPU rechace lo que
+  debilite su plantilla. Subir el recargo a 1,5 solo bajaba 1,5 más.

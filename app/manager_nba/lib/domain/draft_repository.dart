@@ -357,6 +357,7 @@ Future<void> iniciarDraft(
             anioDraft: anioDraft,
             ordenEquipos: turnos.join(','),
             indice: const Value(0),
+            elegidos: const Value(''),
           ),
         );
   });
@@ -393,6 +394,36 @@ Future<int> numeroDeEleccionActual(AppDatabase db) async {
   return (estado?.indice ?? 0) + 1;
 }
 
+/// Todas las elecciones hechas hasta ahora en el draft en curso, en orden.
+/// Sale de la base y no de la memoria de la pantalla, para que un draft
+/// retomado tras cerrar el juego cuente también lo de antes.
+Future<List<RookieElegido>> eleccionesDelDraft(AppDatabase db) async {
+  final estado = await leerDraftEnCurso(db);
+  if (estado == null || estado.elegidos.isEmpty) return const [];
+  final turnos = estado.ordenEquipos.split(',');
+  final elecciones = [
+    for (final e in estado.elegidos.split(','))
+      (numero: int.parse(e.split(':')[0]), id: int.parse(e.split(':')[1])),
+  ];
+  final jugadores = await (db.select(db.jugadores)
+        ..where((t) => t.id.isIn(elecciones.map((e) => e.id))))
+      .get();
+  final porId = {for (final j in jugadores) j.id: j};
+  return [
+    for (final (:numero, :id) in elecciones)
+      if (porId[id] case final j?)
+        RookieElegido(
+          jugadorId: id,
+          nombre: j.nombreFicticio,
+          posicion: j.posicion,
+          equipo: turnos[numero - 1],
+          media: j.media,
+          potencial: j.potencial,
+          numeroDeEleccion: numero,
+        ),
+  ];
+}
+
 /// Asigna [jugadorId] al equipo que tiene el turno y pasa al siguiente.
 Future<RookieElegido?> elegirEnDraft(AppDatabase db, int jugadorId) async {
   final estado = await leerDraftEnCurso(db);
@@ -410,7 +441,13 @@ Future<RookieElegido?> elegirEnDraft(AppDatabase db, int jugadorId) async {
     await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
         .write(JugadoresCompanion(equipo: Value(equipo)));
     await (db.update(db.draftEnCurso)..where((t) => t.id.equals(0)))
-        .write(DraftEnCursoCompanion(indice: Value(estado.indice + 1)));
+        .write(DraftEnCursoCompanion(
+      indice: Value(estado.indice + 1),
+      elegidos: Value([
+        if (estado.elegidos.isNotEmpty) estado.elegidos,
+        '${estado.indice + 1}:$jugadorId',
+      ].join(',')),
+    ));
   });
 
   return RookieElegido(

@@ -1076,22 +1076,31 @@ class _Masa extends StatelessWidget {
     final e = Estilo.de(context);
     final pasado = ahora > topeSalarial;
     final color = pasado ? e.mal : e.textoTenue;
+    final deLujo = ahora > limiteDeLujo;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.payments, size: 13, color: color),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              cambia
-                  ? '${formatearSalario(previa)} → ${formatearSalario(ahora)}'
-                  : formatearSalario(previa),
-              style: rotulo(e, tamano: 10, color: color)
-                  .copyWith(fontWeight: cambia ? FontWeight.w800 : null),
-              overflow: TextOverflow.ellipsis,
-            ),
+          Row(
+            children: [
+              Icon(Icons.payments, size: 13, color: color),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  cambia
+                      ? '${formatearSalario(previa)} → ${formatearSalario(ahora)}'
+                      : formatearSalario(previa),
+                  style: rotulo(e, tamano: 10, color: color)
+                      .copyWith(fontWeight: cambia ? FontWeight.w800 : null),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
+          if (deLujo)
+            Text(t(context).porEncimaDelLimiteDeLujo,
+                style: rotulo(e, tamano: 10, color: e.mal)),
         ],
       ),
     );

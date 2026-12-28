@@ -4,12 +4,11 @@ import 'package:drift/drift.dart';
 import 'package:sim_engine/sim_engine.dart' as sim;
 
 import '../data/database/app_database.dart';
-import 'contratos_repository.dart' show masaSalarial;
+import 'contratos_repository.dart' show espacioSalarial, masaSalarial;
 import 'draft_repository.dart' show nombreFicticioUnico;
 import 'entrenadores.dart';
 import 'equipos_info.dart' show infoDe;
 import 'equipos_especiales.dart';
-import 'salarios.dart' show topeSalarial;
 
 // Casi todo el que lee entrenadores necesita también la media y el estilo:
 // se reexportan para no tener que importar los dos ficheros en cada sitio.
@@ -194,7 +193,7 @@ Future<PresupuestoDeBanquillo> presupuestoDe(
     sueldoDelActual: actual?.salario ?? 0,
     finiquitos: conFiniquito.fold<int>(0, (suma, e) => suma + e.salario),
     masaSalarialTotal: masa,
-    espacioEnElTope: topeSalarial - masa,
+    espacioEnElTope: await espacioSalarial(db, equipo),
   );
 }
 

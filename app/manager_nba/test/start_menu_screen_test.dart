@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/franquicia_repository.dart';
 import 'package:manager_nba/domain/permisos.dart';
@@ -9,16 +11,26 @@ import 'package:manager_nba/features/inicio/start_menu_screen.dart';
 import 'package:manager_nba/features/tienda/comprar_screen.dart';
 import 'package:manager_nba/main.dart' show routeObserver;
 
+/// Apunta cuándo se cierra una ranura, para cazar los cierres con una
+/// pantalla todavía usándola: en el juego de verdad eso es quedarse
+/// cargando para siempre.
+class _AlmacenQueApunta extends AlmacenDeSlotsEnMemoria {
+  int cierres = 0;
+
+  @override
+  Future<void> cerrar(AppDatabase db) async => cierres++;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late AlmacenDeSlotsEnMemoria almacen;
+  late _AlmacenQueApunta almacen;
 
   setUp(() {
     // Las ranuras del menú son ficheros SQLite en la carpeta de documentos;
     // en un test no hay ni carpeta ni `path_provider`, así que se sustituye
     // el almacén por uno en memoria que se comporta igual.
-    almacen = AlmacenDeSlotsEnMemoria();
+    almacen = _AlmacenQueApunta();
     almacenDeSlots = almacen;
   });
 
@@ -182,5 +194,103 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ComprarScreen), findsOneWidget);
+  });
+
+  group('empezar una partida sin que se atasque', () {
+    // Lo que otro test dejó a medio cargar en la caché de assets no termina
+    // nunca en este.
+    setUp(rootBundle.clear);
+
+    /// Aquí hay E/S de verdad (assets y sqlite) detrás de cada toque.
+    Future<void> esperar(WidgetTester tester, Finder buscado) async {
+      for (var i = 0; i < 800 && buscado.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(buscado, findsWidgets);
+      // Y que acabe la transición, o los toques caen en saco roto.
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<void> elegirEquipo(WidgetTester tester, String nombre,
+        {int toques = 1}) async {
+      await esperar(tester, find.text(nombre));
+      await tester.tap(find.text(nombre));
+      final elegir = find.text('ELEGIR ESTE EQUIPO');
+      await esperar(tester, elegir);
+      for (var i = 0; i < toques; i++) {
+        await tester.tap(elegir);
+      }
+      await esperar(tester, find.text('ALINEAR AUTOMÁTICAMENTE'));
+    }
+
+    Future<void> atras(WidgetTester tester) async {
+      await tester.tap(find.byType(BackButton).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('doble toque al elegir equipo', (tester) async {
+      await pump(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
+      await tester.pump();
+      await tester.tap(find.text('EMPEZAR').first);
+
+      final cierresAntes = almacen.cierres;
+      await elegirEquipo(tester, 'HEWKS', toques: 2);
+      expect(tester.takeException(), isNull);
+      expect(almacen.cierres, cierresAntes);
+    });
+
+    testWidgets('atrás desde la alineación deja elegir otro equipo, y al '
+        'salir el menú responde', (tester) async {
+      await pump(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
+      await tester.pump();
+      await tester.tap(find.text('EMPEZAR').first);
+
+      await elegirEquipo(tester, 'HEWKS');
+      final cierresAntes = almacen.cierres;
+      await atras(tester);
+      expect(almacen.cierres, cierresAntes,
+          reason: 'la lista de equipos sigue usando la partida');
+      await elegirEquipo(tester, 'CELTACS');
+      final db = abrirSlot(1);
+      expect(await tester.runAsync(() => leerEquipoFranquicia(db)), 'BOS');
+
+      await atras(tester);
+      await atras(tester);
+      await esperar(tester, find.text('CONTINUAR'));
+      expect(
+          tester
+              .widget<FilledButton>(
+                  find.widgetWithText(FilledButton, 'CONTINUAR'))
+              .onPressed,
+          isNotNull);
+    });
+
+    testWidgets('atrás desde las ofertas de cantera no pierde la carrera',
+        (tester) async {
+      await pump(tester);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'MODO JUGADOR'));
+      await tester.pump();
+      await tester.tap(find.text('EMPEZAR').first);
+      await esperar(tester, find.text('CONFIRMAR IDENTIDAD'));
+      await tester.enterText(find.byType(TextField).first, 'Prueba');
+      await tester.pump();
+      await tester.ensureVisible(find.text('CONFIRMAR IDENTIDAD'));
+      await tester.pump();
+      await tester.tap(find.text('CONFIRMAR IDENTIDAD'));
+      await esperar(tester, find.textContaining('FICHAR POR'));
+
+      expect(almacen.cierres, 0);
+      await atras(tester);
+      await esperar(tester, find.text('CONTINUAR'));
+
+      // Y se retoma donde estaba.
+      await tester.tap(find.text('CONTINUAR'));
+      await esperar(tester, find.textContaining('FICHAR POR'));
+    });
   });
 }

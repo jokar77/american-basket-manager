@@ -124,6 +124,16 @@ Map<String, int> puestosEsperadosDeDraft(Map<String, double> fuerza) {
   return {for (var i = 0; i < ordenados.length; i++) ordenados[i]: i + 1};
 }
 
+/// Lo que vale en traspasos un nivel de media, antes de mirar edad,
+/// proyección y contrato.
+///
+/// Crece al cubo: un 88 vale más del doble que un 80. Al cuadrado, dos o
+/// tres jugadores medianos sumaban una estrella y se podía desplumar a la
+/// liga entera el primer verano. Dividir entre 27 solo mantiene la escala
+/// (en 82 vale lo mismo que antes).
+double valorDelNivel(double media) =>
+    pow(max(0.0, media - 55), 3.0).toDouble() / 27;
+
 /// Lo que vale una elección de draft, en la misma escala que
 /// `valorDeTraspaso` (ver traspasos_repository.dart).
 ///
@@ -151,13 +161,13 @@ double valorDePick(
   final margenDePotencial = 22 - relativa * 12;
   final nivelProyectado = mediaDeSalida + margenDePotencial * 0.6;
 
-  final nivel = pow(max(0.0, nivelProyectado - 55), 2.0).toDouble();
+  final nivel = valorDelNivel(nivelProyectado);
 
   // Prima de juventud, la misma que un jugador de 23 o menos.
-  const juventud = 1.25;
+  const juventud = 1.15;
   // Descuento por riesgo: la mayoría de los elegidos no llegan a lo que
   // prometían, y los que llegan tardan.
-  const riesgo = 0.45;
+  const riesgo = 0.35;
   final espera = max(0, pick.temporada - anioActualDeDraft);
   final descuentoPorEspera = pow(0.88, espera).toDouble();
 

@@ -22,6 +22,7 @@ import 'ofertas_repository.dart';
 import 'patrocinadores_repository.dart' show caducarPatrocinios;
 import 'progresion_repository.dart';
 import 'traspasos_cpu_repository.dart';
+import 'verano_repository.dart';
 
 /// Qué ha pasado en el paso de una temporada a la siguiente, para poder
 /// contárselo al usuario en la pantalla de pretemporada.
@@ -157,7 +158,24 @@ class CierreDeTemporada {
 ///
 /// No toca el calendario ni borra nada de la temporada: eso es
 /// [finalizarPretemporada], que va después del draft.
+///
+/// Todo o nada, y una sola vez por año: si este ya estaba cerrado, devuelve
+/// aquel cierre en vez de envejecer a la liga otra vez.
 Future<CierreDeTemporada> cerrarTemporada(
+  AppDatabase db, {
+  Random? random,
+}) =>
+    db.transaction(() async {
+      final pendiente = await leerVeranoPendiente(db);
+      if (pendiente != null && !pendiente.paso.temporadaYaGenerada) {
+        return pendiente.cierre;
+      }
+      final cierre = await _cerrarTemporada(db, random: random);
+      await apuntarCierre(db, cierre);
+      return cierre;
+    });
+
+Future<CierreDeTemporada> _cerrarTemporada(
   AppDatabase db, {
   Random? random,
 }) async {
@@ -251,7 +269,24 @@ Future<CierreDeTemporada> cerrarTemporada(
 /// lesiones, playoffs, NBA Cup, calendario), sortea el estado de forma
 /// nuevo, genera el calendario del año siguiente y te deja una alineación
 /// automática hecha (tu rotación anterior puede tener retirados).
+///
+/// También todo o nada, y tampoco se repite si ya estaba hecho.
 Future<ResumenPretemporada> finalizarPretemporada(
+  AppDatabase db,
+  CierreDeTemporada cierre,
+  List<RookieElegido> rookies, {
+  Random? random,
+}) =>
+    db.transaction(() async {
+      final hecho = (await leerVeranoPendiente(db))?.resumen;
+      if (hecho != null) return hecho;
+      final resumen =
+          await _finalizarPretemporada(db, cierre, rookies, random: random);
+      await apuntarPretemporada(db, resumen);
+      return resumen;
+    });
+
+Future<ResumenPretemporada> _finalizarPretemporada(
   AppDatabase db,
   CierreDeTemporada cierre,
   List<RookieElegido> rookies, {
@@ -406,6 +441,24 @@ Future<void> cerrarVentanaDeAgenciaLibre(
   required int temporadaCerrada,
   int? claseDelDraft,
   Random? random,
+}) =>
+    db.transaction(() async {
+      final paso = (await leerVeranoPendiente(db))?.paso;
+      if (paso == PasoDelVerano.pretemporada) return;
+      await _cerrarVentanaDeAgenciaLibre(db,
+          equipoUsuario: equipoUsuario,
+          temporadaCerrada: temporadaCerrada,
+          claseDelDraft: claseDelDraft,
+          random: random);
+      await avanzarVerano(db, PasoDelVerano.pretemporada);
+    });
+
+Future<void> _cerrarVentanaDeAgenciaLibre(
+  AppDatabase db, {
+  required String equipoUsuario,
+  required int temporadaCerrada,
+  int? claseDelDraft,
+  Random? random,
 }) async {
   await completarPlantillasDeLaCpu(db,
       equipoUsuario: equipoUsuario,
@@ -471,6 +524,7 @@ Future<ResumenPretemporada> empezarNuevaTemporada(
       temporadaCerrada: cierre.temporadaCerrada,
       claseDelDraft: cierre.anioDraft,
       random: rng);
+  await terminarVerano(db);
   return resumen;
 }
 

@@ -31,10 +31,13 @@ import '../reglas/pesos_atributos.dart';
 /// 5. Nunca hay empates: si el marcador de los 4 cuartos queda igualado,
 ///    se juegan prórrogas de 5 minutos (una tras otra si hiciera falta)
 ///    hasta que alguien gane.
+/// 6. El local juega con [PesosAtributos.ventajaDeCampo], salvo que sea
+///    [campoNeutral] (All-Star, final de la NBA Cup).
 Boxscore simularPartido({
   required EquipoPartido local,
   required EquipoPartido visitante,
   int? seed,
+  bool campoNeutral = false,
 }) {
   final random = seed != null ? Random(seed) : Random();
 
@@ -49,16 +52,20 @@ Boxscore simularPartido({
   final factorRitmo = (1 + _ruidoGaussiano(random) * PesosAtributos.sigmaRitmo)
       .clamp(PesosAtributos.factorRitmoMinimo, PesosAtributos.factorRitmoMaximo);
 
+  final empujeLocal = campoNeutral ? 0.0 : PesosAtributos.ventajaDeCampo / 2;
+
   final marcadorRegulacionLocal = _marcadorEquipo(
     ratingOfensivoPropio: ratingOfensivoLocal,
     ratingDefensivoRival: ratingDefensivoVisitante,
     factorRitmo: factorRitmo,
+    empuje: empujeLocal,
     random: random,
   );
   final marcadorRegulacionVisitante = _marcadorEquipo(
     ratingOfensivoPropio: ratingOfensivoVisitante,
     ratingDefensivoRival: ratingDefensivoLocal,
     factorRitmo: factorRitmo,
+    empuje: -empujeLocal,
     random: random,
   );
 
@@ -225,6 +232,7 @@ int _marcadorEquipo({
   required double ratingOfensivoPropio,
   required double ratingDefensivoRival,
   required double factorRitmo,
+  required double empuje,
   required Random random,
 }) {
   final factorAtaque = _factorComprimido(
@@ -238,7 +246,7 @@ int _marcadorEquipo({
       factorRitmo;
   final ruido = _ruidoGaussiano(random) * PesosAtributos.sigmaRuidoMarcador;
 
-  final marcador = (esperado + ruido).round();
+  final marcador = (esperado + empuje + ruido).round();
   return marcador.clamp(
       PesosAtributos.marcadorMinimo, PesosAtributos.marcadorMaximo);
 }

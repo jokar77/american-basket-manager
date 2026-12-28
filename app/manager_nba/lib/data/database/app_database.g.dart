@@ -9694,8 +9694,26 @@ class $DraftEnCursoTable extends DraftEnCurso
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _elegidosMeta = const VerificationMeta(
+    'elegidos',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, anioDraft, ordenEquipos, indice];
+  late final GeneratedColumn<String> elegidos = GeneratedColumn<String>(
+    'elegidos',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    anioDraft,
+    ordenEquipos,
+    indice,
+    elegidos,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -9736,6 +9754,12 @@ class $DraftEnCursoTable extends DraftEnCurso
         indice.isAcceptableOrUnknown(data['indice']!, _indiceMeta),
       );
     }
+    if (data.containsKey('elegidos')) {
+      context.handle(
+        _elegidosMeta,
+        elegidos.isAcceptableOrUnknown(data['elegidos']!, _elegidosMeta),
+      );
+    }
     return context;
   }
 
@@ -9761,6 +9785,10 @@ class $DraftEnCursoTable extends DraftEnCurso
         DriftSqlType.int,
         data['${effectivePrefix}indice'],
       )!,
+      elegidos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}elegidos'],
+      )!,
     );
   }
 
@@ -9776,11 +9804,16 @@ class DraftEnCursoData extends DataClass
   final int anioDraft;
   final String ordenEquipos;
   final int indice;
+
+  /// Lo ya elegido, como "número:jugadorId" separado por comas. Sin esto,
+  /// un draft retomado no sabría contar qué pasó antes de cerrar el juego.
+  final String elegidos;
   const DraftEnCursoData({
     required this.id,
     required this.anioDraft,
     required this.ordenEquipos,
     required this.indice,
+    required this.elegidos,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9789,6 +9822,7 @@ class DraftEnCursoData extends DataClass
     map['anio_draft'] = Variable<int>(anioDraft);
     map['orden_equipos'] = Variable<String>(ordenEquipos);
     map['indice'] = Variable<int>(indice);
+    map['elegidos'] = Variable<String>(elegidos);
     return map;
   }
 
@@ -9798,6 +9832,7 @@ class DraftEnCursoData extends DataClass
       anioDraft: Value(anioDraft),
       ordenEquipos: Value(ordenEquipos),
       indice: Value(indice),
+      elegidos: Value(elegidos),
     );
   }
 
@@ -9811,6 +9846,7 @@ class DraftEnCursoData extends DataClass
       anioDraft: serializer.fromJson<int>(json['anioDraft']),
       ordenEquipos: serializer.fromJson<String>(json['ordenEquipos']),
       indice: serializer.fromJson<int>(json['indice']),
+      elegidos: serializer.fromJson<String>(json['elegidos']),
     );
   }
   @override
@@ -9821,6 +9857,7 @@ class DraftEnCursoData extends DataClass
       'anioDraft': serializer.toJson<int>(anioDraft),
       'ordenEquipos': serializer.toJson<String>(ordenEquipos),
       'indice': serializer.toJson<int>(indice),
+      'elegidos': serializer.toJson<String>(elegidos),
     };
   }
 
@@ -9829,11 +9866,13 @@ class DraftEnCursoData extends DataClass
     int? anioDraft,
     String? ordenEquipos,
     int? indice,
+    String? elegidos,
   }) => DraftEnCursoData(
     id: id ?? this.id,
     anioDraft: anioDraft ?? this.anioDraft,
     ordenEquipos: ordenEquipos ?? this.ordenEquipos,
     indice: indice ?? this.indice,
+    elegidos: elegidos ?? this.elegidos,
   );
   DraftEnCursoData copyWithCompanion(DraftEnCursoCompanion data) {
     return DraftEnCursoData(
@@ -9843,6 +9882,7 @@ class DraftEnCursoData extends DataClass
           ? data.ordenEquipos.value
           : this.ordenEquipos,
       indice: data.indice.present ? data.indice.value : this.indice,
+      elegidos: data.elegidos.present ? data.elegidos.value : this.elegidos,
     );
   }
 
@@ -9852,13 +9892,15 @@ class DraftEnCursoData extends DataClass
           ..write('id: $id, ')
           ..write('anioDraft: $anioDraft, ')
           ..write('ordenEquipos: $ordenEquipos, ')
-          ..write('indice: $indice')
+          ..write('indice: $indice, ')
+          ..write('elegidos: $elegidos')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, anioDraft, ordenEquipos, indice);
+  int get hashCode =>
+      Object.hash(id, anioDraft, ordenEquipos, indice, elegidos);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9866,7 +9908,8 @@ class DraftEnCursoData extends DataClass
           other.id == this.id &&
           other.anioDraft == this.anioDraft &&
           other.ordenEquipos == this.ordenEquipos &&
-          other.indice == this.indice);
+          other.indice == this.indice &&
+          other.elegidos == this.elegidos);
 }
 
 class DraftEnCursoCompanion extends UpdateCompanion<DraftEnCursoData> {
@@ -9874,17 +9917,20 @@ class DraftEnCursoCompanion extends UpdateCompanion<DraftEnCursoData> {
   final Value<int> anioDraft;
   final Value<String> ordenEquipos;
   final Value<int> indice;
+  final Value<String> elegidos;
   const DraftEnCursoCompanion({
     this.id = const Value.absent(),
     this.anioDraft = const Value.absent(),
     this.ordenEquipos = const Value.absent(),
     this.indice = const Value.absent(),
+    this.elegidos = const Value.absent(),
   });
   DraftEnCursoCompanion.insert({
     this.id = const Value.absent(),
     required int anioDraft,
     required String ordenEquipos,
     this.indice = const Value.absent(),
+    this.elegidos = const Value.absent(),
   }) : anioDraft = Value(anioDraft),
        ordenEquipos = Value(ordenEquipos);
   static Insertable<DraftEnCursoData> custom({
@@ -9892,12 +9938,14 @@ class DraftEnCursoCompanion extends UpdateCompanion<DraftEnCursoData> {
     Expression<int>? anioDraft,
     Expression<String>? ordenEquipos,
     Expression<int>? indice,
+    Expression<String>? elegidos,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (anioDraft != null) 'anio_draft': anioDraft,
       if (ordenEquipos != null) 'orden_equipos': ordenEquipos,
       if (indice != null) 'indice': indice,
+      if (elegidos != null) 'elegidos': elegidos,
     });
   }
 
@@ -9906,12 +9954,14 @@ class DraftEnCursoCompanion extends UpdateCompanion<DraftEnCursoData> {
     Value<int>? anioDraft,
     Value<String>? ordenEquipos,
     Value<int>? indice,
+    Value<String>? elegidos,
   }) {
     return DraftEnCursoCompanion(
       id: id ?? this.id,
       anioDraft: anioDraft ?? this.anioDraft,
       ordenEquipos: ordenEquipos ?? this.ordenEquipos,
       indice: indice ?? this.indice,
+      elegidos: elegidos ?? this.elegidos,
     );
   }
 
@@ -9930,6 +9980,9 @@ class DraftEnCursoCompanion extends UpdateCompanion<DraftEnCursoData> {
     if (indice.present) {
       map['indice'] = Variable<int>(indice.value);
     }
+    if (elegidos.present) {
+      map['elegidos'] = Variable<String>(elegidos.value);
+    }
     return map;
   }
 
@@ -9939,7 +9992,303 @@ class DraftEnCursoCompanion extends UpdateCompanion<DraftEnCursoData> {
           ..write('id: $id, ')
           ..write('anioDraft: $anioDraft, ')
           ..write('ordenEquipos: $ordenEquipos, ')
-          ..write('indice: $indice')
+          ..write('indice: $indice, ')
+          ..write('elegidos: $elegidos')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VeranoEnCursoTable extends VeranoEnCurso
+    with TableInfo<$VeranoEnCursoTable, VeranoEnCursoData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VeranoEnCursoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pasoMeta = const VerificationMeta('paso');
+  @override
+  late final GeneratedColumn<String> paso = GeneratedColumn<String>(
+    'paso',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cierreMeta = const VerificationMeta('cierre');
+  @override
+  late final GeneratedColumn<String> cierre = GeneratedColumn<String>(
+    'cierre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resumenMeta = const VerificationMeta(
+    'resumen',
+  );
+  @override
+  late final GeneratedColumn<String> resumen = GeneratedColumn<String>(
+    'resumen',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, paso, cierre, resumen];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'verano_en_curso';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VeranoEnCursoData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('paso')) {
+      context.handle(
+        _pasoMeta,
+        paso.isAcceptableOrUnknown(data['paso']!, _pasoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pasoMeta);
+    }
+    if (data.containsKey('cierre')) {
+      context.handle(
+        _cierreMeta,
+        cierre.isAcceptableOrUnknown(data['cierre']!, _cierreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cierreMeta);
+    }
+    if (data.containsKey('resumen')) {
+      context.handle(
+        _resumenMeta,
+        resumen.isAcceptableOrUnknown(data['resumen']!, _resumenMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VeranoEnCursoData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VeranoEnCursoData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      paso: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}paso'],
+      )!,
+      cierre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cierre'],
+      )!,
+      resumen: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resumen'],
+      ),
+    );
+  }
+
+  @override
+  $VeranoEnCursoTable createAlias(String alias) {
+    return $VeranoEnCursoTable(attachedDatabase, alias);
+  }
+}
+
+class VeranoEnCursoData extends DataClass
+    implements Insertable<VeranoEnCursoData> {
+  final int id;
+  final String paso;
+  final String cierre;
+  final String? resumen;
+  const VeranoEnCursoData({
+    required this.id,
+    required this.paso,
+    required this.cierre,
+    this.resumen,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['paso'] = Variable<String>(paso);
+    map['cierre'] = Variable<String>(cierre);
+    if (!nullToAbsent || resumen != null) {
+      map['resumen'] = Variable<String>(resumen);
+    }
+    return map;
+  }
+
+  VeranoEnCursoCompanion toCompanion(bool nullToAbsent) {
+    return VeranoEnCursoCompanion(
+      id: Value(id),
+      paso: Value(paso),
+      cierre: Value(cierre),
+      resumen: resumen == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resumen),
+    );
+  }
+
+  factory VeranoEnCursoData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VeranoEnCursoData(
+      id: serializer.fromJson<int>(json['id']),
+      paso: serializer.fromJson<String>(json['paso']),
+      cierre: serializer.fromJson<String>(json['cierre']),
+      resumen: serializer.fromJson<String?>(json['resumen']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'paso': serializer.toJson<String>(paso),
+      'cierre': serializer.toJson<String>(cierre),
+      'resumen': serializer.toJson<String?>(resumen),
+    };
+  }
+
+  VeranoEnCursoData copyWith({
+    int? id,
+    String? paso,
+    String? cierre,
+    Value<String?> resumen = const Value.absent(),
+  }) => VeranoEnCursoData(
+    id: id ?? this.id,
+    paso: paso ?? this.paso,
+    cierre: cierre ?? this.cierre,
+    resumen: resumen.present ? resumen.value : this.resumen,
+  );
+  VeranoEnCursoData copyWithCompanion(VeranoEnCursoCompanion data) {
+    return VeranoEnCursoData(
+      id: data.id.present ? data.id.value : this.id,
+      paso: data.paso.present ? data.paso.value : this.paso,
+      cierre: data.cierre.present ? data.cierre.value : this.cierre,
+      resumen: data.resumen.present ? data.resumen.value : this.resumen,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VeranoEnCursoData(')
+          ..write('id: $id, ')
+          ..write('paso: $paso, ')
+          ..write('cierre: $cierre, ')
+          ..write('resumen: $resumen')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, paso, cierre, resumen);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VeranoEnCursoData &&
+          other.id == this.id &&
+          other.paso == this.paso &&
+          other.cierre == this.cierre &&
+          other.resumen == this.resumen);
+}
+
+class VeranoEnCursoCompanion extends UpdateCompanion<VeranoEnCursoData> {
+  final Value<int> id;
+  final Value<String> paso;
+  final Value<String> cierre;
+  final Value<String?> resumen;
+  const VeranoEnCursoCompanion({
+    this.id = const Value.absent(),
+    this.paso = const Value.absent(),
+    this.cierre = const Value.absent(),
+    this.resumen = const Value.absent(),
+  });
+  VeranoEnCursoCompanion.insert({
+    this.id = const Value.absent(),
+    required String paso,
+    required String cierre,
+    this.resumen = const Value.absent(),
+  }) : paso = Value(paso),
+       cierre = Value(cierre);
+  static Insertable<VeranoEnCursoData> custom({
+    Expression<int>? id,
+    Expression<String>? paso,
+    Expression<String>? cierre,
+    Expression<String>? resumen,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (paso != null) 'paso': paso,
+      if (cierre != null) 'cierre': cierre,
+      if (resumen != null) 'resumen': resumen,
+    });
+  }
+
+  VeranoEnCursoCompanion copyWith({
+    Value<int>? id,
+    Value<String>? paso,
+    Value<String>? cierre,
+    Value<String?>? resumen,
+  }) {
+    return VeranoEnCursoCompanion(
+      id: id ?? this.id,
+      paso: paso ?? this.paso,
+      cierre: cierre ?? this.cierre,
+      resumen: resumen ?? this.resumen,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (paso.present) {
+      map['paso'] = Variable<String>(paso.value);
+    }
+    if (cierre.present) {
+      map['cierre'] = Variable<String>(cierre.value);
+    }
+    if (resumen.present) {
+      map['resumen'] = Variable<String>(resumen.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VeranoEnCursoCompanion(')
+          ..write('id: $id, ')
+          ..write('paso: $paso, ')
+          ..write('cierre: $cierre, ')
+          ..write('resumen: $resumen')
           ..write(')'))
         .toString();
   }
@@ -15417,6 +15766,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CamisetasRetiradasTable(this);
   late final $HallDeLaFamaTable hallDeLaFama = $HallDeLaFamaTable(this);
   late final $DraftEnCursoTable draftEnCurso = $DraftEnCursoTable(this);
+  late final $VeranoEnCursoTable veranoEnCurso = $VeranoEnCursoTable(this);
   late final $PicksDraftTable picksDraft = $PicksDraftTable(this);
   late final $OfertasTraspasoTable ofertasTraspaso = $OfertasTraspasoTable(
     this,
@@ -15464,6 +15814,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     camisetasRetiradas,
     hallDeLaFama,
     draftEnCurso,
+    veranoEnCurso,
     picksDraft,
     ofertasTraspaso,
     entrenadores,
@@ -20843,6 +21194,7 @@ typedef $$DraftEnCursoTableCreateCompanionBuilder =
       required int anioDraft,
       required String ordenEquipos,
       Value<int> indice,
+      Value<String> elegidos,
     });
 typedef $$DraftEnCursoTableUpdateCompanionBuilder =
     DraftEnCursoCompanion Function({
@@ -20850,6 +21202,7 @@ typedef $$DraftEnCursoTableUpdateCompanionBuilder =
       Value<int> anioDraft,
       Value<String> ordenEquipos,
       Value<int> indice,
+      Value<String> elegidos,
     });
 
 class $$DraftEnCursoTableFilterComposer
@@ -20878,6 +21231,11 @@ class $$DraftEnCursoTableFilterComposer
 
   ColumnFilters<int> get indice => $composableBuilder(
     column: $table.indice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get elegidos => $composableBuilder(
+    column: $table.elegidos,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -20910,6 +21268,11 @@ class $$DraftEnCursoTableOrderingComposer
     column: $table.indice,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get elegidos => $composableBuilder(
+    column: $table.elegidos,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DraftEnCursoTableAnnotationComposer
@@ -20934,6 +21297,9 @@ class $$DraftEnCursoTableAnnotationComposer
 
   GeneratedColumn<int> get indice =>
       $composableBuilder(column: $table.indice, builder: (column) => column);
+
+  GeneratedColumn<String> get elegidos =>
+      $composableBuilder(column: $table.elegidos, builder: (column) => column);
 }
 
 class $$DraftEnCursoTableTableManager
@@ -20971,11 +21337,13 @@ class $$DraftEnCursoTableTableManager
                 Value<int> anioDraft = const Value.absent(),
                 Value<String> ordenEquipos = const Value.absent(),
                 Value<int> indice = const Value.absent(),
+                Value<String> elegidos = const Value.absent(),
               }) => DraftEnCursoCompanion(
                 id: id,
                 anioDraft: anioDraft,
                 ordenEquipos: ordenEquipos,
                 indice: indice,
+                elegidos: elegidos,
               ),
           createCompanionCallback:
               ({
@@ -20983,11 +21351,13 @@ class $$DraftEnCursoTableTableManager
                 required int anioDraft,
                 required String ordenEquipos,
                 Value<int> indice = const Value.absent(),
+                Value<String> elegidos = const Value.absent(),
               }) => DraftEnCursoCompanion.insert(
                 id: id,
                 anioDraft: anioDraft,
                 ordenEquipos: ordenEquipos,
                 indice: indice,
+                elegidos: elegidos,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -21021,6 +21391,194 @@ typedef $$DraftEnCursoTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $DraftEnCursoTable, DraftEnCursoData>,
       ),
       DraftEnCursoData,
+      PrefetchHooks Function()
+    >;
+typedef $$VeranoEnCursoTableCreateCompanionBuilder =
+    VeranoEnCursoCompanion Function({
+      Value<int> id,
+      required String paso,
+      required String cierre,
+      Value<String?> resumen,
+    });
+typedef $$VeranoEnCursoTableUpdateCompanionBuilder =
+    VeranoEnCursoCompanion Function({
+      Value<int> id,
+      Value<String> paso,
+      Value<String> cierre,
+      Value<String?> resumen,
+    });
+
+class $$VeranoEnCursoTableFilterComposer
+    extends Composer<_$AppDatabase, $VeranoEnCursoTable> {
+  $$VeranoEnCursoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paso => $composableBuilder(
+    column: $table.paso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cierre => $composableBuilder(
+    column: $table.cierre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resumen => $composableBuilder(
+    column: $table.resumen,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VeranoEnCursoTableOrderingComposer
+    extends Composer<_$AppDatabase, $VeranoEnCursoTable> {
+  $$VeranoEnCursoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paso => $composableBuilder(
+    column: $table.paso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cierre => $composableBuilder(
+    column: $table.cierre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resumen => $composableBuilder(
+    column: $table.resumen,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VeranoEnCursoTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VeranoEnCursoTable> {
+  $$VeranoEnCursoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get paso =>
+      $composableBuilder(column: $table.paso, builder: (column) => column);
+
+  GeneratedColumn<String> get cierre =>
+      $composableBuilder(column: $table.cierre, builder: (column) => column);
+
+  GeneratedColumn<String> get resumen =>
+      $composableBuilder(column: $table.resumen, builder: (column) => column);
+}
+
+class $$VeranoEnCursoTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VeranoEnCursoTable,
+          VeranoEnCursoData,
+          $$VeranoEnCursoTableFilterComposer,
+          $$VeranoEnCursoTableOrderingComposer,
+          $$VeranoEnCursoTableAnnotationComposer,
+          $$VeranoEnCursoTableCreateCompanionBuilder,
+          $$VeranoEnCursoTableUpdateCompanionBuilder,
+          (
+            VeranoEnCursoData,
+            BaseReferences<
+              _$AppDatabase,
+              $VeranoEnCursoTable,
+              VeranoEnCursoData
+            >,
+          ),
+          VeranoEnCursoData,
+          PrefetchHooks Function()
+        > {
+  $$VeranoEnCursoTableTableManager(_$AppDatabase db, $VeranoEnCursoTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VeranoEnCursoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VeranoEnCursoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VeranoEnCursoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> paso = const Value.absent(),
+                Value<String> cierre = const Value.absent(),
+                Value<String?> resumen = const Value.absent(),
+              }) => VeranoEnCursoCompanion(
+                id: id,
+                paso: paso,
+                cierre: cierre,
+                resumen: resumen,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String paso,
+                required String cierre,
+                Value<String?> resumen = const Value.absent(),
+              }) => VeranoEnCursoCompanion.insert(
+                id: id,
+                paso: paso,
+                cierre: cierre,
+                resumen: resumen,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VeranoEnCursoTable, VeranoEnCursoData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $VeranoEnCursoTable,
+                    VeranoEnCursoData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VeranoEnCursoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VeranoEnCursoTable,
+      VeranoEnCursoData,
+      $$VeranoEnCursoTableFilterComposer,
+      $$VeranoEnCursoTableOrderingComposer,
+      $$VeranoEnCursoTableAnnotationComposer,
+      $$VeranoEnCursoTableCreateCompanionBuilder,
+      $$VeranoEnCursoTableUpdateCompanionBuilder,
+      (
+        VeranoEnCursoData,
+        BaseReferences<_$AppDatabase, $VeranoEnCursoTable, VeranoEnCursoData>,
+      ),
+      VeranoEnCursoData,
       PrefetchHooks Function()
     >;
 typedef $$PicksDraftTableCreateCompanionBuilder =
@@ -23949,6 +24507,8 @@ class $AppDatabaseManager {
       $$HallDeLaFamaTableTableManager(_db, _db.hallDeLaFama);
   $$DraftEnCursoTableTableManager get draftEnCurso =>
       $$DraftEnCursoTableTableManager(_db, _db.draftEnCurso);
+  $$VeranoEnCursoTableTableManager get veranoEnCurso =>
+      $$VeranoEnCursoTableTableManager(_db, _db.veranoEnCurso);
   $$PicksDraftTableTableManager get picksDraft =>
       $$PicksDraftTableTableManager(_db, _db.picksDraft);
   $$OfertasTraspasoTableTableManager get ofertasTraspaso =>

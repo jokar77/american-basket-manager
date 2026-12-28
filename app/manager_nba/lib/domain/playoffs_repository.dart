@@ -209,6 +209,15 @@ Future<Serie> simularPartidoDeSerie(
   int serieId, {
   String? equipoUsuario,
   int? semilla,
+}) =>
+    db.transaction(() => _simularPartidoDeSerie(db, serieId,
+        equipoUsuario: equipoUsuario, semilla: semilla));
+
+Future<Serie> _simularPartidoDeSerie(
+  AppDatabase db,
+  int serieId, {
+  String? equipoUsuario,
+  int? semilla,
 }) async {
   final serie =
       await (db.select(db.seriesPlayoffs)..where((t) => t.id.equals(serieId)))
@@ -424,6 +433,23 @@ Future<Serie?> _buscarSerie(
             t.conferencia.equals(conferencia) & t.etapa.equals(etapa)))
       .getSingleOrNull();
 }
+
+/// Desatasca un bracket que se quedó sin su ronda siguiente.
+///
+/// Decidir una serie y crear lo que viene detrás eran dos escrituras
+/// sueltas: si el juego se cerraba justo entre las dos, no había Final ni
+/// forma de pasar de año. Ya no puede volver a pasar
+/// ([simularPartidoDeSerie] es una transacción), pero las partidas que se
+/// quedaron así hay que arreglarlas al abrirlas. No hace nada si el bracket
+/// está sano: cada paso comprueba antes si su ronda ya existe.
+Future<void> repararPlayoffs(AppDatabase db) => db.transaction(() async {
+      for (final serie in await leerSeries(db)) {
+        // La Final no genera ronda: corona campeón, y repetirlo apuntaría
+        // el anillo dos veces.
+        if (serie.ganador == null || serie.etapa == 'finalNBA') continue;
+        await _trasConcluirSerie(db, serie);
+      }
+    });
 
 Future<void> _trasConcluirSerie(AppDatabase db, Serie serie) async {
   switch (serie.etapa) {

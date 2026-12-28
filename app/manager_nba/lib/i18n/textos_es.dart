@@ -501,6 +501,13 @@ class TextosEs extends Textos {
   };
   @override
   String get minutosTitularLabel => 'Minutos titular: ';
+
+  @override
+  String avisoCansancio(int minutos, int porCiento) =>
+      'Con más de $minutos min se cansa: rinde un $porCiento% menos';
+
+  @override
+  String get porEncimaDelLimiteDeLujo => 'Límite de lujo superado';
   @override
   String fueraPorLesion(String nombres) => 'Fuera por lesión: $nombres';
   @override
@@ -1261,7 +1268,7 @@ class TextosEs extends Textos {
   String get alAnioSufijo => 'al año';
   @override
   String sinPatrocinioFirmado(int ofertas) =>
-      ofertas == 1 ? 'Sin firmar · 1 oferta' : 'Sin firmar ·  ofertas';
+      ofertas == 1 ? 'Sin firmar · 1 oferta' : 'Sin firmar · $ofertas ofertas';
   @override
   String margenPatrocinio(String importe) => '+$importe de margen salarial';
   @override

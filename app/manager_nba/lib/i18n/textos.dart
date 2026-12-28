@@ -375,6 +375,8 @@ abstract class Textos {
   Map<String, String> get nombresDePosiciones;
 
   String get minutosTitularLabel;
+  String avisoCansancio(int minutos, int porCiento);
+  String get porEncimaDelLimiteDeLujo;
   String fueraPorLesion(String nombres);
   String get alinearAutomaticamenteBtn;
   String get pestanaAlineacion;

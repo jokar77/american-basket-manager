@@ -258,7 +258,8 @@ Future<sim.Boxscore?> jugarAllStarSiHaceFalta(AppDatabase db) async {
   final oeste = await _seleccionDe(db, 'Oeste');
   if (este == null || oeste == null) return null;
 
-  final boxscore = sim.simularPartido(local: este, visitante: oeste);
+  final boxscore = sim.simularPartido(
+      local: este, visitante: oeste, campoNeutral: true);
   await guardarBoxscoreDeSerie(db,
       origen: _origenAllStar,
       serieId: _idPartidoSuelto,
@@ -280,7 +281,8 @@ Future<sim.Boxscore?> jugarRisingStarsSiHaceFalta(AppDatabase db) async {
       nombre: equipoSophomores, temporadasJugadas: 1);
   if (novatos == null || sophomores == null) return null;
 
-  final boxscore = sim.simularPartido(local: novatos, visitante: sophomores);
+  final boxscore = sim.simularPartido(
+      local: novatos, visitante: sophomores, campoNeutral: true);
   await guardarBoxscoreDeSerie(db,
       origen: _origenRisingStars,
       serieId: _idPartidoSuelto,

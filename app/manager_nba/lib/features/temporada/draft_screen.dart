@@ -53,7 +53,15 @@ class _DraftScreenState extends State<DraftScreen> {
   @override
   void initState() {
     super.initState();
-    _avanzarHastaMiTurno();
+    _retomar();
+  }
+
+  /// Si el draft venía empezado (se cerró el juego a medias), lo ya elegido
+  /// también cuenta.
+  Future<void> _retomar() async {
+    _elegidos.addAll(await eleccionesDelDraft(widget.db));
+    if (!mounted) return;
+    await _avanzarHastaMiTurno();
   }
 
   Future<void> _refrescar() async {

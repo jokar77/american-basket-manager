@@ -1,12 +1,15 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/contratos_repository.dart';
+import 'package:manager_nba/domain/entrenadores_repository.dart';
 import 'package:manager_nba/domain/franquicia_repository.dart';
 import 'package:manager_nba/domain/patrocinadores.dart';
 import 'package:manager_nba/domain/patrocinadores_repository.dart';
+import 'package:manager_nba/domain/salarios.dart';
 
 /// Los patrocinios como CONTRATOS: qué marca, cuánto paga y cuántos años
 /// dura. Lo que más se vigila es la caducidad, que es lo único que no se
@@ -199,6 +202,21 @@ void main() {
         reason: 'el margen es para tu equipo');
     expect(await espacioSalarial(db, 'LAL'), antesRival,
         reason: 'los otros 29 no eligen patrocinadores: no les toca nada');
+  });
+
+  test('el dinero de los patrocinadores sirve para fichar, no solo para '
+      'enseñarlo', () async {
+    await firmarPatrocinio(db, oferta('camiseta'));
+    // Se deja sitio de sobra bajando la plantilla al mínimo.
+    await (db.update(db.jugadores)..where((t) => t.equipo.equals('DEN')))
+        .write(const JugadoresCompanion(salario: Value(salarioMinimo)));
+
+    final libre = await espacioSalarial(db, 'DEN');
+    expect(libre, greaterThan(salarioMinimo));
+    expect(await puedeAsumir(db, 'DEN', libre), isTrue,
+        reason: 'lo que se ve libre se puede gastar entero');
+    expect(await puedeAsumir(db, 'DEN', libre + 1), isFalse);
+    expect((await presupuestoDe(db, 'DEN')).espacioEnElTope, libre);
   });
 
   test('nuevaFranquicia deja los patrocinios de la partida anterior fuera',

@@ -42,6 +42,13 @@ String? encajeSalarialRoto({
 }) {
   final masaNueva = masaPrevia - salarioQueSale + salarioQueEntra;
   if (masaNueva <= topeSalarial) return null;
+  // Sin este segundo techo, el 125% se encadenaba traspaso a traspaso y se
+  // acababa con plantillas de más de 300M.
+  if (masaNueva > limiteDeLujo && salarioQueEntra > salarioQueSale) {
+    return 'pasaría del límite de lujo '
+        '(${formatearSalario(limiteDeLujo)} en jugadores): ahí no se puede '
+        'recibir más sueldo del que se suelta.';
+  }
   final maximoQuePuedeRecibir =
       (salarioQueSale * factorEncajeSalarial).round() + holguraEncajeSalarial;
   if (salarioQueEntra <= maximoQuePuedeRecibir) return null;
@@ -55,27 +62,52 @@ String? encajeSalarialRoto({
 /// chaval de 21 con potencial 95 vale más que un veterano de 33 con la
 /// misma media) y penaliza un contrato inflado — quien cobra por encima de
 /// lo que rinde es un lastre, no un activo.
-double valorDeTraspaso(Jugador jugador) {
-  final nivel = pow(max(0, jugador.media - 55), 2.0).toDouble();
+///
+/// Depende del [proyecto] del equipo que lo mira: quien aspira al título
+/// quiere veteranos que rindan ya, y quien reconstruye, chavales.
+double valorDeTraspaso(
+  Jugador jugador, {
+  ProyectoDeEquipo proyecto = ProyectoDeEquipo.intermedio,
+}) {
+  final nivel = valorDelNivel(jugador.media.toDouble());
 
   final recorrido = (jugador.potencial - jugador.media).clamp(0, 20);
-  final juventud = jugador.edad <= 23
-      ? 1.25
-      : jugador.edad <= 27
-          ? 1.10
-          : jugador.edad <= 31
-              ? 1.0
-              : 0.80;
+  final factorEdad = _factorDeEdad(jugador.edad, proyecto);
   final proyeccion = 1 + recorrido * 0.015;
 
   final justo = valorDeMercado(jugador);
   // Cobrar el doble de lo que vales resta; cobrar poco para lo que rindes
   // suma (contrato "de ganga").
   final ajusteContrato =
-      (justo / max(jugador.salario, salarioMinimo)).clamp(0.6, 1.4);
+      (justo / max(jugador.salario, salarioMinimo))
+          .clamp(0.8, 1.2);
 
-  return nivel * juventud * proyeccion * ajusteContrato;
+  return nivel * factorEdad * proyeccion * ajusteContrato;
 }
+
+/// Lo que pesa la edad según a qué juegue el equipo que valora.
+double _factorDeEdad(int edad, ProyectoDeEquipo proyecto) {
+  final (joven, hecho, maduro, veterano, ultimosAnios) = switch (proyecto) {
+    ProyectoDeEquipo.aspirante => (1.05, 1.05, 1.0, 0.95, 0.90),
+    ProyectoDeEquipo.intermedio => (1.15, 1.08, 1.0, 0.85, 0.65),
+    ProyectoDeEquipo.reconstruccion => (1.25, 1.08, 0.85, 0.65, 0.45),
+  };
+  if (edad <= 23) return joven;
+  if (edad <= 27) return hecho;
+  if (edad <= 31) return maduro;
+  if (edad <= 34) return veterano;
+  return ultimosAnios;
+}
+
+/// A qué juega un equipo de la CPU, y por tanto qué busca en un traspaso.
+enum ProyectoDeEquipo { aspirante, intermedio, reconstruccion }
+
+/// Los jugadores de cada equipo que cuesta más arrancar, y cuánto más.
+const figurasPorEquipo = 3;
+const recargoPorFigura = 1.3;
+
+/// Cuántos equipos, por arriba y por abajo, tienen claro su proyecto.
+const _equiposConProyectoClaro = 10;
 
 /// Todo lo que se puede poner sobre la mesa: un jugador o una elección de
 /// draft. Tener las dos cosas en el mismo tipo es lo que permite que el
@@ -86,6 +118,10 @@ class ActivoDeTraspaso {
   final double valor;
 
   const ActivoDeTraspaso._(this.jugador, this.pick, this.valor);
+
+  /// El mismo activo, con lo que vale para quien lo está mirando.
+  ActivoDeTraspaso _valorado(double valor) =>
+      ActivoDeTraspaso._(jugador, pick, valor);
 
   factory ActivoDeTraspaso.deJugador(Jugador j) =>
       ActivoDeTraspaso._(j, null, valorDeTraspaso(j));
@@ -133,6 +169,16 @@ class MercadoDeTraspasos {
     return mapa;
   }();
 
+  /// Los mejores de cada equipo por media.
+  late final Map<String, Set<int>> _figuras = {
+    for (final entrada in _plantillas.entries)
+      entrada.key: ([...entrada.value]
+            ..sort((a, b) => b.media.compareTo(a.media)))
+          .take(figurasPorEquipo)
+          .map((j) => j.id)
+          .toSet(),
+  };
+
   MercadoDeTraspasos({
     required this.jugadores,
     required this.picks,
@@ -144,6 +190,42 @@ class MercadoDeTraspasos {
   Jugador? jugador(int id) => _jugadoresPorId[id];
   PickDraft? pick(int id) => _picksPorId[id];
   double valorDe(PickDraft p) => _valorDePickPorId[p.id] ?? 0;
+
+  /// Según lo fuerte que sea su plantilla ahora mismo.
+  ProyectoDeEquipo proyectoDe(String equipo) {
+    final puesto = puestosEsperados[equipo];
+    if (puesto == null) return ProyectoDeEquipo.intermedio;
+    if (puesto <= _equiposConProyectoClaro) {
+      return ProyectoDeEquipo.reconstruccion;
+    }
+    return puesto > puestosEsperados.length - _equiposConProyectoClaro
+        ? ProyectoDeEquipo.aspirante
+        : ProyectoDeEquipo.intermedio;
+  }
+
+  /// Lo que [equipo] da por un activo que le ofrecen.
+  double valorQueDa(String equipo, ActivoDeTraspaso activo) {
+    final proyecto = proyectoDe(equipo);
+    final jugador = activo.jugador;
+    if (jugador != null) return valorDeTraspaso(jugador, proyecto: proyecto);
+    return valorDe(activo.pick!) *
+        switch (proyecto) {
+          ProyectoDeEquipo.aspirante => 0.8,
+          ProyectoDeEquipo.intermedio => 1.0,
+          ProyectoDeEquipo.reconstruccion => 1.1,
+        };
+  }
+
+  /// Lo que [equipo] pide por soltar un activo suyo. Aunque a él no le
+  /// encaje, sabe lo que vale para los demás: nunca pide menos que eso. Y a
+  /// sus mejores jugadores les pone un recargo, también si reconstruye:
+  /// nadie suelta a sus figuras a precio de mercado.
+  double valorQuePide(String equipo, ActivoDeTraspaso activo) {
+    final valor = max(activo.valor, valorQueDa(equipo, activo));
+    final id = activo.jugador?.id;
+    final esFigura = id != null && (_figuras[equipo]?.contains(id) ?? false);
+    return esFigura ? valor * recargoPorFigura : valor;
+  }
 
   List<Jugador> plantillaDe(String equipo) => _plantillas[equipo] ?? const [];
 
@@ -349,7 +431,7 @@ RespuestaTraspaso evaluarMultipleEnMercado(
 
   for (final m in movimientos) {
     final String origen;
-    final double valor;
+    final ActivoDeTraspaso activo;
     if (m.esPick) {
       final pick = mercado.pick(m.pickId!);
       if (pick == null) {
@@ -359,7 +441,7 @@ RespuestaTraspaso evaluarMultipleEnMercado(
             margen: 0);
       }
       origen = pick.equipoActual;
-      valor = mercado.valorDe(pick);
+      activo = ActivoDeTraspaso.dePick(pick, mercado.valorDe(pick));
     } else {
       final jugador = mercado.jugador(m.jugadorId!);
       if (jugador == null) {
@@ -375,7 +457,7 @@ RespuestaTraspaso evaluarMultipleEnMercado(
             aceptado: false, mensaje: impedimento, margen: 0);
       }
       origen = jugador.equipo;
-      valor = valorDeTraspaso(jugador);
+      activo = ActivoDeTraspaso.deJugador(jugador);
       salen[origen]?.add(jugador);
       entran[m.destino]?.add(jugador);
     }
@@ -388,8 +470,15 @@ RespuestaTraspaso evaluarMultipleEnMercado(
           mensaje: 'Algo de lo que hay sobre la mesa ya no es de quien creías.',
           margen: 0);
     }
-    valorQueEntrega[origen] = valorQueEntrega[origen]! + valor;
-    valorQueRecibe[m.destino] = valorQueRecibe[m.destino]! + valor;
+    // Tu equipo no tiene proyecto: se le enseña el valor de mercado.
+    valorQueEntrega[origen] = valorQueEntrega[origen]! +
+        (origen == equipoUsuario
+            ? activo.valor
+            : mercado.valorQuePide(origen, activo));
+    valorQueRecibe[m.destino] = valorQueRecibe[m.destino]! +
+        (m.destino == equipoUsuario
+            ? activo.valor
+            : mercado.valorQueDa(m.destino, activo));
   }
 
   final balances = <String, BalanceDeEquipo>{
@@ -470,7 +559,10 @@ RespuestaTraspaso evaluarMultipleEnMercado(
   for (final equipo in equipos) {
     if (equipo == equipoUsuario) continue;
     if (balances[equipo]!.margen < margenExigido) {
-      return no('$equipo lo rechaza: no le sale a cuenta.', aviso: aviso);
+      return no(
+          '$equipo lo rechaza: no le sale a cuenta. '
+          '${_quePide(mercado.proyectoDe(equipo), balances[equipo]!)}',
+          aviso: aviso);
     }
   }
 
@@ -483,6 +575,23 @@ RespuestaTraspaso evaluarMultipleEnMercado(
       margen: margen,
       aviso: aviso,
       balances: balances);
+}
+
+/// Por qué dice que no y cuánto falta, para que sepas qué cambiar.
+String _quePide(ProyectoDeEquipo proyecto, BalanceDeEquipo balance) {
+  final falta = margenExigido - balance.margen;
+  final cuanto = falta <= 0.15
+      ? 'Está cerca.'
+      : falta <= 0.4
+          ? 'Falta bastante.'
+          : 'Está muy lejos.';
+  return switch (proyecto) {
+    ProyectoDeEquipo.aspirante =>
+      '$cuanto Aspira al título: busca gente que rinda ya.',
+    ProyectoDeEquipo.intermedio => cuanto,
+    ProyectoDeEquipo.reconstruccion =>
+      '$cuanto Está reconstruyendo: busca jóvenes y elecciones de draft.',
+  };
 }
 
 /// Qué le pasa a una plantilla resultante que no vale, o null si está bien.
@@ -784,15 +893,18 @@ List<PropuestaTraspaso> buscarSalidaEnMercado(
   }
   if (loQueSale.isEmpty) return [];
 
-  final valorOfrecido = loQueSale.fold<double>(0, (a, x) => a + x.valor);
-  // Por encima de esto el rival pierde valor y dice que no.
-  final techo = valorOfrecido / (1 + margenExigido);
-
   final propuestas = <PropuestaTraspaso>[];
   for (final rival in mercado.franquicias) {
     if (rival == equipoUsuario) continue;
 
-    final candidatos = _combinaciones(mercado.activosDe(rival))
+    // Por encima de esto el rival pierde valor —a sus ojos— y dice que no.
+    final techo = loQueSale.fold<double>(
+            0, (a, x) => a + mercado.valorQueDa(rival, x)) /
+        (1 + margenExigido);
+    final candidatos = _combinaciones([
+      for (final a in mercado.activosDe(rival))
+        a._valorado(mercado.valorQuePide(rival, a)),
+    ])
         .where((c) => c.$2 <= techo)
         .toList()
       ..sort((a, b) => b.$2.compareTo(a.$2));
@@ -843,11 +955,16 @@ List<PropuestaTraspaso> buscarFichajeEnMercado(
   if (objetivo == null || !esFranquicia(objetivo.equipo)) return [];
   if (objetivo.equipo == equipoUsuario) return [];
 
-  final valorPedido = valorDeTraspaso(objetivo);
+  final rival = objetivo.equipo;
+  final valorPedido =
+      mercado.valorQuePide(rival, ActivoDeTraspaso.deJugador(objetivo));
   // Por debajo de esto no le compensa soltarlo.
   final suelo = valorPedido * (1 + margenExigido);
 
-  final candidatos = _combinaciones(mercado.activosDe(equipoUsuario))
+  final candidatos = _combinaciones([
+    for (final a in mercado.activosDe(equipoUsuario))
+      a._valorado(mercado.valorQueDa(rival, a)),
+  ])
       .where((c) => c.$2 >= suelo)
       .toList()
     ..sort((a, b) => a.$2.compareTo(b.$2));

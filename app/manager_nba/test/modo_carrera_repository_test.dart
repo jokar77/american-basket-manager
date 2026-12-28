@@ -522,6 +522,7 @@ void main() {
         'historial_temporada_carrera',
         'historial_seleccion',
         'nivel_equipo_carrera',
+        'verano_en_curso',
         if (version < 30) ...['partida_carrera', 'historial_temporada_juvenil'],
       ]) {
         await vieja.customStatement('DROP TABLE $tabla');
@@ -541,6 +542,8 @@ void main() {
               'ALTER TABLE partida_carrera DROP COLUMN $columna');
         }
       }
+      await vieja.customStatement(
+          'ALTER TABLE draft_en_curso DROP COLUMN elegidos');
       await vieja.customStatement('PRAGMA user_version = $version');
       await vieja.close();
 

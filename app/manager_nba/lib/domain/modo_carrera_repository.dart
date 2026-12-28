@@ -449,6 +449,19 @@ Future<ResumenTemporadaJuvenil> avanzarTemporadaJuvenil(
   int efectoMedia = 0,
   int efectoTecho = 0,
   double riesgoLesion = 0,
+}) =>
+    db.transaction(() => _avanzarTemporadaJuvenil(db,
+        random: random,
+        efectoMedia: efectoMedia,
+        efectoTecho: efectoTecho,
+        riesgoLesion: riesgoLesion));
+
+Future<ResumenTemporadaJuvenil> _avanzarTemporadaJuvenil(
+  AppDatabase db, {
+  Random? random,
+  int efectoMedia = 0,
+  int efectoTecho = 0,
+  double riesgoLesion = 0,
 }) async {
   final fila = await (db.select(db.partidaCarrera)
         ..where((t) => t.id.equals(0)))

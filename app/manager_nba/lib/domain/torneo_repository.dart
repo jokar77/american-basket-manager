@@ -314,6 +314,14 @@ Future<({SerieTorneo serie, sim.Boxscore? boxscore})> simularPartidoDeSerieTorne
   AppDatabase db,
   int serieId, {
   String? equipoUsuario,
+}) =>
+    db.transaction(() => _simularPartidoDeSerieTorneo(db, serieId,
+        equipoUsuario: equipoUsuario));
+
+Future<({SerieTorneo serie, sim.Boxscore? boxscore})> _simularPartidoDeSerieTorneo(
+  AppDatabase db,
+  int serieId, {
+  String? equipoUsuario,
 }) async {
   final serie = await (db.select(db.seriesTorneo)..where((t) => t.id.equals(serieId)))
       .getSingle();
@@ -336,8 +344,9 @@ Future<({SerieTorneo serie, sim.Boxscore? boxscore})> simularPartidoDeSerieTorne
   final equipoB = await construir(serie.equipoB);
 
   // Partido único, sin ida y vuelta (no hay fechas reales que decidan
-  // quién juega en casa): A siempre local.
-  final boxscore = sim.simularPartido(local: equipoA, visitante: equipoB);
+  // quién juega en casa): se juega en campo neutral.
+  final boxscore = sim.simularPartido(
+      local: equipoA, visitante: equipoB, campoNeutral: true);
   final ganaA = boxscore.marcadorLocal > boxscore.marcadorVisitante;
   final ganador = ganaA ? serie.equipoA : serie.equipoB;
 

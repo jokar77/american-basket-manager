@@ -31,6 +31,13 @@ const salarioMaximo = 70000000;
 /// de 220M, más duele fichar entrenador.
 const topeSalarial = 240000000;
 
+/// Límite de lujo, solo en sueldos de jugadores: a partir de aquí un
+/// traspaso no puede dejarte pagando más de lo que ya pagabas.
+///
+/// No es un impuesto porque en el juego no hay caja de la que cobrarlo: lo
+/// que se paga es margen de maniobra.
+const limiteDeLujo = 260000000;
+
 /// La parte del tope pensada para el banquillo. No es un presupuesto
 /// separado —el tope es uno solo— pero sirve para explicar de dónde sale el
 /// margen y para acotar lo que se le puede ofrecer a un entrenador.
