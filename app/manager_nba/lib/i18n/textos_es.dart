@@ -30,6 +30,8 @@ class TextosEs extends Textos {
   @override
   String get ajustes => 'Ajustes';
   @override
+  String get volverASurtres => 'Volver a Surtres Studios';
+  @override
   String get elegirEquipo => 'Elige tu equipo';
   @override
   String get sobrescribir => 'Sobrescribir';

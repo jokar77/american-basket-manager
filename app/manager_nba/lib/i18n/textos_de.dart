@@ -31,6 +31,8 @@ class TextosDe extends Textos {
   @override
   String get ajustes => 'Einstellungen';
   @override
+  String get volverASurtres => 'Zurück zu Surtres Studios';
+  @override
   String get elegirEquipo => 'Wähle dein Team';
   @override
   String get sobrescribir => 'Überschreiben';
