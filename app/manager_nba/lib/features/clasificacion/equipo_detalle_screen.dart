@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart' hide Column;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/equipos_info.dart';

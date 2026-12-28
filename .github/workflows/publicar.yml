@@ -26,14 +26,14 @@ jobs:
   construir:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           # Fijada a la misma con la que está hecho el juego: que una
           # actualización de Flutter no rompa la publicación por sorpresa.
-          flutter-version: 3.44.8
+          flutter-version: 3.50.4
 
       - name: Dependencias
         working-directory: app/manager_nba
@@ -61,7 +61,7 @@ jobs:
           --pwa-strategy=none
           --base-href "/${{ github.event.repository.name }}/"
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: app/manager_nba/build/web
 
@@ -73,4 +73,4 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - id: despliegue
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

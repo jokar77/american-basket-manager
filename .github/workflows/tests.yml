@@ -19,14 +19,14 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           # La misma que `publicar.yml`. Si aquí se probara con otra, un
           # verde en rama no diría nada sobre si la publicación va a pasar.
-          flutter-version: 3.44.8
+          flutter-version: 3.50.4
 
       - name: Dependencias
         working-directory: app/manager_nba

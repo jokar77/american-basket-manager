@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Identidad de cada equipo real: ciudad real (no está protegida) + un
 /// apodo ficticio "parecido" al real (mismo criterio que ya se usa para
