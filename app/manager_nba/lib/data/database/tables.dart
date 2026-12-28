@@ -142,6 +142,25 @@ class DraftEnCurso extends Table {
   TextColumn get ordenEquipos => text()();
   IntColumn get indice => integer().withDefault(const Constant(0))();
 
+  /// Lo ya elegido, como "número:jugadorId" separado por comas. Sin esto,
+  /// un draft retomado no sabría contar qué pasó antes de cerrar el juego.
+  TextColumn get elegidos => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// El cambio de temporada que está a medias (una sola fila, id fijo 0), o
+/// ninguna si no lo hay. [paso] es la siguiente pantalla por enseñar, y
+/// [cierre] y [resumen] lo que esas pantallas cuentan, en JSON: son una
+/// foto que se tira al acabar el verano, nadie consulta dentro de ella. Ver
+/// verano_repository.dart.
+class VeranoEnCurso extends Table {
+  IntColumn get id => integer().withDefault(const Constant(0))();
+  TextColumn get paso => text()();
+  TextColumn get cierre => text()();
+  TextColumn get resumen => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

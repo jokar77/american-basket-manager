@@ -103,9 +103,13 @@ Future<String?> leerEquipoFranquicia(AppDatabase db) async {
 
 /// Borra la franquicia activa y todo su progreso (rotación, calendario,
 /// lesiones, resultados, premios, playoffs, estado del torneo de mitad de
-/// temporada) para poder elegir un equipo nuevo desde cero. `Ajustes` e
-/// `HistorialCampeones` no se tocan: los títulos ganados quedan para
-/// siempre, aunque cambies de equipo.
+/// temporada) para poder empezar de cero, y también la carrera de Modo
+/// Jugador que hubiera en la ranura: una ranura es de un modo o del otro, y
+/// si sobrevive algo del anterior, "Continuar" abre la partida equivocada.
+///
+/// Los títulos de ESTA partida también se van; los que rellenan los trofeos
+/// del selector de equipos viven aparte, en el registro compartido (ver
+/// campeones_repository.dart), y esos quedan para siempre.
 Future<void> nuevaFranquicia(AppDatabase db) async {
   await db.transaction(() async {
     await db.delete(db.franquicia).go();
@@ -139,7 +143,29 @@ Future<void> nuevaFranquicia(AppDatabase db) async {
     await db.delete(db.draftEnCurso).go();
     await db.delete(db.picksDraft).go();
     await db.delete(db.ofertasTraspaso).go();
+    await db.delete(db.veranoEnCurso).go();
+    await db.delete(db.efectosDeEvento).go();
+    await db.delete(db.historialCampeones).go();
+    await db.delete(db.partidaCarrera).go();
+    await db.delete(db.historialTemporadaJuvenil).go();
+    await db.delete(db.historialTemporadaCarrera).go();
+    await db.delete(db.historialSeleccion).go();
+    await db.delete(db.nivelEquipoCarrera).go();
   });
+}
+
+/// Le pone una alineación automática a [equipo] si no tiene ninguna.
+///
+/// Pasa si se cierra el juego en la pantalla de alineación del estreno: la
+/// franquicia ya existe pero sin rotación, y sin ella no se puede simular.
+Future<void> asegurarRotacion(AppDatabase db, String equipo) async {
+  final hay = await (db.select(db.rotacionJugador)..limit(1)).get();
+  if (hay.isNotEmpty) return;
+  final plantilla = await (db.select(db.jugadores)
+        ..where((t) => t.equipo.equals(equipo)))
+      .get();
+  if (plantilla.length < posicionesEquipo.length * 2) return;
+  await guardarRotacion(db, generarRotacionAutomatica(plantilla));
 }
 
 /// Guarda el equipo elegido y genera la temporada regular completa de los

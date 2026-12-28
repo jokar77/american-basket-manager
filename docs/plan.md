@@ -5845,3 +5845,30 @@ como "instantánea estática" los ficheros fuera de la carpeta de
 proyecto que reconoce, así que no se pudo interactuar con la página
 para comprobarla del todo — cabe una revisión visual humana antes de
 darla por definitiva.
+
+## Cerrar el juego en mal momento ya no rompe partidas (a 2026-12-28)
+
+Sale de la auditoría del mismo día. Todo reproducido antes de arreglarlo;
+los casos están en `test/partidas_a_salvo_test.dart`.
+
+- **Cambio de temporada.** Cerrar la app a mitad del verano (o pulsar Atrás
+  mientras procesaba) dejaba cerrar el mismo año otra vez: la liga
+  envejecía dos años y salían 120 novatos. Ahora cada paso queda apuntado
+  en la tabla nueva `VeranoEnCurso` (esquema 33) y el menú principal lo
+  retoma donde iba. Los tres tramos que escriben (`cerrarTemporada`,
+  `finalizarPretemporada`, `cerrarVentanaDeAgenciaLibre`) son una
+  transacción cada uno y no se repiten si ya estaban hechos. Ver
+  `verano_repository.dart`.
+- **Atrás en Renovaciones** saltaba al draft perdiendo a los que quedaran
+  por firmar. Ningún paso del verano se puede saltar ya con Atrás.
+- **Ranuras.** Empezar una partida encima de otra vacía la ranura entera,
+  sea del modo que sea. Incluye los títulos de esa partida; los trofeos del
+  selector de equipos viven en el registro compartido y no se tocan.
+- **Playoffs.** Jugar un partido de serie es una transacción, y al
+  continuar una partida `repararPlayoffs` desatasca los brackets que ya se
+  hubieran quedado sin ronda siguiente.
+- **Alineación inicial.** Cerrar ahí dejaba la franquicia sin rotación y no
+  se podía simular; al continuar se pone la automática.
+
+**Se queda fuera a propósito** (decisión del usuario): las partidas de
+esquema 20 a 26, de agosto, siguen sin poder migrarse.

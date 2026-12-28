@@ -31,11 +31,16 @@ class EntrenadorScreen extends StatefulWidget {
   /// Sin esto es la pantalla normal, a la que se entra desde el menú.
   final VoidCallback? onContinuar;
 
+  /// Sin flecha de volver en el verano, donde "atrás" no lleva a ningún
+  /// sitio.
+  final bool conVolver;
+
   const EntrenadorScreen({
     super.key,
     required this.db,
     required this.equipoUsuario,
     this.onContinuar,
+    this.conVolver = true,
   });
 
   @override
@@ -190,7 +195,8 @@ class _EntrenadorScreenState extends State<EntrenadorScreen> {
       // La flecha de volver no hace nada en modo trámite: la barra usa
       // `maybePop`, y con la ruta marcada como no descartable se queda
       // quieta en vez de dejarte salir sin entrenador.
-      appBar: barraDeClub(widget.equipoUsuario, t(context).entrenador),
+      appBar: barraDeClub(widget.equipoUsuario, t(context).entrenador,
+          conVolver: widget.conVolver),
       body: FutureBuilder<_EstadoDelBanquillo>(
         future: _futuro,
         builder: (context, snapshot) {

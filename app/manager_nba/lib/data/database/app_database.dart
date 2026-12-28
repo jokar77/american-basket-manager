@@ -29,6 +29,7 @@ part 'app_database.g.dart';
   CamisetasRetiradas,
   HallDeLaFama,
   DraftEnCurso,
+  VeranoEnCurso,
   PicksDraft,
   OfertasTraspaso,
   Entrenadores,
@@ -51,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 32;
+  int get schemaVersion => 33;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -201,6 +202,14 @@ class AppDatabase extends _$AppDatabase {
             ]) {
               await m.addColumn(partidaCarrera, columna);
             }
+          }
+
+          // 33: el cambio de temporada recuerda por qué paso va. Aditiva:
+          // una partida en curso arranca sin ningún verano apuntado (y si
+          // la pilló a medias, `leerVeranoPendiente` lo deduce del draft).
+          if (from < 33) {
+            await m.createTable(veranoEnCurso);
+            await m.addColumn(draftEnCurso, draftEnCurso.elegidos);
           }
         },
       );

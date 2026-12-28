@@ -314,6 +314,14 @@ Future<({SerieTorneo serie, sim.Boxscore? boxscore})> simularPartidoDeSerieTorne
   AppDatabase db,
   int serieId, {
   String? equipoUsuario,
+}) =>
+    db.transaction(() => _simularPartidoDeSerieTorneo(db, serieId,
+        equipoUsuario: equipoUsuario));
+
+Future<({SerieTorneo serie, sim.Boxscore? boxscore})> _simularPartidoDeSerieTorneo(
+  AppDatabase db,
+  int serieId, {
+  String? equipoUsuario,
 }) async {
   final serie = await (db.select(db.seriesTorneo)..where((t) => t.id.equals(serieId)))
       .getSingle();

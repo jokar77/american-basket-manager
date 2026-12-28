@@ -215,11 +215,13 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
     setState(() => _procesandoPlayoffs = true);
     final hecho = await ejecutarCambioDeTemporada(
         context, widget.db, widget.equipoUsuario);
-    if (!mounted || !hecho) return;
-
-    _campeonPlayoffsYaVisto = false;
-    await _recargarDatos(scrollearAlActual: true);
     if (!mounted) return;
+
+    if (hecho) {
+      _campeonPlayoffsYaVisto = false;
+      await _recargarDatos(scrollearAlActual: true);
+      if (!mounted) return;
+    }
     setState(() => _procesandoPlayoffs = false);
   }
 

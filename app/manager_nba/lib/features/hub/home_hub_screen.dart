@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,7 @@ import '../clasificacion/clasificacion_screen.dart';
 import '../playoffs/playoffs_screen.dart';
 import '../premios/premios_screen.dart';
 import '../roster/roster_config_screen.dart';
+import '../temporada/cambio_de_temporada.dart';
 import '../temporada/evento_narrativo_dialog.dart';
 import '../temporada/legado_screen.dart';
 import '../temporada/resumen_temporada_screen.dart';
@@ -181,6 +183,14 @@ class _Destino {
 class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   late Future<_EstadoDelHub> _estadoFuture = _cargarEstado();
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_retomarVerano());
+    });
+  }
+
   Future<_EstadoDelHub> _cargarEstado() async {
     final completa = await temporadaRegularCompleta(widget.db, widget.equipo);
     final copaSembrada = (await leerSeriesTorneo(widget.db)).isNotEmpty;
@@ -275,6 +285,19 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     // a Future") justo dentro de la notificación del RouteObserver, lo que
     // además deja el Navigator bloqueado y rompe toda la navegación
     // posterior.
+    setState(() {
+      _estadoFuture = _cargarEstado();
+    });
+    unawaited(_retomarVerano());
+  }
+
+  /// Si el cambio de temporada se quedó a medias —se cerró la app, o se
+  /// saltó al menú desde una de sus pantallas—, se retoma donde iba. El menú
+  /// no se puede usar mientras tanto: la liga está entre dos años.
+  Future<void> _retomarVerano() async {
+    final hecho =
+        await retomarCambioDeTemporada(context, widget.db, widget.equipo);
+    if (!mounted || !hecho) return;
     setState(() {
       _estadoFuture = _cargarEstado();
     });

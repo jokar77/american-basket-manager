@@ -10,6 +10,7 @@ import '../../domain/equipos_info.dart';
 import '../../domain/franquicia_repository.dart';
 import '../../domain/legado_historico_repository.dart';
 import '../../domain/modo_carrera_repository.dart';
+import '../../domain/playoffs_repository.dart';
 import '../../domain/slots_repository.dart';
 import '../../main.dart' show routeObserver;
 import '../ajustes/ajustes_screen.dart';
@@ -137,6 +138,9 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     // Las partidas de la versión anterior tienen entrenador pero no
     // contrato: se les pone uno acorde a su nivel.
     await asignarContratosQueFalten(db);
+    // Y lo que dejara a medias un cierre en mal momento.
+    await repararPlayoffs(db);
+    await asegurarRotacion(db, equipo);
     await marcarRanuraComoUsada(slot);
     if (!mounted) {
       await cerrarSlot(db);
@@ -250,6 +254,8 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     setState(() => _procesando = true);
 
     final db = abrirSlot(slot);
+    // Fuera lo que hubiera en la ranura, sea franquicia u otra carrera.
+    await nuevaFranquicia(db);
     // El Modo Carrera necesita los 676 jugadores reales de la liga: son
     // los rivales para el draft (qué equipo te ficha) y, más adelante,
     // contrato y traspasos. Forzado igual que al estrenar una franquicia:

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
@@ -5,6 +7,8 @@ import '../../domain/anuncios.dart';
 import '../../domain/draft_repository.dart';
 import '../../domain/nueva_temporada_repository.dart';
 import '../../domain/entrenadores_repository.dart';
+import '../../domain/verano_repository.dart';
+import '../../shared/estilo.dart';
 import '../mercado/agencia_libre_screen.dart';
 import '../mercado/entrenador_screen.dart';
 import '../mercado/renovaciones_screen.dart';
@@ -24,88 +28,201 @@ import 'retirados_screen.dart';
 /// estás cuando ganas el anillo y quieres seguir tirando de hilo sin volver
 /// atrás.
 ///
-/// Devuelve true si el cambio se completó (siempre, salvo que el contexto
-/// muera por el camino), para que quien llame recargue lo suyo.
+/// Cada paso queda apuntado en la base (ver verano_repository.dart): si la
+/// app se cierra a medias, se sigue por donde ibas en vez de cerrar el año
+/// otra vez. Por eso mismo sirve igual para empezarlo que para retomarlo.
+///
+/// Devuelve true si el cambio se completó. False es que se ha interrumpido:
+/// sigue pendiente, y el menú principal lo retoma.
 Future<bool> ejecutarCambioDeTemporada(
+  BuildContext context,
+  AppDatabase db,
+  String equipoUsuario,
+) =>
+    _enMarcha[db] ??= _conTelonDeFondo(context, db, equipoUsuario)
+        .whenComplete(() => _enMarcha[db] = null);
+
+/// El cambio que se está haciendo ahora mismo en cada partida, para que no
+/// haya nunca dos a la vez.
+final _enMarcha = Expando<Future<bool>>();
+
+/// Retoma el cambio de temporada que se quedara a medias. Devuelve false si
+/// no había ninguno.
+Future<bool> retomarCambioDeTemporada(
+  BuildContext context,
+  AppDatabase db,
+  String equipoUsuario,
+) async {
+  // Al saltar al menú desde una pantalla del verano, aquel recorrido está
+  // terminando de deshacerse: primero que acabe.
+  final anterior = _enMarcha[db];
+  if (anterior != null) await anterior;
+  if (await leerVeranoPendiente(db) == null || !context.mounted) return false;
+  if (ModalRoute.of(context)?.isCurrent == false) return false;
+  return ejecutarCambioDeTemporada(context, db, equipoUsuario);
+}
+
+/// Todo el verano transcurre sobre una pantalla de espera que tapa la de
+/// debajo. Entre paso y paso la liga trabaja un par de segundos, y sin esto
+/// asomaba el calendario —o el menú— con sus botones de simular activos
+/// sobre una liga a medio hacer.
+Future<bool> _conTelonDeFondo(
+  BuildContext context,
+  AppDatabase db,
+  String equipoUsuario,
+) async {
+  final navigator = Navigator.of(context);
+  final telon = PageRouteBuilder<void>(
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: Estilo.de(context).fondo,
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+    ),
+  );
+  unawaited(navigator.push(telon));
+  try {
+    return await _ejecutar(context, db, equipoUsuario);
+  } finally {
+    // Ya no está si se ha saltado al menú principal desde un paso.
+    if (telon.isActive) navigator.removeRoute(telon);
+  }
+}
+
+/// Enseña una pantalla del verano y espera a que se confirme. "Atrás" no
+/// hace nada: antes saltaba al paso siguiente, y en Renovaciones eso era
+/// perder a todos los que quedaran por firmar.
+///
+/// Devuelve false si se cerró sin confirmar.
+Future<bool> _paso(
+  BuildContext context,
+  Widget Function(VoidCallback onContinuar) pantalla,
+) async {
+  final confirmado = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (context) => PopScope(
+        canPop: false,
+        child: pantalla(() => Navigator.of(context).pop(true)),
+      ),
+    ),
+  );
+  return confirmado == true && context.mounted;
+}
+
+Future<bool> _ejecutar(
   BuildContext context,
   AppDatabase db,
   String equipoUsuario,
 ) async {
   // Cierre de año por pasos: envejecer y retiradas, luego el draft (que
   // lo juegas tú), y solo al final se genera la temporada nueva.
-  final cierre = await cerrarTemporada(db);
+  var verano = await leerVeranoPendiente(db);
+  if (verano == null) {
+    await cerrarTemporada(db);
+    verano = (await leerVeranoPendiente(db))!;
+  }
   if (!context.mounted) return false;
+
+  final cierre = verano.cierre;
+  var resumen = verano.resumen;
+  final primero = verano.paso;
+  bool toca(PasoDelVerano paso) => paso.index >= primero.index;
 
   // 1) Quién se retira (y si le retiras la camiseta).
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (context) => RetiradosScreen(
-      db: db,
-      equipoUsuario: equipoUsuario,
-      cierre: cierre,
-      onContinuar: () => Navigator.of(context).pop(),
-    ),
-  ));
-  if (!context.mounted) return false;
+  if (toca(PasoDelVerano.retirados)) {
+    if (!await _paso(
+        context,
+        (onContinuar) => RetiradosScreen(
+              db: db,
+              equipoUsuario: equipoUsuario,
+              cierre: cierre,
+              onContinuar: onContinuar,
+            ))) {
+      return false;
+    }
+    await avanzarVerano(db, PasoDelVerano.hallDeLaFama);
+    if (!context.mounted) return false;
+  }
 
   // 2) Quién entra en el Hall of Fame: solo los nuevos, no la lista entera.
-  if (cierre.nuevosEnHallDeLaFama.isNotEmpty) {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (context) => NuevosEnHallDeLaFamaScreen(
-        db: db,
-        nuevos: cierre.nuevosEnHallDeLaFama,
-        onContinuar: () => Navigator.of(context).pop(),
-      ),
-    ));
+  if (toca(PasoDelVerano.hallDeLaFama)) {
+    if (cierre.nuevosEnHallDeLaFama.isNotEmpty &&
+        !await _paso(
+            context,
+            (onContinuar) => NuevosEnHallDeLaFamaScreen(
+                  db: db,
+                  nuevos: cierre.nuevosEnHallDeLaFama,
+                  onContinuar: onContinuar,
+                ))) {
+      return false;
+    }
+    await avanzarVerano(db, PasoDelVerano.camisetas);
     if (!context.mounted) return false;
   }
 
   // 2b) Y qué camisetas ha colgado la liga este verano. Mismo trato que el
   // Hall of Fame: es un honor que pasaba en silencio y solo se descubría
   // meses después, entrando en Legado por tu cuenta.
-  if (cierre.nuevasCamisetasRetiradas.isNotEmpty) {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (context) => CamisetasNuevasScreen(
-        nuevas: cierre.nuevasCamisetasRetiradas,
-        onContinuar: () => Navigator.of(context).pop(),
-      ),
-    ));
+  if (toca(PasoDelVerano.camisetas)) {
+    if (cierre.nuevasCamisetasRetiradas.isNotEmpty &&
+        !await _paso(
+            context,
+            (onContinuar) => CamisetasNuevasScreen(
+                  nuevas: cierre.nuevasCamisetasRetiradas,
+                  onContinuar: onContinuar,
+                ))) {
+      return false;
+    }
+    await avanzarVerano(db, PasoDelVerano.patrocinadores);
     if (!context.mounted) return false;
   }
 
   // 2c) Los patrocinadores de la temporada nueva. Van ANTES de las
   // renovaciones y de la agencia libre a propósito: el margen que dan ya
   // tiene que estar puesto cuando llegues a decidir en qué te lo gastas.
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (context) => PatrocinadoresScreen(
-      db: db,
-      equipoUsuario: equipoUsuario,
-      onContinuar: () => Navigator.of(context).pop(),
-    ),
-  ));
-  if (!context.mounted) return false;
+  if (toca(PasoDelVerano.patrocinadores)) {
+    if (!await _paso(
+        context,
+        (onContinuar) => PatrocinadoresScreen(
+              db: db,
+              equipoUsuario: equipoUsuario,
+              onContinuar: onContinuar,
+            ))) {
+      return false;
+    }
+    await avanzarVerano(db, PasoDelVerano.renovaciones);
+    if (!context.mounted) return false;
+  }
 
   // 3) Renovaciones de los contratos que se acaban.
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (context) => RenovacionesScreen(
-      db: db,
-      equipoUsuario: equipoUsuario,
-      onContinuar: () => Navigator.of(context).pop(),
-    ),
-  ));
-  if (!context.mounted) return false;
+  if (toca(PasoDelVerano.renovaciones)) {
+    if (!await _paso(
+        context,
+        (onContinuar) => RenovacionesScreen(
+              db: db,
+              equipoUsuario: equipoUsuario,
+              onContinuar: onContinuar,
+            ))) {
+      return false;
+    }
+    await avanzarVerano(db, PasoDelVerano.draft);
+    if (!context.mounted) return false;
+  }
 
-  // 4) El draft.
-  final rookies = await Navigator.of(context).push<List<RookieElegido>>(
-        MaterialPageRoute(
-          builder: (context) =>
-              DraftScreen(db: db, equipoUsuario: equipoUsuario),
-        ),
-      ) ??
-      const <RookieElegido>[];
-  if (!context.mounted) return false;
-
-  final resumen = await finalizarPretemporada(db, cierre, rookies);
-  if (!context.mounted) return false;
+  // 4) El draft, y con él resuelto se genera la temporada nueva.
+  if (toca(PasoDelVerano.draft)) {
+    final rookies = await Navigator.of(context).push<List<RookieElegido>>(
+      MaterialPageRoute(
+        builder: (context) => DraftScreen(db: db, equipoUsuario: equipoUsuario),
+      ),
+    );
+    if (rookies == null || !context.mounted) return false;
+    resumen = await finalizarPretemporada(db, cierre, rookies);
+    if (!context.mounted) return false;
+  }
 
   // 4.5) El banquillo, ANTES que la agencia libre de jugadores. Si tu
   // entrenador se retiró o se le acabó el contrato, lo primero que hay que
@@ -114,43 +231,55 @@ Future<bool> ejecutarCambioDeTemporada(
   // sale de la misma masa salarial que los fichajes — saber lo que te
   // cuesta el banquillo antes de repartir el resto es el orden que tiene
   // sentido.
-  final sinEntrenador = await leerEntrenadorDe(db, equipoUsuario) == null;
-  if (!context.mounted) return false;
-  if (sinEntrenador) {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (context) => EntrenadorScreen(
-        db: db,
-        equipoUsuario: equipoUsuario,
-        onContinuar: () => Navigator.of(context).pop(),
-      ),
-    ));
+  if (toca(PasoDelVerano.entrenador)) {
+    final sinEntrenador = await leerEntrenadorDe(db, equipoUsuario) == null;
+    if (!context.mounted) return false;
+    if (sinEntrenador &&
+        !await _paso(
+            context,
+            (onContinuar) => EntrenadorScreen(
+                  db: db,
+                  equipoUsuario: equipoUsuario,
+                  conVolver: false,
+                  onContinuar: onContinuar,
+                ))) {
+      return false;
+    }
+    await avanzarVerano(db, PasoDelVerano.agenciaLibre);
     if (!context.mounted) return false;
   }
 
   // 5) Agencia libre: obligatorio dejar la plantilla lista para jugar. Es
   // TU ventana de mercado: hasta que no sales de aquí, los otros 29 no
   // pueden llevarse a los agentes libres de nivel.
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (context) => AgenciaLibreScreen(
-      db: db,
-      equipoUsuario: equipoUsuario,
-      onContinuar: () => Navigator.of(context).pop(),
-    ),
-  ));
-  await cerrarVentanaDeAgenciaLibre(db,
-      equipoUsuario: equipoUsuario,
-      temporadaCerrada: cierre.temporadaCerrada,
-      claseDelDraft: cierre.anioDraft);
-  if (!context.mounted) return false;
+  if (toca(PasoDelVerano.agenciaLibre)) {
+    if (!await _paso(
+        context,
+        (onContinuar) => AgenciaLibreScreen(
+              db: db,
+              equipoUsuario: equipoUsuario,
+              onContinuar: onContinuar,
+            ))) {
+      return false;
+    }
+    await cerrarVentanaDeAgenciaLibre(db,
+        equipoUsuario: equipoUsuario,
+        temporadaCerrada: cierre.temporadaCerrada,
+        claseDelDraft: cierre.anioDraft);
+    if (!context.mounted) return false;
+  }
 
   // 6) Cómo queda tu plantilla de cara al año nuevo.
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (context) => PretemporadaScreen(
-      resumen: resumen,
-      equipoUsuario: equipoUsuario,
-      onContinuar: () => Navigator.of(context).pop(),
-    ),
-  ));
+  if (!await _paso(
+      context,
+      (onContinuar) => PretemporadaScreen(
+            resumen: resumen!,
+            equipoUsuario: equipoUsuario,
+            onContinuar: onContinuar,
+          ))) {
+    return false;
+  }
+  await terminarVerano(db);
 
   // 7) Y el anuncio de la versión gratuita, aquí y en ningún otro sitio
   // del juego.
