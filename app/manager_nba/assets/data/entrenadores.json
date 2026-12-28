@@ -1,7 +1,7 @@
 [
  {
   "nombre_ficticio": "Stive Kerr",
-  "nombre_real": "Steve Kerr",
+  "nombre_real": "J-f900fe94",
   "equipo": "GSW",
   "edad": 60,
   "atr_ataque": 94,
@@ -13,7 +13,7 @@
  },
  {
   "nombre_ficticio": "Erek Spoelstro",
-  "nombre_real": "Erik Spoelstra",
+  "nombre_real": "J-32f8d429",
   "equipo": "MIA",
   "edad": 55,
   "atr_ataque": 86,
@@ -25,7 +25,7 @@
  },
  {
   "nombre_ficticio": "Rick Carlysle",
-  "nombre_real": "Rick Carlisle",
+  "nombre_real": "J-f96ae0f3",
   "equipo": "IND",
   "edad": 66,
   "atr_ataque": 92,
@@ -37,7 +37,7 @@
  },
  {
   "nombre_ficticio": "Joe Mazzola",
-  "nombre_real": "Joe Mazzulla",
+  "nombre_real": "J-751234d5",
   "equipo": "BOS",
   "edad": 37,
   "atr_ataque": 89,
@@ -49,7 +49,7 @@
  },
  {
   "nombre_ficticio": "Mark Daigneau",
-  "nombre_real": "Mark Daigneault",
+  "nombre_real": "J-f02b1cdc",
   "equipo": "OKC",
   "edad": 41,
   "atr_ataque": 84,
@@ -61,7 +61,7 @@
  },
  {
   "nombre_ficticio": "Tyronne Lu",
-  "nombre_real": "Tyronn Lue",
+  "nombre_real": "J-a8223ac1",
   "equipo": "LAC",
   "edad": 48,
   "atr_ataque": 88,
@@ -73,7 +73,7 @@
  },
  {
   "nombre_ficticio": "Imo Udaka",
-  "nombre_real": "Ime Udoka",
+  "nombre_real": "J-4a43282c",
   "equipo": "HOU",
   "edad": 48,
   "atr_ataque": 78,
@@ -85,7 +85,7 @@
  },
  {
   "nombre_ficticio": "Cris Finck",
-  "nombre_real": "Chris Finch",
+  "nombre_real": "J-711b8f5a",
   "equipo": "MIN",
   "edad": 56,
   "atr_ataque": 86,
@@ -97,7 +97,7 @@
  },
  {
   "nombre_ficticio": "Kenny Atkynson",
-  "nombre_real": "Kenny Atkinson",
+  "nombre_real": "J-65ebe48f",
   "equipo": "CLE",
   "edad": 58,
   "atr_ataque": 84,
@@ -109,7 +109,7 @@
  },
  {
   "nombre_ficticio": "Nick Nurss",
-  "nombre_real": "Nick Nurse",
+  "nombre_real": "J-fd20ff5b",
   "equipo": "PHI",
   "edad": 58,
   "atr_ataque": 80,
@@ -121,7 +121,7 @@
  },
  {
   "nombre_ficticio": "Quin Snyde",
-  "nombre_real": "Quin Snyder",
+  "nombre_real": "J-547658ff",
   "equipo": "ATL",
   "edad": 59,
   "atr_ataque": 83,
@@ -133,7 +133,7 @@
  },
  {
   "nombre_ficticio": "Mike Browne",
-  "nombre_real": "Mike Brown",
+  "nombre_real": "J-c3b4d199",
   "equipo": "NYK",
   "edad": 55,
   "atr_ataque": 76,
@@ -145,7 +145,7 @@
  },
  {
   "nombre_ficticio": "JB Bickerstoff",
-  "nombre_real": "JB Bickerstaff",
+  "nombre_real": "J-6b542231",
   "equipo": "DET",
   "edad": 46,
   "atr_ataque": 72,
@@ -157,7 +157,7 @@
  },
  {
   "nombre_ficticio": "Jason Kydd",
-  "nombre_real": "Jason Kidd",
+  "nombre_real": "J-a4fcb0d0",
   "equipo": "DAL",
   "edad": 52,
   "atr_ataque": 74,
@@ -169,7 +169,7 @@
  },
  {
   "nombre_ficticio": "Jamahl Moslee",
-  "nombre_real": "Jamahl Mosley",
+  "nombre_real": "J-6f38b57f",
   "equipo": "ORL",
   "edad": 47,
   "atr_ataque": 70,
@@ -181,7 +181,7 @@
  },
  {
   "nombre_ficticio": "David Adelmon",
-  "nombre_real": "David Adelman",
+  "nombre_real": "J-a1b5440b",
   "equipo": "DEN",
   "edad": 44,
   "atr_ataque": 80,
@@ -193,7 +193,7 @@
  },
  {
   "nombre_ficticio": "JJ Redich",
-  "nombre_real": "JJ Redick",
+  "nombre_real": "J-179a0b2d",
   "equipo": "LAL",
   "edad": 41,
   "atr_ataque": 80,
@@ -205,7 +205,7 @@
  },
  {
   "nombre_ficticio": "Doc Rivars",
-  "nombre_real": "Doc Rivers",
+  "nombre_real": "J-09219a56",
   "equipo": "MIL",
   "edad": 64,
   "atr_ataque": 74,
@@ -217,7 +217,7 @@
  },
  {
   "nombre_ficticio": "Will Hardey",
-  "nombre_real": "Will Hardy",
+  "nombre_real": "J-99f51b77",
   "equipo": "UTA",
   "edad": 37,
   "atr_ataque": 74,
@@ -229,7 +229,7 @@
  },
  {
   "nombre_ficticio": "Chauncey Billaps",
-  "nombre_real": "Chauncey Billups",
+  "nombre_real": "J-69f03dd2",
   "equipo": "POR",
   "edad": 49,
   "atr_ataque": 68,
@@ -241,7 +241,7 @@
  },
  {
   "nombre_ficticio": "Billy Donavan",
-  "nombre_real": "Billy Donovan",
+  "nombre_real": "J-c2e4070e",
   "equipo": "CHI",
   "edad": 60,
   "atr_ataque": 73,
@@ -253,7 +253,7 @@
  },
  {
   "nombre_ficticio": "Jordi Fernándes",
-  "nombre_real": "Jordi Fernandez",
+  "nombre_real": "J-3c5d6924",
   "equipo": "BRK",
   "edad": 43,
   "atr_ataque": 68,
@@ -265,7 +265,7 @@
  },
  {
   "nombre_ficticio": "Charles Leigh",
-  "nombre_real": "Charles Lee",
+  "nombre_real": "J-4ad36ec7",
   "equipo": "CHO",
   "edad": 41,
   "atr_ataque": 68,
@@ -277,7 +277,7 @@
  },
  {
   "nombre_ficticio": "Darko Rajkovic",
-  "nombre_real": "Darko Rajakovic",
+  "nombre_real": "J-2b70291a",
   "equipo": "TOR",
   "edad": 47,
   "atr_ataque": 72,
@@ -289,7 +289,7 @@
  },
  {
   "nombre_ficticio": "Willie Greene",
-  "nombre_real": "Willie Green",
+  "nombre_real": "J-f8236aca",
   "equipo": "NOP",
   "edad": 44,
   "atr_ataque": 70,
@@ -301,7 +301,7 @@
  },
  {
   "nombre_ficticio": "Mitch Jonson",
-  "nombre_real": "Mitch Johnson",
+  "nombre_real": "J-380c4905",
   "equipo": "SAS",
   "edad": 39,
   "atr_ataque": 64,
@@ -313,7 +313,7 @@
  },
  {
   "nombre_ficticio": "Tuomas Iisala",
-  "nombre_real": "Tuomas Iisalo",
+  "nombre_real": "J-4231faf9",
   "equipo": "MEM",
   "edad": 43,
   "atr_ataque": 70,
@@ -325,7 +325,7 @@
  },
  {
   "nombre_ficticio": "Adam Capron",
-  "nombre_real": "Adam Caporn",
+  "nombre_real": "J-fcf4bbf3",
   "equipo": "WAS",
   "edad": 44,
   "atr_ataque": 60,
@@ -337,7 +337,7 @@
  },
  {
   "nombre_ficticio": "Mike Woodsen",
-  "nombre_real": "Mike Woodson",
+  "nombre_real": "J-7103602a",
   "equipo": "SAC",
   "edad": 68,
   "atr_ataque": 68,
@@ -349,7 +349,7 @@
  },
  {
   "nombre_ficticio": "Jordan Otte",
-  "nombre_real": "Jordan Ott",
+  "nombre_real": "J-92d1df18",
   "equipo": "PHO",
   "edad": 41,
   "atr_ataque": 64,
@@ -361,7 +361,7 @@
  },
  {
   "nombre_ficticio": "Tom Thibodeaux",
-  "nombre_real": "Tom Thibodeau",
+  "nombre_real": "J-8e74327c",
   "equipo": "FA",
   "edad": 68,
   "atr_ataque": 70,
@@ -373,7 +373,7 @@
  },
  {
   "nombre_ficticio": "Michael Malony",
-  "nombre_real": "Michael Malone",
+  "nombre_real": "J-fd4e0b9c",
   "equipo": "FA",
   "edad": 54,
   "atr_ataque": 78,
@@ -385,7 +385,7 @@
  },
  {
   "nombre_ficticio": "Mike Budenholzar",
-  "nombre_real": "Mike Budenholzer",
+  "nombre_real": "J-e5d06fbd",
   "equipo": "FA",
   "edad": 56,
   "atr_ataque": 80,
@@ -397,7 +397,7 @@
  },
  {
   "nombre_ficticio": "Taylor Jenkyns",
-  "nombre_real": "Taylor Jenkins",
+  "nombre_real": "J-64c036b4",
   "equipo": "FA",
   "edad": 41,
   "atr_ataque": 76,
@@ -409,7 +409,7 @@
  },
  {
   "nombre_ficticio": "Frank Vogal",
-  "nombre_real": "Frank Vogel",
+  "nombre_real": "J-4a80c044",
   "equipo": "FA",
   "edad": 52,
   "atr_ataque": 66,
@@ -421,7 +421,7 @@
  },
  {
   "nombre_ficticio": "Monty Willams",
-  "nombre_real": "Monty Williams",
+  "nombre_real": "J-24680c3c",
   "equipo": "FA",
   "edad": 54,
   "atr_ataque": 74,
@@ -433,7 +433,7 @@
  },
  {
   "nombre_ficticio": "Steve Clifferd",
-  "nombre_real": "Steve Clifford",
+  "nombre_real": "J-4c7482f1",
   "equipo": "FA",
   "edad": 64,
   "atr_ataque": 64,
@@ -445,7 +445,7 @@
  },
  {
   "nombre_ficticio": "Terry Stots",
-  "nombre_real": "Terry Stotts",
+  "nombre_real": "J-ed4495b4",
   "equipo": "FA",
   "edad": 68,
   "atr_ataque": 76,
@@ -457,7 +457,7 @@
  },
  {
   "nombre_ficticio": "Nate McMillon",
-  "nombre_real": "Nate McMillan",
+  "nombre_real": "J-fcd75212",
   "equipo": "FA",
   "edad": 61,
   "atr_ataque": 64,
@@ -469,7 +469,7 @@
  },
  {
   "nombre_ficticio": "Jacque Vaugh",
-  "nombre_real": "Jacque Vaughn",
+  "nombre_real": "J-789bfee5",
   "equipo": "FA",
   "edad": 51,
   "atr_ataque": 62,
@@ -697,7 +697,7 @@
  },
  {
   "nombre_ficticio": "Brian Keef",
-  "nombre_real": "Brian Keefe",
+  "nombre_real": "J-82a9d0af",
   "equipo": "FA",
   "edad": 45,
   "atr_ataque": 62,
@@ -709,7 +709,7 @@
  },
  {
   "nombre_ficticio": "Doug Christy",
-  "nombre_real": "Doug Christie",
+  "nombre_real": "J-877c4beb",
   "equipo": "FA",
   "edad": 55,
   "atr_ataque": 62,

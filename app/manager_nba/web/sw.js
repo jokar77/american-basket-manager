@@ -1,4 +1,4 @@
-// Service worker de Manager NBA.
+// Service worker de American Basket Manager.
 //
 // Está escrito a mano y no generado por Flutter a propósito: en la versión
 // que usa el proyecto, `flutter build web` deja un `flutter_service_worker.js`

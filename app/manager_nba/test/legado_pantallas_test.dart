@@ -27,7 +27,7 @@ void main() {
     // (ver la nota en carrera_jugador_screen_test.dart): dentro de un
     // reloj de mentira, una lectura de asset que no se ha resuelto puede
     // quedarse colgada sin más pump() que la haga avanzar.
-    await datosRealesDe('LeBron James');
+    await datosRealesDe('J-7a070211');
   });
 
   tearDown(() => db.close());

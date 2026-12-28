@@ -6005,6 +6005,22 @@ Franquicia y siempre activos.
 - Va dentro del JSON del boxscore, sin tocar la base de datos. En los
   partidos guardados de antes no sale.
 
+## Nombre nuevo y sin nombres reales de jugadores en activo
+
+- El juego se llama **American Basket Manager** ("Basket Manager" en el
+  icono). En pantalla ya no se dice NBA: es la liga, las Finales y la Copa.
+  La dirección web y los nombres internos del código no cambian: moverlos
+  dejaría a la gente sin su partida.
+- Los que están en activo no llevan su nombre real en ningún fichero del
+  juego, sino un código que se calcula de él (`codigoDe`). La columna y el
+  campo se siguen llamando `nombre_real`. Las partidas de antes se
+  convierten al abrirlas (esquema 35).
+- **Cuando alguien cambia de equipo de verdad:**
+  `python3 tool/jugador.py "Nombre Apellido" --equipo MIA`. La lista de
+  códigos y nombres no está en este repositorio, que es público.
+- Las leyendas (camisetas, Hall of Fame, líderes) siguen con su nombre, por
+  decisión del usuario.
+
 ## Ideas acordadas para más adelante
 
 - **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo

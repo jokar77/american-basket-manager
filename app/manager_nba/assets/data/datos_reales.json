@@ -1,2502 +1,2502 @@
 {
-  "A.J. Green": {
-    "anios_contrato": 4,
-    "dorsal": 20,
-    "equipo": "MIL",
-    "salario": 10044644
-  },
-  "AJ Johnson": {
-    "anios_contrato": 2,
-    "salario": 3237120
-  },
-  "Aaron Gordon": {
+  "J-024e2dd2": {
     "anios_contrato": 3,
-    "dorsal": 32,
-    "equipo": "DEN",
-    "salario": 33658037
-  },
-  "Aaron Nesmith": {
-    "anios_contrato": 3,
-    "dorsal": 23,
-    "equipo": "IND",
-    "salario": 11000000
-  },
-  "Aaron Wiggins": {
-    "anios_contrato": 3,
-    "equipo": "ATL",
-    "salario": 9224300
-  },
-  "Ace Bailey": {
-    "anios_contrato": 3,
-    "dorsal": 19,
-    "equipo": "UTA",
-    "salario": 9523080
-  },
-  "Adem Bona": {
-    "anios_contrato": 2,
-    "dorsal": 30,
-    "equipo": "PHI",
-    "salario": 2296271
-  },
-  "Adou Thiero": {
-    "anios_contrato": 2,
-    "dorsal": 1,
-    "equipo": "LAL",
-    "salario": 2150917
-  },
-  "Ajay Mitchell": {
-    "anios_contrato": 2,
-    "dorsal": 25,
-    "equipo": "OKC",
-    "salario": 2850000
-  },
-  "Al Horford": {
-    "anios_contrato": 2,
-    "dorsal": 20,
-    "equipo": "GSW",
-    "salario": 6822000
-  },
-  "Alex Caruso": {
-    "anios_contrato": 3,
-    "dorsal": 9,
-    "equipo": "OKC",
-    "salario": 19550160
-  },
-  "Alex Morales": {
-    "dorsal": 30,
-    "equipo": "ORL"
-  },
-  "Alex Sarr": {
-    "anios_contrato": 2,
-    "dorsal": 20,
-    "equipo": "WAS",
-    "salario": 12370680
-  },
-  "Alijah Martin": {
-    "anios_contrato": 2,
-    "dorsal": 55,
-    "equipo": "TOR",
-    "salario": 2185116
-  },
-  "Alperen Şengün": {
-    "anios_contrato": 4,
-    "dorsal": 28,
-    "equipo": "HOU",
-    "salario": 35642202
-  },
-  "Amari Williams": {
-    "dorsal": 77,
-    "equipo": "BOS"
-  },
-  "Amen Thompson": {
-    "anios_contrato": 1,
-    "dorsal": 1,
-    "equipo": "HOU",
-    "salario": 12258609
-  },
-  "Andre Drummond": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "NYK",
-    "salario": 2449421
-  },
-  "Andre Jackson Jr.": {
-    "anios_contrato": 1,
-    "salario": 2406205
-  },
-  "Andrew Nembhard": {
-    "anios_contrato": 2,
-    "dorsal": 2,
-    "equipo": "IND",
-    "salario": 19550160
-  },
-  "Andrew Wiggins": {
-    "anios_contrato": 3,
-    "dorsal": 22,
-    "equipo": "MIA",
-    "salario": 30169644
-  },
-  "Anfernee Simons": {
-    "anios_contrato": 2,
-    "dorsal": 5,
-    "equipo": "PHI",
-    "salario": 6000000
-  },
-  "Anthony Black": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "ORL",
-    "salario": 10106316
-  },
-  "Anthony Davis": {
-    "anios_contrato": 2,
-    "dorsal": 23,
-    "equipo": "WAS",
-    "salario": 58456566
-  },
-  "Anthony Edwards": {
-    "anios_contrato": 3,
-    "dorsal": 5,
-    "equipo": "MIN",
-    "salario": 48924624
-  },
-  "Ariel Hukporti": {
-    "anios_contrato": 1,
-    "dorsal": 55,
-    "equipo": "PHI",
-    "salario": 3400000
-  },
-  "Asa Newell": {
-    "anios_contrato": 3,
-    "dorsal": 14,
-    "equipo": "ATL",
-    "salario": 3399480
-  },
-  "Ausar Thompson": {
-    "anios_contrato": 1,
-    "dorsal": 9,
-    "equipo": "DET",
-    "salario": 11117925
-  },
-  "Austin Reaves": {
-    "anios_contrato": 4,
-    "dorsal": 15,
-    "equipo": "LAL",
-    "salario": 41240250
-  },
-  "Ayo Dosunmu": {
-    "anios_contrato": 5,
-    "dorsal": 13,
-    "equipo": "MIN",
-    "salario": 19310345
-  },
-  "Bam Adebayo": {
-    "anios_contrato": 3,
-    "dorsal": 13,
-    "equipo": "MIA",
-    "salario": 49800000
-  },
-  "Baylor Scheierman": {
-    "anios_contrato": 2,
-    "dorsal": 55,
-    "equipo": "BOS",
-    "salario": 2744040
-  },
-  "Ben Saraf": {
-    "anios_contrato": 3,
-    "dorsal": 77,
-    "equipo": "BRK",
-    "salario": 3028560
-  },
-  "Ben Sheppard": {
-    "anios_contrato": 1,
-    "dorsal": 26,
-    "equipo": "IND",
-    "salario": 5031669
-  },
-  "Bilal Coulibaly": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "WAS",
-    "salario": 9240012
-  },
-  "Blake Hinson": {
-    "dorsal": 25,
-    "equipo": "UTA"
-  },
-  "Bobby Portis": {
-    "anios_contrato": 2,
-    "equipo": "MIA",
-    "salario": 14521414
-  },
-  "Bogdan Bogdanović": {
-    "anios_contrato": 1,
-    "dorsal": 31,
-    "equipo": "HOU",
-    "salario": 2449421
-  },
-  "Bones Hyland": {
-    "anios_contrato": 1,
-    "dorsal": 8,
-    "equipo": "MIN",
-    "salario": 2845883
-  },
-  "Bradley Beal": {
-    "anios_contrato": 4,
-    "salario": 25004710
-  },
-  "Branden Carlson": {
-    "anios_contrato": 1,
-    "dorsal": 10,
-    "equipo": "POR",
-    "salario": 2449421
-  },
-  "Brandin Podziemski": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "GSW",
-    "salario": 5679459
-  },
-  "Brandon Clarke": {
-    "anios_contrato": 1,
-    "salario": 12500000
-  },
-  "Brandon Ingram": {
-    "anios_contrato": 2,
-    "dorsal": 3,
-    "equipo": "LAC",
-    "salario": 40000000
-  },
-  "Brandon Miller": {
-    "anios_contrato": 1,
-    "dorsal": 24,
+    "dorsal": 11,
     "equipo": "CHO",
-    "salario": 15104626
-  },
-  "Brice Sensabaugh": {
-    "anios_contrato": 1,
-    "dorsal": 28,
-    "equipo": "UTA",
-    "salario": 4862237
-  },
-  "Bronny James": {
-    "anios_contrato": 2,
-    "dorsal": 9,
-    "equipo": "LAL",
-    "salario": 2296271
-  },
-  "Brook Lopez": {
-    "anios_contrato": 1,
-    "dorsal": 11,
-    "equipo": "LAC",
-    "salario": 9187500
-  },
-  "Brooks Barnhizer": {
-    "dorsal": 23,
-    "equipo": "OKC"
-  },
-  "Bryce McGowens": {
-    "anios_contrato": 2,
-    "dorsal": 11,
-    "equipo": "NOP",
-    "salario": 2584539
-  },
-  "Bub Carrington": {
-    "anios_contrato": 2,
-    "dorsal": 7,
-    "equipo": "WAS",
-    "salario": 4900560
-  },
-  "Buddy Hield": {
-    "anios_contrato": 2,
-    "dorsal": 8,
-    "equipo": "ATL",
-    "salario": 9658536
-  },
-  "CJ McCollum": {
-    "anios_contrato": 1,
-    "salario": 21000000
-  },
-  "Cade Cunningham": {
-    "anios_contrato": 4,
-    "dorsal": 2,
-    "equipo": "DET",
-    "salario": 50105628
-  },
-  "Caleb Love": {
-    "dorsal": 9,
-    "equipo": "PHI"
-  },
-  "Caleb Martin": {
-    "anios_contrato": 2,
-    "dorsal": 16,
-    "equipo": "DAL",
-    "salario": 10001493
-  },
-  "Cam Christie": {
-    "anios_contrato": 2,
-    "salario": 2296271
-  },
-  "Cam Spencer": {
-    "anios_contrato": 3,
-    "dorsal": 24,
-    "equipo": "MEM",
     "salario": 2411090
   },
-  "Cam Whitmore": {
-    "anios_contrato": 1,
-    "dorsal": 1,
-    "equipo": "WAS",
-    "salario": 5458310
-  },
-  "Cameron Johnson": {
-    "anios_contrato": 1,
-    "dorsal": 23,
-    "equipo": "DEN",
-    "salario": 23062500
-  },
-  "Caris LeVert": {
-    "anios_contrato": 1,
-    "dorsal": 12,
-    "equipo": "MIL",
-    "salario": 14809200
-  },
-  "Carter Bryant": {
-    "anios_contrato": 3,
-    "dorsal": 11,
-    "equipo": "SAS",
-    "salario": 5145360
-  },
-  "Cason Wallace": {
-    "anios_contrato": 1,
-    "dorsal": 22,
-    "equipo": "OKC",
-    "salario": 7420806
-  },
-  "Cedric Coward": {
-    "anios_contrato": 3,
-    "dorsal": 23,
-    "equipo": "MEM",
-    "salario": 6001080
-  },
-  "Chaney Johnson": {
-    "dorsal": 31,
-    "equipo": "BRK"
-  },
-  "Charles Bassey": {
-    "anios_contrato": 1,
-    "dorsal": 28,
-    "equipo": "GSW",
-    "salario": 2449421
-  },
-  "Chaz Lanier": {
-    "anios_contrato": 3,
-    "dorsal": 20,
-    "equipo": "DET",
-    "salario": 2150917
-  },
-  "Chet Holmgren": {
-    "anios_contrato": 5,
-    "dorsal": 7,
-    "equipo": "OKC",
-    "salario": 41500000
-  },
-  "Chris Mañon": {
-    "dorsal": 30,
-    "equipo": "LAL"
-  },
-  "Chris Youngblood": {
-    "dorsal": 11,
-    "equipo": "POR"
-  },
-  "Christian Braun": {
-    "anios_contrato": 5,
-    "dorsal": 0,
-    "equipo": "DEN",
-    "salario": 21551726
-  },
-  "Christian Koloko": {
-    "anios_contrato": 1,
-    "equipo": "NOP",
-    "salario": 2625627
-  },
-  "Chucky Hepburn": {
-    "dorsal": 24,
-    "equipo": "TOR"
-  },
-  "Clint Capela": {
-    "anios_contrato": 2,
-    "dorsal": 30,
-    "equipo": "HOU",
-    "salario": 7035000
-  },
-  "Coby White": {
-    "anios_contrato": 3,
-    "dorsal": 3,
-    "equipo": "CHO",
-    "salario": 22839506
-  },
-  "Cody Williams": {
-    "anios_contrato": 2,
-    "dorsal": 5,
-    "equipo": "UTA",
-    "salario": 6015600
-  },
-  "Cole Anthony": {
-    "anios_contrato": 2,
-    "salario": 3700000
-  },
-  "Colin Castleton": {
-    "dorsal": 14,
-    "equipo": "ORL"
-  },
-  "Collin Gillespie": {
-    "anios_contrato": 4,
-    "dorsal": 12,
-    "equipo": "PHO",
-    "salario": 10714286
-  },
-  "Collin Murray-Boyles": {
-    "anios_contrato": 3,
-    "dorsal": 30,
-    "equipo": "TOR",
-    "salario": 6649560
-  },
-  "Collin Sexton": {
-    "anios_contrato": 2,
-    "dorsal": 10,
-    "equipo": "LAL",
-    "salario": 9366000
-  },
-  "Cooper Flagg": {
-    "anios_contrato": 3,
-    "dorsal": 32,
-    "equipo": "DAL",
-    "salario": 14517480
-  },
-  "Corey Kispert": {
-    "anios_contrato": 3,
-    "dorsal": 24,
-    "equipo": "ATL",
-    "salario": 13975000
-  },
-  "Cormac Ryan": {
-    "dorsal": 30,
-    "equipo": "MIL"
-  },
-  "Craig Porter Jr.": {
-    "anios_contrato": 1,
-    "dorsal": 9,
-    "equipo": "CLE",
-    "salario": 2406205
-  },
-  "D'Angelo Russell": {
-    "anios_contrato": 1,
-    "equipo": "MEM",
-    "salario": 5969250
-  },
-  "DaRon Holmes": {
-    "anios_contrato": 2,
-    "dorsal": 14,
-    "equipo": "DEN",
-    "salario": 3372120
-  },
-  "Daeqwon Plowden": {
-    "anios_contrato": 2,
-    "dorsal": 29,
-    "equipo": "SAC",
-    "salario": 2449421
-  },
-  "Dalton Knecht": {
-    "anios_contrato": 2,
-    "dorsal": 4,
-    "equipo": "LAL",
-    "salario": 4201080
-  },
-  "Daniel Gafford": {
-    "anios_contrato": 3,
-    "dorsal": 21,
-    "equipo": "DAL",
-    "salario": 17263584
-  },
-  "Daniss Jenkins": {
-    "anios_contrato": 1,
-    "dorsal": 24,
-    "equipo": "DET",
-    "salario": 4000000
-  },
-  "Danny Wolf": {
-    "anios_contrato": 3,
-    "dorsal": 2,
-    "equipo": "BRK",
-    "salario": 2941440
-  },
-  "Darius Garland": {
-    "anios_contrato": 2,
-    "dorsal": 10,
-    "equipo": "LAC",
-    "salario": 42166510
-  },
-  "David Jones García": {
-    "dorsal": 25,
-    "equipo": "SAS"
-  },
-  "Davion Mitchell": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "MIA",
-    "salario": 12400000
-  },
-  "Day'Ron Sharpe": {
-    "anios_contrato": 2,
-    "dorsal": 20,
-    "equipo": "BRK",
-    "salario": 10000000
-  },
-  "De'Aaron Fox": {
-    "anios_contrato": 4,
-    "dorsal": 4,
-    "equipo": "SAS",
-    "salario": 49800000
-  },
-  "De'Andre Hunter": {
-    "anios_contrato": 1,
-    "dorsal": 15,
-    "equipo": "SAC",
-    "salario": 24910714
-  },
-  "De'Anthony Melton": {
-    "anios_contrato": 1,
-    "salario": 3451779
-  },
-  "DeAndre Jordan": {
-    "anios_contrato": 2,
-    "dorsal": 6,
-    "equipo": "NOP",
-    "salario": 3876529
-  },
-  "Dean Wade": {
-    "anios_contrato": 4,
-    "dorsal": 45,
-    "equipo": "PHI",
-    "salario": 9000000
-  },
-  "Deandre Ayton": {
-    "anios_contrato": 1,
-    "dorsal": 8,
-    "equipo": "WAS",
-    "salario": 8104000
-  },
-  "Dejounte Murray": {
-    "anios_contrato": 2,
-    "dorsal": 5,
-    "equipo": "NOP",
-    "salario": 32785071
-  },
-  "Deni Avdija": {
-    "anios_contrato": 2,
-    "dorsal": 8,
-    "equipo": "POR",
-    "salario": 13125000
-  },
-  "Dennis Schröder": {
-    "anios_contrato": 2,
-    "dorsal": 8,
-    "equipo": "CLE",
-    "salario": 14809200
-  },
-  "Dereck Lively II": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "DAL",
-    "salario": 7239131
-  },
-  "Derik Queen": {
-    "anios_contrato": 3,
-    "dorsal": 22,
-    "equipo": "NOP",
-    "salario": 5416080
-  },
-  "Derrick Jones Jr.": {
-    "anios_contrato": 1,
-    "dorsal": 5,
-    "equipo": "LAC",
-    "salario": 10476190
-  },
-  "Derrick White": {
-    "anios_contrato": 3,
-    "dorsal": 9,
-    "equipo": "BOS",
-    "salario": 30348000
-  },
-  "Desmond Bane": {
-    "anios_contrato": 3,
-    "dorsal": 3,
-    "equipo": "ORL",
-    "salario": 39446090
-  },
-  "Devin Booker": {
-    "anios_contrato": 4,
-    "dorsal": 15,
-    "equipo": "PHO",
-    "salario": 57078728
-  },
-  "Devin Carter": {
-    "anios_contrato": 2,
-    "equipo": "ATL",
-    "salario": 5158080
-  },
-  "Devin Vassell": {
-    "anios_contrato": 3,
-    "dorsal": 24,
-    "equipo": "SAS",
-    "salario": 27000000
-  },
-  "Dillon Brooks": {
-    "anios_contrato": 1,
-    "dorsal": 3,
-    "equipo": "PHO",
-    "salario": 19992727
-  },
-  "Domantas Sabonis": {
-    "anios_contrato": 2,
-    "dorsal": 11,
-    "equipo": "SAC",
-    "salario": 45472000
-  },
-  "Dominick Barlow": {
-    "anios_contrato": 1,
-    "dorsal": 25,
-    "equipo": "PHI",
-    "salario": 3415000
-  },
-  "Donovan Clingan": {
-    "anios_contrato": 2,
-    "dorsal": 23,
-    "equipo": "POR",
-    "salario": 7519920
-  },
-  "Donovan Mitchell": {
-    "anios_contrato": 5,
-    "dorsal": 45,
-    "equipo": "CLE",
-    "salario": 50105628
-  },
-  "Donte DiVincenzo": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "MIN",
-    "salario": 12535000
-  },
-  "Dorian Finney-Smith": {
-    "anios_contrato": 3,
-    "dorsal": 17,
-    "equipo": "CHO",
-    "salario": 13335000
-  },
-  "Drake Powell": {
-    "anios_contrato": 3,
-    "dorsal": 4,
-    "equipo": "BRK",
-    "salario": 3540600
-  },
-  "Draymond Green": {
-    "anios_contrato": 1,
-    "dorsal": 23,
-    "equipo": "GSW",
-    "salario": 27678571
-  },
-  "Dru Smith": {
-    "anios_contrato": 2,
-    "dorsal": 12,
-    "equipo": "MIA",
-    "salario": 2584539
-  },
-  "Duncan Robinson": {
-    "anios_contrato": 2,
-    "dorsal": 55,
-    "equipo": "DET",
-    "salario": 15992957
-  },
-  "Dylan Cardwell": {
-    "dorsal": 32,
-    "equipo": "SAC"
-  },
-  "Dylan Harper": {
-    "anios_contrato": 3,
-    "dorsal": 2,
-    "equipo": "SAS",
-    "salario": 12989040
-  },
-  "Dyson Daniels": {
-    "anios_contrato": 4,
-    "dorsal": 5,
-    "equipo": "ATL",
-    "salario": 25000000
-  },
-  "E.J. Liddell": {
-    "anios_contrato": 1,
-    "salario": 706898
-  },
-  "Egor Dёmin": {
-    "anios_contrato": 3,
-    "salario": 7233720
-  },
-  "Enrique Freeman": {
-    "dorsal": 25,
-    "equipo": "MIN"
-  },
-  "Ethan Thompson": {
-    "dorsal": 55,
-    "equipo": "IND"
-  },
-  "Evan Mobley": {
-    "anios_contrato": 4,
-    "dorsal": 4,
-    "equipo": "CLE",
-    "salario": 50105628
-  },
-  "Franz Wagner": {
-    "anios_contrato": 4,
-    "dorsal": 22,
-    "equipo": "ORL",
-    "salario": 41754690
-  },
-  "GG Jackson II": {
-    "anios_contrato": 1,
-    "salario": 2406205
-  },
-  "Gary Harris": {
-    "anios_contrato": 1,
-    "dorsal": 13,
-    "equipo": "DET",
-    "salario": 3815861
-  },
-  "Gary Trent Jr.": {
-    "anios_contrato": 4,
-    "dorsal": 5,
-    "equipo": "MIL",
-    "salario": 15200000
-  },
-  "Giannis Antetokounmpo": {
-    "anios_contrato": 2,
-    "dorsal": 7,
-    "equipo": "MIA",
-    "salario": 58456566
-  },
-  "Goga Bitadze": {
-    "anios_contrato": 1,
-    "dorsal": 35,
-    "equipo": "ORL",
-    "salario": 7608696
-  },
-  "Gradey Dick": {
-    "anios_contrato": 1,
-    "dorsal": 1,
-    "equipo": "LAC",
-    "salario": 7131511
-  },
-  "Grant Williams": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "CHO",
-    "salario": 14265750
-  },
-  "Grayson Allen": {
-    "anios_contrato": 2,
-    "dorsal": 8,
-    "equipo": "CHO",
-    "salario": 18125000
-  },
-  "Gui Santos": {
-    "anios_contrato": 3,
-    "dorsal": 15,
-    "equipo": "GSW",
-    "salario": 4629630
-  },
-  "Harrison Barnes": {
-    "anios_contrato": 1,
-    "dorsal": 40,
-    "equipo": "SAS",
-    "salario": 8000000
-  },
-  "Harrison Ingram": {
-    "anios_contrato": 1,
-    "equipo": "UTA",
-    "salario": 2449421
-  },
-  "Haywood Highsmith": {
-    "anios_contrato": 1,
-    "dorsal": 19,
-    "equipo": "PHO",
-    "salario": 3018158
-  },
-  "Herbert Jones": {
-    "anios_contrato": 4,
-    "salario": 14898786
-  },
-  "Hugo González": {
-    "anios_contrato": 3,
-    "dorsal": 28,
-    "equipo": "BOS",
-    "salario": 2923560
-  },
-  "Hunter Dickinson": {
-    "dorsal": 4,
-    "equipo": "NOP"
-  },
-  "Immanuel Quickley": {
-    "anios_contrato": 3,
-    "dorsal": 5,
-    "equipo": "TOR",
-    "salario": 32500000
-  },
-  "Isaac Jones": {
-    "dorsal": 3,
-    "equipo": "DET"
-  },
-  "Isaac Okoro": {
-    "anios_contrato": 1,
-    "dorsal": 35,
-    "equipo": "CHI",
-    "salario": 11814814
-  },
-  "Isaiah Collier": {
-    "anios_contrato": 2,
-    "dorsal": 8,
-    "equipo": "UTA",
-    "salario": 2763960
-  },
-  "Isaiah Crawford": {
-    "anios_contrato": 2,
-    "dorsal": 27,
-    "equipo": "HOU",
-    "salario": 2449421
-  },
-  "Isaiah Hartenstein": {
-    "anios_contrato": 3,
-    "dorsal": 55,
-    "equipo": "OKC",
-    "salario": 23148148
-  },
-  "Isaiah Jackson": {
-    "anios_contrato": 2,
-    "dorsal": 23,
-    "equipo": "LAC",
-    "salario": 7000000
-  },
-  "Isaiah Joe": {
-    "anios_contrato": 2,
-    "dorsal": 17,
-    "equipo": "DET",
-    "salario": 11323006
-  },
-  "Isaiah Stewart": {
-    "anios_contrato": 2,
-    "dorsal": 28,
-    "equipo": "MEM",
-    "salario": 15000000
-  },
-  "Ivica Zubac": {
-    "anios_contrato": 2,
-    "dorsal": 40,
-    "equipo": "IND",
-    "salario": 20342140
-  },
-  "JD Davison": {
-    "anios_contrato": 1,
-    "salario": 2584539
-  },
-  "Ja Morant": {
-    "anios_contrato": 2,
-    "dorsal": 1,
-    "equipo": "POR",
-    "salario": 42166510
-  },
-  "Ja'Kobe Walter": {
-    "anios_contrato": 2,
-    "dorsal": 14,
-    "equipo": "TOR",
-    "salario": 3811800
-  },
-  "Jabari Smith Jr.": {
-    "anios_contrato": 5,
-    "dorsal": 10,
-    "equipo": "HOU",
-    "salario": 23643411
-  },
-  "Jabari Walker": {
-    "anios_contrato": 1,
-    "dorsal": 33,
-    "equipo": "PHI",
-    "salario": 2584539
-  },
-  "Jaden Hardy": {
-    "anios_contrato": 2,
-    "dorsal": 7,
-    "equipo": "LAL",
-    "salario": 6000000
-  },
-  "Jaden McDaniels": {
-    "anios_contrato": 3,
-    "dorsal": 3,
-    "equipo": "MIN",
-    "salario": 26200001
-  },
-  "Jae'Sean Tate": {
-    "anios_contrato": 1,
-    "dorsal": 8,
-    "equipo": "HOU",
-    "salario": 2449421
-  },
-  "Jahmai Mashack": {
-    "dorsal": 21,
-    "equipo": "MEM"
-  },
-  "Jaime Jaquez Jr.": {
-    "anios_contrato": 1,
-    "dorsal": 24,
-    "equipo": "MIL",
-    "salario": 5939141
-  },
-  "Jake LaRavia": {
-    "anios_contrato": 1,
-    "dorsal": 12,
-    "equipo": "LAL",
-    "salario": 6000000
-  },
-  "Jakob Poeltl": {
-    "anios_contrato": 4,
-    "dorsal": 19,
-    "equipo": "TOR",
-    "salario": 19500000
-  },
-  "Jalen Brunson": {
-    "anios_contrato": 3,
-    "dorsal": 11,
-    "equipo": "NYK",
-    "salario": 37739521
-  },
-  "Jalen Green": {
-    "anios_contrato": 2,
-    "dorsal": 4,
-    "equipo": "PHO",
-    "salario": 36251166
-  },
-  "Jalen Johnson": {
-    "anios_contrato": 4,
-    "dorsal": 1,
-    "equipo": "ATL",
-    "salario": 30000000
-  },
-  "Jalen Pickett": {
-    "anios_contrato": 1,
-    "salario": 2406205
-  },
-  "Jalen Slawson": {
-    "dorsal": 18,
-    "equipo": "IND"
-  },
-  "Jalen Smith": {
-    "anios_contrato": 1,
-    "dorsal": 25,
-    "equipo": "CHI",
-    "salario": 9428571
-  },
-  "Jalen Suggs": {
-    "anios_contrato": 4,
-    "dorsal": 4,
-    "equipo": "ORL",
-    "salario": 32400000
-  },
-  "Jalen Williams": {
-    "anios_contrato": 5,
-    "dorsal": 8,
-    "equipo": "OKC",
-    "salario": 41500000
-  },
-  "Jalen Wilson": {
-    "equipo": "ATL"
-  },
-  "Jamal Cain": {
-    "anios_contrato": 1,
-    "dorsal": 8,
-    "equipo": "ORL",
-    "salario": 2584539
-  },
-  "Jamal Murray": {
-    "anios_contrato": 3,
-    "dorsal": 27,
-    "equipo": "DEN",
-    "salario": 50105628
-  },
-  "Jamal Shead": {
-    "anios_contrato": 1,
-    "dorsal": 23,
-    "equipo": "TOR",
-    "salario": 2296271
-  },
-  "Jamaree Bouyea": {
-    "anios_contrato": 1,
-    "dorsal": 17,
-    "equipo": "PHO",
-    "salario": 2584539
-  },
-  "James Harden": {
-    "anios_contrato": 1,
-    "salario": 42317307
-  },
-  "Jamir Watkins": {
-    "dorsal": 5,
-    "equipo": "WAS"
-  },
-  "Jamison Battle": {
-    "anios_contrato": 1,
-    "dorsal": 77,
-    "equipo": "TOR",
-    "salario": 2296271
-  },
-  "Jarace Walker": {
-    "anios_contrato": 1,
-    "dorsal": 5,
-    "equipo": "IND",
-    "salario": 8478542
-  },
-  "Jared McCain": {
-    "anios_contrato": 2,
-    "dorsal": 3,
-    "equipo": "OKC",
-    "salario": 4422600
-  },
-  "Jaren Jackson Jr.": {
-    "anios_contrato": 4,
-    "dorsal": 20,
-    "equipo": "UTA",
-    "salario": 49000000
-  },
-  "Jarred Vanderbilt": {
-    "anios_contrato": 2,
-    "dorsal": 2,
-    "equipo": "LAL",
-    "salario": 12428571
-  },
-  "Jarrett Allen": {
-    "anios_contrato": 3,
-    "dorsal": 31,
-    "equipo": "CLE",
-    "salario": 28000000
-  },
-  "Jase Richardson": {
-    "anios_contrato": 3,
-    "dorsal": 11,
-    "equipo": "ORL",
-    "salario": 3132360
-  },
-  "Javon Small": {
-    "dorsal": 10,
-    "equipo": "MEM"
-  },
-  "Javonte Green": {
-    "anios_contrato": 1,
-    "dorsal": 31,
-    "equipo": "DET",
-    "salario": 3943679
-  },
-  "Jaxson Hayes": {
-    "anios_contrato": 2,
-    "dorsal": 11,
-    "equipo": "UTA",
-    "salario": 6000000
-  },
-  "Jay Huff": {
-    "anios_contrato": 2,
-    "salario": 2667944
-  },
-  "Jaylen Brown": {
-    "anios_contrato": 3,
-    "dorsal": 7,
-    "equipo": "PHI",
-    "salario": 57078728
-  },
-  "Jaylen Clark": {
-    "anios_contrato": 3,
-    "dorsal": 7,
-    "equipo": "MIN",
-    "salario": 3086420
-  },
-  "Jaylen Wells": {
-    "anios_contrato": 2,
-    "dorsal": 0,
-    "equipo": "MEM",
-    "salario": 2296271
-  },
-  "Jaylin Williams": {
-    "anios_contrato": 2,
-    "dorsal": 6,
-    "equipo": "OKC",
-    "salario": 7774648
-  },
-  "Jaylon Tyson": {
+  "J-0291ba59": {
     "anios_contrato": 2,
     "dorsal": 20,
     "equipo": "CLE",
     "salario": 3658560
   },
-  "Jayson Kent": {
-    "dorsal": 29,
-    "equipo": "POR"
-  },
-  "Jayson Tatum": {
-    "anios_contrato": 4,
-    "dorsal": 0,
-    "equipo": "BOS",
-    "salario": 58456566
-  },
-  "Jerami Grant": {
-    "anios_contrato": 2,
-    "equipo": "MEM",
-    "salario": 34206898
-  },
-  "Jeremiah Fears": {
-    "anios_contrato": 3,
-    "dorsal": 0,
-    "equipo": "NOP",
-    "salario": 7896240
-  },
-  "Jericho Sims": {
+  "J-029d724d": {
     "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "MIL",
-    "salario": 2801346
-  },
-  "Jett Howard": {
-    "dorsal": 9,
-    "equipo": "DAL"
-  },
-  "Jevon Carter": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "ORL",
-    "salario": 2449421
-  },
-  "Jimmy Butler": {
-    "anios_contrato": 1,
-    "dorsal": 10,
-    "equipo": "GSW",
-    "salario": 56832773
-  },
-  "Joan Beringer": {
-    "anios_contrato": 3,
-    "dorsal": 19,
-    "equipo": "MIN",
-    "salario": 4411200
-  },
-  "Jock Landale": {
-    "anios_contrato": 1,
-    "dorsal": 31,
-    "equipo": "ATL",
-    "salario": 14100000
-  },
-  "Joel Embiid": {
-    "anios_contrato": 3,
-    "dorsal": 21,
-    "equipo": "PHI",
-    "salario": 58100000
-  },
-  "John Collins": {
-    "anios_contrato": 3,
-    "equipo": "DET",
-    "salario": 17000000
-  },
-  "John Konchar": {
-    "anios_contrato": 1,
-    "dorsal": 55,
-    "equipo": "UTA",
-    "salario": 6165000
-  },
-  "John Poulakidas": {
-    "dorsal": 1,
-    "equipo": "DAL"
-  },
-  "John Tonje": {
-    "dorsal": 2,
-    "equipo": "POR"
-  },
-  "Johni Broome": {
-    "anios_contrato": 3,
-    "equipo": "LAC",
-    "salario": 2150917
-  },
-  "Johnny Furphy": {
-    "anios_contrato": 2,
-    "dorsal": 12,
-    "equipo": "IND",
-    "salario": 2296271
-  },
-  "Jonathan Isaac": {
-    "anios_contrato": 1,
-    "dorsal": 1,
-    "equipo": "ORL",
-    "salario": 10449421
-  },
-  "Jonathan Kuminga": {
-    "anios_contrato": 1,
-    "salario": 24300000
-  },
-  "Jonathan Mogbo": {
-    "dorsal": 22,
-    "equipo": "SAC"
-  },
-  "Jordan Clarkson": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "NYK",
-    "salario": 2449421
-  },
-  "Jordan Goodwin": {
-    "anios_contrato": 3,
     "dorsal": 23,
-    "equipo": "PHO",
-    "salario": 5864198
-  },
-  "Jordan Hawkins": {
-    "anios_contrato": 1,
-    "dorsal": 24,
-    "equipo": "NOP",
-    "salario": 7021895
-  },
-  "Jordan McLaughlin": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "SAS",
-    "salario": 2449421
-  },
-  "Jordan Miller": {
-    "anios_contrato": 3,
-    "dorsal": 22,
-    "equipo": "LAC",
-    "salario": 5300000
-  },
-  "Jordan Poole": {
-    "anios_contrato": 1,
-    "dorsal": 3,
-    "equipo": "NOP",
-    "salario": 34044642
-  },
-  "Jordan Walsh": {
-    "anios_contrato": 4,
-    "dorsal": 27,
-    "equipo": "BOS",
-    "salario": 2406205
-  },
-  "Jose Alvarado": {
-    "anios_contrato": 3,
-    "dorsal": 5,
-    "equipo": "NYK",
-    "salario": 4500000
-  },
-  "Josh Giddey": {
-    "anios_contrato": 3,
-    "dorsal": 3,
-    "equipo": "CHI",
-    "salario": 25000000
-  },
-  "Josh Green": {
-    "anios_contrato": 1,
-    "dorsal": 10,
-    "equipo": "MIN",
-    "salario": 14679012
-  },
-  "Josh Hart": {
-    "anios_contrato": 2,
-    "dorsal": 3,
-    "equipo": "NYK",
-    "salario": 20923760
-  },
-  "Josh Minott": {
-    "anios_contrato": 2,
-    "dorsal": 0,
-    "equipo": "BRK",
-    "salario": 4500000
-  },
-  "Josh Okogie": {
-    "anios_contrato": 2,
-    "dorsal": 21,
-    "equipo": "UTA",
-    "salario": 6000000
-  },
-  "Jrue Holiday": {
-    "anios_contrato": 2,
-    "dorsal": 5,
-    "equipo": "POR",
-    "salario": 34800000
-  },
-  "Julian Champagnie": {
-    "anios_contrato": 3,
-    "dorsal": 30,
-    "equipo": "SAS",
-    "salario": 13888889
-  },
-  "Julian Phillips": {
-    "anios_contrato": 1,
-    "equipo": "HOU",
-    "salario": 2537526
-  },
-  "Julian Reese": {
-    "dorsal": 15,
-    "equipo": "WAS"
-  },
-  "Julian Strawther": {
-    "anios_contrato": 1,
-    "dorsal": 1,
     "equipo": "DEN",
-    "salario": 4826931
+    "salario": 23062500
   },
-  "Julius Randle": {
-    "anios_contrato": 2,
-    "dorsal": 30,
-    "equipo": "BRK",
-    "salario": 33333334
-  },
-  "Justin Champagnie": {
-    "anios_contrato": 2,
-    "dorsal": 9,
-    "equipo": "WAS",
-    "salario": 2667944
-  },
-  "Justin Edwards": {
-    "anios_contrato": 2,
-    "dorsal": 11,
-    "equipo": "PHI",
-    "salario": 2411090
-  },
-  "Jusuf Nurkić": {
-    "anios_contrato": 2,
-    "dorsal": 30,
-    "equipo": "UTA",
-    "salario": 10576923
-  },
-  "Kam Jones": {
-    "equipo": "MIL"
-  },
-  "Karl-Anthony Towns": {
-    "anios_contrato": 2,
-    "dorsal": 32,
-    "equipo": "NYK",
-    "salario": 57078728
-  },
-  "Karlo Matković": {
-    "anios_contrato": 1,
-    "dorsal": 17,
-    "equipo": "NOP",
-    "salario": 2296271
-  },
-  "Kasparas Jakučionis": {
-    "anios_contrato": 3,
-    "dorsal": 25,
-    "equipo": "MIL",
-    "salario": 3841680
-  },
-  "Kawhi Leonard": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "TOR",
-    "salario": 50300000
-  },
-  "Keegan Murray": {
-    "anios_contrato": 5,
-    "dorsal": 13,
-    "equipo": "SAC",
-    "salario": 24137936
-  },
-  "Kel'el Ware": {
-    "anios_contrato": 2,
-    "dorsal": 9,
-    "equipo": "MIL",
-    "salario": 4654920
-  },
-  "Keldon Johnson": {
-    "anios_contrato": 1,
-    "dorsal": 3,
-    "equipo": "SAS",
-    "salario": 17500000
-  },
-  "Kelly Oubre Jr.": {
-    "anios_contrato": 2,
-    "dorsal": 10,
-    "equipo": "IND",
-    "salario": 8050000
-  },
-  "Kenrich Williams": {
-    "anios_contrato": 1,
-    "dorsal": 34,
-    "equipo": "OKC",
-    "salario": 5000000
-  },
-  "Kentavious Caldwell-Pope": {
-    "anios_contrato": 1,
-    "salario": 21621500
-  },
-  "Keon Ellis": {
+  "J-0363803b": {
     "anios_contrato": 2,
     "dorsal": 1,
-    "equipo": "BRK",
-    "salario": 8780488
+    "equipo": "POR",
+    "salario": 42166510
   },
-  "Keshon Gilbert": {
-    "dorsal": 51,
-    "equipo": "ATL"
-  },
-  "Kevin Durant": {
-    "anios_contrato": 2,
-    "dorsal": 7,
-    "equipo": "HOU",
-    "salario": 43902439
-  },
-  "Kevin Huerter": {
-    "anios_contrato": 3,
-    "dorsal": 27,
-    "equipo": "DET",
-    "salario": 8333333
-  },
-  "Kevin Porter Jr.": {
-    "anios_contrato": 1,
-    "dorsal": 7,
-    "equipo": "MIL",
-    "salario": 5390700
-  },
-  "Kevon Looney": {
-    "anios_contrato": 1,
-    "equipo": "LAL",
-    "salario": 2449421
-  },
-  "Keyonte George": {
-    "anios_contrato": 1,
-    "dorsal": 3,
-    "equipo": "UTA",
-    "salario": 6563925
-  },
-  "Khaman Maluach": {
-    "anios_contrato": 3,
-    "dorsal": 10,
-    "equipo": "PHO",
-    "salario": 6316680
-  },
-  "Khris Middleton": {
-    "anios_contrato": 3,
-    "dorsal": 22,
-    "equipo": "WAS",
-    "salario": 5591122
-  },
-  "Klay Thompson": {
-    "anios_contrato": 1,
-    "dorsal": 31,
-    "equipo": "DAL",
-    "salario": 17460317
-  },
-  "Kobe Brown": {
-    "dorsal": 24,
-    "equipo": "IND"
-  },
-  "Kobe Bufkin": {
-    "anios_contrato": 1,
-    "equipo": "FA",
-    "salario": 2449421
-  },
-  "Kobe Sanders": {
+  "J-03b33a14": {
     "anios_contrato": 4,
     "dorsal": 4,
     "equipo": "LAC",
     "salario": 2622139
   },
-  "Koby Brea": {
-    "dorsal": 14,
-    "equipo": "PHO"
-  },
-  "Kon Knueppel": {
-    "anios_contrato": 3,
-    "dorsal": 7,
-    "equipo": "CHO",
-    "salario": 10516560
-  },
-  "Kris Dunn": {
-    "anios_contrato": 1,
-    "dorsal": 8,
-    "equipo": "LAC",
-    "salario": 5684800
-  },
-  "Kris Murray": {
-    "anios_contrato": 1,
-    "equipo": "MEM",
-    "salario": 5315004
-  },
-  "Kristaps Porziņģis": {
-    "anios_contrato": 2,
-    "dorsal": 7,
-    "equipo": "GSW",
-    "salario": 19512195
-  },
-  "Kyle Anderson": {
-    "anios_contrato": 1,
-    "dorsal": 13,
-    "equipo": "TOR",
-    "salario": 2449421
-  },
-  "Kyle Filipowski": {
-    "anios_contrato": 2,
-    "dorsal": 2,
-    "equipo": "UTA",
-    "salario": 3000000
-  },
-  "Kyle Kuzma": {
-    "anios_contrato": 1,
-    "dorsal": 18,
-    "equipo": "MIL",
-    "salario": 20345152
-  },
-  "Kyshawn George": {
-    "anios_contrato": 2,
-    "dorsal": 18,
-    "equipo": "WAS",
-    "salario": 3108000
-  },
-  "LaMelo Ball": {
-    "anios_contrato": 3,
-    "dorsal": 1,
-    "equipo": "MIN",
-    "salario": 40770520
-  },
-  "Landry Shamet": {
-    "anios_contrato": 4,
-    "dorsal": 44,
-    "equipo": "NYK",
-    "salario": 5357143
-  },
-  "Larry Nance Jr.": {
-    "anios_contrato": 1,
-    "dorsal": 22,
-    "equipo": "IND",
-    "salario": 2449421
-  },
-  "Lauri Markkanen": {
-    "anios_contrato": 3,
-    "dorsal": 23,
-    "equipo": "UTA",
-    "salario": 46113154
-  },
-  "LeBron James": {
-    "anios_contrato": 2,
-    "dorsal": 23,
-    "equipo": "PHI",
-    "salario": 3876529
-  },
-  "Leonard Miller": {
-    "anios_contrato": 1,
-    "dorsal": 11,
-    "equipo": "CHI",
-    "salario": 2406205
-  },
-  "Liam McNeeley": {
-    "anios_contrato": 3,
-    "dorsal": 33,
-    "equipo": "CHO",
-    "salario": 2902080
-  },
-  "Luguentz Dort": {
-    "anios_contrato": 1,
-    "equipo": "ATL",
-    "salario": 18222222
-  },
-  "Luka Dončić": {
-    "anios_contrato": 3,
-    "dorsal": 77,
-    "equipo": "LAL",
-    "salario": 49800000
-  },
-  "Luka Garza": {
-    "anios_contrato": 1,
-    "dorsal": 52,
-    "equipo": "BOS",
-    "salario": 2801346
-  },
-  "Luke Kennard": {
-    "anios_contrato": 2,
-    "dorsal": 8,
-    "equipo": "PHO",
-    "salario": 6064000
-  },
-  "Luke Kornet": {
-    "anios_contrato": 3,
-    "dorsal": 7,
-    "equipo": "SAS",
-    "salario": 10450000
-  },
-  "Malevy Leons": {
-    "dorsal": 33,
-    "equipo": "GSW"
-  },
-  "Malik Monk": {
-    "anios_contrato": 2,
-    "dorsal": 0,
-    "equipo": "SAC",
-    "salario": 20190035
-  },
-  "Marcus Sasser": {
-    "anios_contrato": 1,
-    "dorsal": 8,
-    "equipo": "DAL",
-    "salario": 5198983
-  },
-  "Marcus Smart": {
-    "anios_contrato": 2,
-    "dorsal": 36,
-    "equipo": "HOU",
-    "salario": 6064000
-  },
-  "Mark Williams": {
-    "anios_contrato": 3,
-    "dorsal": 25,
-    "equipo": "PHO",
-    "salario": 11728395
-  },
-  "Marvin Bagley III": {
-    "anios_contrato": 1,
-    "dorsal": 3,
-    "equipo": "DEN",
-    "salario": 2449421
-  },
-  "Matas Buzelis": {
-    "anios_contrato": 2,
-    "dorsal": 14,
-    "equipo": "CHI",
-    "salario": 5715360
-  },
-  "Matisse Thybulle": {
-    "anios_contrato": 1,
-    "dorsal": 26,
-    "equipo": "LAL",
-    "salario": 2449421
-  },
-  "Max Christie": {
-    "anios_contrato": 2,
-    "dorsal": 0,
-    "equipo": "DAL",
-    "salario": 8285714
-  },
-  "Max Strus": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "CLE",
-    "salario": 16660836
-  },
-  "Maxime Raynaud": {
-    "anios_contrato": 2,
-    "dorsal": 42,
-    "equipo": "SAC",
-    "salario": 2150917
-  },
-  "Micah Peavy": {
-    "anios_contrato": 3,
-    "dorsal": 14,
-    "equipo": "NOP",
-    "salario": 2150917
-  },
-  "Micah Potter": {
-    "anios_contrato": 1,
-    "dorsal": 9,
-    "equipo": "POR",
-    "salario": 2801346
-  },
-  "Michael Porter Jr.": {
-    "anios_contrato": 1,
-    "dorsal": 17,
-    "equipo": "BRK",
-    "salario": 40806150
-  },
-  "Mikal Bridges": {
-    "anios_contrato": 4,
-    "dorsal": 25,
-    "equipo": "NYK",
-    "salario": 33482145
-  },
-  "Mike Conley": {
-    "anios_contrato": 1,
-    "dorsal": 44,
-    "equipo": "BOS",
-    "salario": 2449421
-  },
-  "Miles Bridges": {
-    "anios_contrato": 1,
-    "equipo": "PHO",
-    "salario": 22826087
-  },
-  "Miles McBride": {
-    "anios_contrato": 1,
-    "dorsal": 2,
-    "equipo": "NYK",
-    "salario": 3956523
-  },
-  "Mitchell Robinson": {
-    "anios_contrato": 3,
-    "dorsal": 4,
-    "equipo": "BOS",
-    "salario": 15044000
-  },
-  "Mo Bamba": {
-    "anios_contrato": 2,
-    "dorsal": 11,
-    "equipo": "UTA",
-    "salario": 3286399
-  },
-  "Mohamed Diawara": {
-    "anios_contrato": 4,
-    "dorsal": 51,
-    "equipo": "NYK",
-    "salario": 2232143
-  },
-  "Moses Moody": {
-    "anios_contrato": 2,
-    "dorsal": 4,
-    "equipo": "GSW",
-    "salario": 12500000
-  },
-  "Mouhamadou Gueye": {
-    "anios_contrato": 1,
-    "salario": 2411090
-  },
-  "Mouhamed Gueye": {
-    "anios_contrato": 1,
-    "dorsal": 18,
-    "equipo": "ATL",
-    "salario": 2406205
-  },
-  "Moussa Cisse": {
-    "anios_contrato": 2,
-    "dorsal": 30,
-    "equipo": "DAL",
-    "salario": 2185116
-  },
-  "Moussa Diabaté": {
-    "anios_contrato": 1,
-    "dorsal": 14,
-    "equipo": "CHO",
-    "salario": 2461462
-  },
-  "Myles Turner": {
-    "anios_contrato": 3,
-    "dorsal": 3,
-    "equipo": "MIL",
-    "salario": 26584164
-  },
-  "Myron Gardner": {
-    "anios_contrato": 2,
-    "dorsal": 15,
-    "equipo": "MIA",
-    "salario": 2150917
-  },
-  "Nae'Qwan Tomlin": {
-    "anios_contrato": 1,
-    "dorsal": 35,
-    "equipo": "CLE",
-    "salario": 2411090
-  },
-  "Naji Marshall": {
-    "anios_contrato": 1,
-    "dorsal": 3,
-    "equipo": "DAL",
-    "salario": 9428571
-  },
-  "Naz Reid": {
-    "anios_contrato": 4,
-    "dorsal": 0,
-    "equipo": "CHO",
-    "salario": 23275862
-  },
-  "Neemias Queta": {
-    "anios_contrato": 5,
-    "dorsal": 88,
-    "equipo": "BOS",
-    "salario": 2667944
-  },
-  "Nic Claxton": {
-    "anios_contrato": 2,
-    "salario": 23147727
-  },
-  "Nickeil Alexander-Walker": {
-    "anios_contrato": 3,
-    "dorsal": 7,
-    "equipo": "ATL",
-    "salario": 14403710
-  },
-  "Nicolas Batum": {
-    "anios_contrato": 1,
-    "salario": 5881680
-  },
-  "Nikola Jokić": {
-    "anios_contrato": 2,
-    "dorsal": 15,
-    "equipo": "DEN",
-    "salario": 59033114
-  },
-  "Nikola Jović": {
-    "anios_contrato": 4,
-    "dorsal": 5,
-    "equipo": "MIA",
-    "salario": 16200000
-  },
-  "Nikola Topić": {
-    "anios_contrato": 2,
-    "dorsal": 44,
-    "equipo": "OKC",
-    "salario": 5429760
-  },
-  "Nikola Vučević": {
-    "anios_contrato": 1,
-    "dorsal": 9,
-    "equipo": "ORL",
-    "salario": 2449421
-  },
-  "Nique Clifford": {
-    "anios_contrato": 3,
-    "dorsal": 5,
-    "equipo": "SAC",
-    "salario": 3263400
-  },
-  "Noa Essengue": {
-    "anios_contrato": 3,
-    "dorsal": 2,
-    "equipo": "CHI",
-    "salario": 5701200
-  },
-  "Noah Clowney": {
-    "anios_contrato": 1,
-    "dorsal": 21,
-    "equipo": "BRK",
-    "salario": 5414034
-  },
-  "Noah Penda": {
-    "anios_contrato": 3,
-    "dorsal": 93,
-    "equipo": "ORL",
-    "salario": 2150917
-  },
-  "Nolan Traoré": {
+  "J-04039c8a": {
     "anios_contrato": 3,
     "dorsal": 10,
     "equipo": "BRK",
     "salario": 4002000
   },
-  "Norman Powell": {
-    "anios_contrato": 2,
-    "dorsal": 24,
-    "equipo": "CHI",
-    "salario": 21500000
-  },
-  "OG Anunoby": {
-    "anios_contrato": 3,
-    "dorsal": 8,
-    "equipo": "NYK",
-    "salario": 42500000
-  },
-  "Obi Toppin": {
-    "anios_contrato": 2,
-    "dorsal": 1,
-    "equipo": "IND",
-    "salario": 15000000
-  },
-  "Olivier-Maxence Prosper": {
-    "anios_contrato": 2,
-    "dorsal": 18,
-    "equipo": "MEM",
-    "salario": 3500172
-  },
-  "Onyeka Okongwu": {
-    "anios_contrato": 2,
-    "dorsal": 17,
-    "equipo": "ATL",
-    "salario": 16120000
-  },
-  "Oscar Tshiebwe": {
-    "anios_contrato": 1,
-    "equipo": "HOU",
-    "salario": 2537526
-  },
-  "Oso Ighodaro": {
-    "anios_contrato": 2,
-    "dorsal": 11,
-    "equipo": "PHO",
-    "salario": 2296271
-  },
-  "Ousmane Dieng": {
-    "anios_contrato": 3,
-    "dorsal": 21,
-    "equipo": "MIL",
-    "salario": 5750000
-  },
-  "P.J. Washington": {
-    "anios_contrato": 4,
-    "dorsal": 25,
-    "equipo": "DAL",
-    "salario": 19813044
-  },
-  "Pacôme Dadiet": {
-    "anios_contrato": 2,
-    "dorsal": 4,
-    "equipo": "NYK",
-    "salario": 2983680
-  },
-  "Paolo Banchero": {
+  "J-057fc2cf": {
     "anios_contrato": 5,
-    "dorsal": 5,
-    "equipo": "ORL",
-    "salario": 41500000
-  },
-  "Pascal Siakam": {
-    "anios_contrato": 2,
-    "dorsal": 43,
-    "equipo": "IND",
-    "salario": 48924624
-  },
-  "Pat Connaughton": {
-    "anios_contrato": 1,
-    "dorsal": 21,
-    "equipo": "CHO",
-    "salario": 3815861
-  },
-  "Pat Spencer": {
-    "equipo": "PHO"
-  },
-  "Patrick Williams": {
-    "anios_contrato": 3,
-    "dorsal": 44,
-    "equipo": "CHI",
-    "salario": 18000000
-  },
-  "Paul George": {
-    "anios_contrato": 2,
     "dorsal": 13,
-    "equipo": "BOS",
-    "salario": 54126380
-  },
-  "Paul Reed": {
-    "anios_contrato": 1,
-    "dorsal": 7,
-    "equipo": "DET",
-    "salario": 5602689
-  },
-  "Payton Pritchard": {
-    "anios_contrato": 2,
-    "dorsal": 11,
-    "equipo": "BOS",
-    "salario": 7767857
-  },
-  "Pelle Larsson": {
-    "anios_contrato": 1,
-    "dorsal": 9,
-    "equipo": "MIA",
-    "salario": 2296271
-  },
-  "Pete Nance": {
-    "anios_contrato": 2,
-    "dorsal": 35,
-    "equipo": "MIL",
-    "salario": 2537526
-  },
-  "Precious Achiuwa": {
-    "anios_contrato": 2,
-    "dorsal": 9,
-    "equipo": "SAC",
-    "salario": 5477000
-  },
-  "Quentin Grimes": {
-    "anios_contrato": 4,
-    "dorsal": 5,
-    "equipo": "LAL",
-    "salario": 13953489
-  },
-  "Quenton Jackson": {
-    "dorsal": 29,
-    "equipo": "IND"
-  },
-  "Quinten Post": {
-    "anios_contrato": 3,
-    "equipo": "MEM",
-    "salario": 8285714
-  },
-  "RJ Barrett": {
-    "anios_contrato": 1,
-    "salario": 29616071
-  },
-  "Rasheer Fleming": {
-    "anios_contrato": 3,
-    "dorsal": 20,
-    "equipo": "PHO",
-    "salario": 2150917
-  },
-  "RayJ Dennis": {
-    "dorsal": 0,
-    "equipo": "ATL"
-  },
-  "Rayan Rupert": {
-    "dorsal": 12,
-    "equipo": "PHI"
-  },
-  "Reed Sheppard": {
-    "anios_contrato": 2,
-    "dorsal": 15,
-    "equipo": "HOU",
-    "salario": 11108880
-  },
-  "Riley Minix": {
-    "dorsal": 12,
-    "equipo": "CLE"
-  },
-  "Rob Dillingham": {
-    "anios_contrato": 2,
-    "dorsal": 7,
-    "equipo": "CHI",
-    "salario": 6889320
-  },
-  "Robert Williams": {
-    "anios_contrato": 3,
-    "dorsal": 35,
-    "equipo": "POR",
-    "salario": 13968254
-  },
-  "Rocco Zikarsky": {
-    "dorsal": 44,
-    "equipo": "MIN"
-  },
-  "Ron Harper Jr.": {
-    "anios_contrato": 4,
-    "dorsal": 8,
-    "equipo": "BOS",
-    "salario": 3150752
-  },
-  "Ron Holland": {
-    "anios_contrato": 2,
-    "dorsal": 5,
-    "equipo": "DET",
-    "salario": 9069600
-  },
-  "Royce O'Neale": {
-    "anios_contrato": 2,
-    "dorsal": 0,
-    "equipo": "CHO",
-    "salario": 10875000
-  },
-  "Rudy Gobert": {
-    "anios_contrato": 2,
-    "dorsal": 27,
     "equipo": "MIN",
-    "salario": 36500000
+    "salario": 19310345
   },
-  "Rui Hachimura": {
-    "anios_contrato": 2,
-    "dorsal": 28,
-    "equipo": "LAC",
-    "salario": 14000000
+  "J-0589c5e2": {
+    "dorsal": 24,
+    "equipo": "TOR"
   },
-  "Ryan Dunn": {
-    "anios_contrato": 2,
+  "J-05910f9e": {
+    "anios_contrato": 4,
     "dorsal": 0,
-    "equipo": "PHO",
-    "salario": 2784240
+    "equipo": "CHO",
+    "salario": 23275862
   },
-  "Ryan Kalkbrenner": {
-    "anios_contrato": 3,
+  "J-059dd5d6": {
+    "anios_contrato": 2,
     "dorsal": 11,
-    "equipo": "CHO",
-    "salario": 2411090
-  },
-  "Ryan Nembhard": {
-    "anios_contrato": 1,
-    "equipo": "ATL",
-    "salario": 2150917
-  },
-  "Ryan Rollins": {
-    "anios_contrato": 2,
-    "dorsal": 13,
-    "equipo": "MIL",
-    "salario": 4000000
-  },
-  "Saddiq Bey": {
-    "anios_contrato": 1,
-    "dorsal": 41,
-    "equipo": "NOP",
-    "salario": 6440678
-  },
-  "Sam Hauser": {
-    "anios_contrato": 3,
-    "dorsal": 30,
-    "equipo": "BOS",
-    "salario": 10848215
-  },
-  "Sam Merrill": {
-    "anios_contrato": 3,
-    "dorsal": 5,
-    "equipo": "CLE",
-    "salario": 9160715
-  },
-  "Sandro Mamukelashvili": {
-    "anios_contrato": 4,
-    "dorsal": 54,
-    "equipo": "LAL",
-    "salario": 13000000
-  },
-  "Santi Aldama": {
-    "anios_contrato": 2,
-    "dorsal": 34,
-    "equipo": "DAL",
-    "salario": 17007043
-  },
-  "Scoot Henderson": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "POR",
-    "salario": 13585523
-  },
-  "Scottie Barnes": {
-    "anios_contrato": 4,
-    "dorsal": 4,
-    "equipo": "TOR",
-    "salario": 41754690
-  },
-  "Scotty Pippen Jr.": {
-    "anios_contrato": 2,
-    "dorsal": 1,
-    "equipo": "MEM",
-    "salario": 2461462
-  },
-  "Sean Pedulla": {
-    "dorsal": 0,
-    "equipo": "LAC"
-  },
-  "Shaedon Sharpe": {
-    "anios_contrato": 4,
-    "dorsal": 17,
-    "equipo": "POR",
-    "salario": 20089287
-  },
-  "Shai Gilgeous-Alexander": {
-    "anios_contrato": 5,
-    "dorsal": 2,
-    "equipo": "OKC",
-    "salario": 40806150
-  },
-  "Sidy Cissoko": {
-    "anios_contrato": 1,
-    "dorsal": 91,
-    "equipo": "POR",
-    "salario": 2497812
-  },
-  "Simone Fontecchio": {
-    "anios_contrato": 1,
-    "dorsal": 0,
-    "equipo": "MIA",
-    "salario": 2449421
-  },
-  "Sion James": {
-    "anios_contrato": 3,
-    "dorsal": 4,
-    "equipo": "CHO",
-    "salario": 2411090
-  },
-  "Spencer Jones": {
-    "anios_contrato": 2,
-    "dorsal": 21,
-    "equipo": "DEN",
-    "salario": 5853659
-  },
-  "Stephen Curry": {
-    "anios_contrato": 1,
-    "dorsal": 30,
-    "equipo": "GSW",
-    "salario": 62587158
-  },
-  "Stephon Castle": {
-    "anios_contrato": 2,
-    "dorsal": 5,
-    "equipo": "SAS",
-    "salario": 10015920
-  },
-  "Steven Adams": {
-    "anios_contrato": 2,
-    "dorsal": 12,
-    "equipo": "HOU",
-    "salario": 13000000
-  },
-  "Svi Mykhailiuk": {
-    "anios_contrato": 2,
-    "dorsal": 10,
     "equipo": "UTA",
-    "salario": 3850000
+    "salario": 3286399
   },
-  "T.J. McConnell": {
-    "anios_contrato": 3,
-    "dorsal": 9,
-    "equipo": "IND",
-    "salario": 11000000
-  },
-  "Taj Gibson": {
-    "dorsal": 67,
-    "equipo": "MEM"
-  },
-  "Tari Eason": {
-    "anios_contrato": 5,
-    "dorsal": 17,
-    "equipo": "HOU",
-    "salario": 14051724
-  },
-  "Taurean Prince": {
-    "anios_contrato": 1,
-    "dorsal": 12,
-    "equipo": "DET",
-    "salario": 3815861
-  },
-  "Taylor Hendricks": {
-    "anios_contrato": 1,
-    "dorsal": 22,
-    "equipo": "MEM",
-    "salario": 7805900
-  },
-  "Terance Mann": {
-    "anios_contrato": 2,
-    "dorsal": 14,
-    "equipo": "BRK",
-    "salario": 15500000
-  },
-  "Terrence Shannon Jr.": {
-    "anios_contrato": 2,
-    "dorsal": 4,
-    "equipo": "MIN",
-    "salario": 2801640
-  },
-  "Thomas Bryant": {
-    "anios_contrato": 1,
-    "dorsal": 3,
-    "equipo": "CLE",
-    "salario": 2449421
-  },
-  "Tidjane Salaün": {
-    "anios_contrato": 2,
-    "dorsal": 31,
-    "equipo": "CHO",
-    "salario": 8237880
-  },
-  "Tim Hardaway Jr.": {
-    "anios_contrato": 1,
-    "dorsal": 10,
-    "equipo": "DEN",
-    "salario": 6500000
-  },
-  "Tobias Harris": {
-    "anios_contrato": 2,
-    "dorsal": 23,
-    "equipo": "SAS",
-    "salario": 15044000
-  },
-  "Tolu Smith": {
-    "anios_contrato": 1,
-    "dorsal": 35,
-    "equipo": "DET",
-    "salario": 2411090
-  },
-  "Toumani Camara": {
-    "anios_contrato": 4,
-    "dorsal": 33,
-    "equipo": "POR",
-    "salario": 18080358
-  },
-  "Trae Young": {
-    "anios_contrato": 4,
-    "dorsal": 3,
-    "equipo": "WAS",
-    "salario": 49488300
-  },
-  "Trayce Jackson-Davis": {
-    "anios_contrato": 1,
-    "dorsal": 32,
-    "equipo": "TOR",
-    "salario": 2406205
-  },
-  "Tre Johnson": {
-    "anios_contrato": 3,
-    "dorsal": 12,
-    "equipo": "WAS",
-    "salario": 8649600
-  },
-  "Tre Jones": {
-    "anios_contrato": 2,
-    "dorsal": 30,
-    "equipo": "CHI",
-    "salario": 8000000
-  },
-  "Tre Mann": {
-    "anios_contrato": 2,
-    "dorsal": 23,
-    "equipo": "CHO",
-    "salario": 8000000
-  },
-  "Trendon Watford": {
-    "anios_contrato": 1,
-    "salario": 2801346
-  },
-  "Trey Alexander": {
-    "dorsal": 15,
-    "equipo": "UTA"
-  },
-  "Trey Murphy III": {
-    "anios_contrato": 3,
-    "dorsal": 25,
-    "equipo": "NOP",
-    "salario": 27000000
-  },
-  "Tristan Da Silva": {
-    "anios_contrato": 2,
-    "dorsal": 23,
-    "equipo": "ORL",
-    "salario": 3991200
-  },
-  "Tristan Enaruna": {
-    "dorsal": 21,
-    "equipo": "CLE"
-  },
-  "Tristan Vukcevic": {
-    "dorsal": 0,
-    "equipo": "WAS"
-  },
-  "Tristen Newton": {
-    "dorsal": 13,
-    "equipo": "HOU"
-  },
-  "Ty Jerome": {
-    "anios_contrato": 2,
-    "dorsal": 2,
-    "equipo": "MEM",
-    "salario": 9220050
-  },
-  "Tyler Herro": {
-    "anios_contrato": 1,
-    "dorsal": 11,
-    "equipo": "MIL",
-    "salario": 33000000
-  },
-  "Tyler Kolek": {
-    "anios_contrato": 2,
-    "dorsal": 13,
-    "equipo": "NYK",
-    "salario": 2296271
-  },
-  "Tyrese Maxey": {
-    "anios_contrato": 3,
-    "dorsal": 0,
-    "equipo": "PHI",
-    "salario": 40770520
-  },
-  "Tyrese Proctor": {
-    "anios_contrato": 3,
-    "dorsal": 24,
-    "equipo": "CLE",
-    "salario": 2150917
-  },
-  "Tyus Jones": {
-    "anios_contrato": 1,
-    "dorsal": 5,
-    "equipo": "DEN",
-    "salario": 2449421
-  },
-  "VJ Edgecombe": {
-    "anios_contrato": 3,
-    "salario": 11663880
-  },
-  "Victor Wembanyama": {
-    "anios_contrato": 6,
-    "dorsal": 1,
-    "equipo": "SAS",
-    "salario": 16868246
-  },
-  "Vladislav Goldin": {
-    "dorsal": 50,
-    "equipo": "MIA"
-  },
-  "Vít Krejčí": {
-    "anios_contrato": 2,
-    "dorsal": 27,
-    "equipo": "POR",
-    "salario": 2667944
-  },
-  "Walker Kessler": {
+  "J-07198d34": {
     "anios_contrato": 4,
     "dorsal": 14,
     "equipo": "LAL",
     "salario": 30232558
   },
-  "Walter Clayton": {
-    "anios_contrato": 3,
-    "dorsal": 4,
-    "equipo": "MEM",
-    "salario": 4190520
+  "J-082f5626": {
+    "anios_contrato": 2,
+    "equipo": "MIA",
+    "salario": 14521414
   },
-  "Wendell Carter Jr.": {
-    "anios_contrato": 3,
-    "dorsal": 34,
-    "equipo": "ORL",
-    "salario": 18102000
+  "J-083c3e3e": {
+    "anios_contrato": 2,
+    "dorsal": 11,
+    "equipo": "UTA",
+    "salario": 6000000
   },
-  "Will Richard": {
-    "anios_contrato": 3,
-    "dorsal": 3,
-    "equipo": "GSW",
+  "J-08da996a": {
+    "anios_contrato": 1,
+    "dorsal": 5,
+    "equipo": "LAC",
+    "salario": 10476190
+  },
+  "J-09a649d7": {
+    "anios_contrato": 2,
+    "dorsal": 43,
+    "equipo": "IND",
+    "salario": 48924624
+  },
+  "J-0a1f9a56": {
+    "anios_contrato": 2,
+    "dorsal": 42,
+    "equipo": "SAC",
     "salario": 2150917
   },
-  "Will Riley": {
-    "anios_contrato": 3,
-    "dorsal": 27,
-    "equipo": "WAS",
-    "salario": 3688320
+  "J-0aebc958": {
+    "dorsal": 23,
+    "equipo": "OKC"
   },
-  "Yang Hansen": {
-    "anios_contrato": 3,
-    "dorsal": 16,
+  "J-0c903a4e": {
+    "anios_contrato": 2,
+    "dorsal": 8,
     "equipo": "POR",
-    "salario": 4643520
+    "salario": 13125000
   },
-  "Yanic Konan Niederhäuser": {
+  "J-0ca90777": {
+    "anios_contrato": 2,
+    "dorsal": 15,
+    "equipo": "DEN",
+    "salario": 59033114
+  },
+  "J-0d757eb6": {
+    "anios_contrato": 4,
+    "dorsal": 20,
+    "equipo": "UTA",
+    "salario": 49000000
+  },
+  "J-0e3efe35": {
+    "anios_contrato": 1,
+    "dorsal": 24,
+    "equipo": "DET",
+    "salario": 4000000
+  },
+  "J-0e4f113f": {
     "anios_contrato": 3,
-    "dorsal": 14,
     "equipo": "LAC",
-    "salario": 2880960
+    "salario": 2150917
   },
-  "Yves Missi": {
+  "J-0e7738db": {
     "anios_contrato": 2,
-    "dorsal": 21,
-    "equipo": "NOP",
-    "salario": 3512760
+    "dorsal": 20,
+    "equipo": "BRK",
+    "salario": 10000000
   },
-  "Zaccharie Risacher": {
+  "J-0e99d28c": {
+    "anios_contrato": 4,
+    "dorsal": 0,
+    "equipo": "BOS",
+    "salario": 58456566
+  },
+  "J-104f5874": {
+    "anios_contrato": 1,
+    "dorsal": 25,
+    "equipo": "PHI",
+    "salario": 3415000
+  },
+  "J-114e993b": {
     "anios_contrato": 2,
-    "equipo": "DAL",
-    "salario": 13826040
+    "salario": 2296271
   },
-  "Zach Collins": {
+  "J-123f689b": {
+    "dorsal": 4,
+    "equipo": "NOP"
+  },
+  "J-12c38d5c": {
+    "dorsal": 50,
+    "equipo": "MIA"
+  },
+  "J-12eeb022": {
+    "anios_contrato": 3,
+    "dorsal": 30,
+    "equipo": "TOR",
+    "salario": 6649560
+  },
+  "J-13110819": {
+    "anios_contrato": 3,
+    "dorsal": 3,
+    "equipo": "ORL",
+    "salario": 39446090
+  },
+  "J-152c3193": {
     "anios_contrato": 2,
-    "dorsal": 12,
-    "equipo": "CHI",
-    "salario": 8292683
+    "dorsal": 18,
+    "equipo": "MEM",
+    "salario": 3500172
   },
-  "Zach Edey": {
+  "J-15828bb2": {
+    "anios_contrato": 3,
+    "dorsal": 19,
+    "equipo": "UTA",
+    "salario": 9523080
+  },
+  "J-15bdc00d": {
+    "anios_contrato": 3,
+    "dorsal": 5,
+    "equipo": "CLE",
+    "salario": 9160715
+  },
+  "J-179207c7": {
+    "anios_contrato": 3,
+    "dorsal": 35,
+    "equipo": "POR",
+    "salario": 13968254
+  },
+  "J-17d24c6b": {
     "anios_contrato": 2,
     "dorsal": 14,
-    "equipo": "MEM",
-    "salario": 6332760
+    "equipo": "CHI",
+    "salario": 5715360
   },
-  "Zach LaVine": {
+  "J-19b2eeca": {
     "anios_contrato": 1,
     "dorsal": 8,
-    "equipo": "SAC",
-    "salario": 48967380
+    "equipo": "MIN",
+    "salario": 2845883
   },
-  "Zeke Nnaji": {
+  "J-19e042d8": {
+    "dorsal": 12,
+    "equipo": "PHI"
+  },
+  "J-1d86616f": {
     "anios_contrato": 2,
-    "dorsal": 22,
-    "equipo": "DEN",
-    "salario": 7466667
+    "dorsal": 16,
+    "equipo": "DAL",
+    "salario": 10001493
   },
-  "Ziaire Williams": {
+  "J-1e1cae81": {
     "anios_contrato": 1,
     "dorsal": 11,
     "equipo": "LAL",
     "salario": 2449421
   },
-  "Zion Williamson": {
+  "J-1e60130b": {
+    "anios_contrato": 3,
+    "dorsal": 2,
+    "equipo": "SAS",
+    "salario": 12989040
+  },
+  "J-1f15e8bd": {
+    "anios_contrato": 2,
+    "dorsal": 7,
+    "equipo": "LAL",
+    "salario": 6000000
+  },
+  "J-1f96069b": {
+    "anios_contrato": 2,
+    "dorsal": 2,
+    "equipo": "IND",
+    "salario": 19550160
+  },
+  "J-1fec525c": {
+    "anios_contrato": 2,
+    "dorsal": 3,
+    "equipo": "NYK",
+    "salario": 20923760
+  },
+  "J-1ff610f9": {
+    "anios_contrato": 1,
+    "dorsal": 44,
+    "equipo": "BOS",
+    "salario": 2449421
+  },
+  "J-2089f482": {
+    "anios_contrato": 2,
+    "dorsal": 23,
+    "equipo": "ORL",
+    "salario": 3991200
+  },
+  "J-20a9c213": {
+    "anios_contrato": 1,
+    "dorsal": 8,
+    "equipo": "LAC",
+    "salario": 5684800
+  },
+  "J-2158bbfd": {
+    "dorsal": 15,
+    "equipo": "UTA"
+  },
+  "J-21ad6d72": {
+    "anios_contrato": 2,
+    "dorsal": 5,
+    "equipo": "UTA",
+    "salario": 6015600
+  },
+  "J-22484672": {
+    "anios_contrato": 1,
+    "dorsal": 12,
+    "equipo": "LAL",
+    "salario": 6000000
+  },
+  "J-225c5e26": {
+    "anios_contrato": 2,
+    "equipo": "ATL",
+    "salario": 5158080
+  },
+  "J-22bf3ed0": {
+    "anios_contrato": 2,
+    "dorsal": 14,
+    "equipo": "MEM",
+    "salario": 6332760
+  },
+  "J-2369dc46": {
+    "anios_contrato": 1,
+    "dorsal": 21,
+    "equipo": "BRK",
+    "salario": 5414034
+  },
+  "J-23818e85": {
+    "anios_contrato": 1,
+    "dorsal": 8,
+    "equipo": "DAL",
+    "salario": 5198983
+  },
+  "J-239acbe0": {
+    "anios_contrato": 1,
+    "dorsal": 3,
+    "equipo": "NOP",
+    "salario": 34044642
+  },
+  "J-2441d52c": {
+    "anios_contrato": 3,
+    "dorsal": 15,
+    "equipo": "GSW",
+    "salario": 4629630
+  },
+  "J-245656fd": {
+    "anios_contrato": 3,
+    "dorsal": 27,
+    "equipo": "DET",
+    "salario": 8333333
+  },
+  "J-2640c879": {
+    "anios_contrato": 2,
+    "salario": 3700000
+  },
+  "J-26e0fba6": {
+    "anios_contrato": 2,
+    "dorsal": 23,
+    "equipo": "POR",
+    "salario": 7519920
+  },
+  "J-270c2125": {
+    "anios_contrato": 1,
+    "dorsal": 11,
+    "equipo": "CHI",
+    "salario": 2406205
+  },
+  "J-287730eb": {
+    "dorsal": 55,
+    "equipo": "IND"
+  },
+  "J-28eba73f": {
+    "anios_contrato": 1,
+    "salario": 12500000
+  },
+  "J-2912341c": {
+    "anios_contrato": 2,
+    "dorsal": 20,
+    "equipo": "GSW",
+    "salario": 6822000
+  },
+  "J-29b04424": {
+    "anios_contrato": 4,
+    "dorsal": 28,
+    "equipo": "HOU",
+    "salario": 35642202
+  },
+  "J-2a760a85": {
+    "anios_contrato": 3,
+    "dorsal": 3,
+    "equipo": "MIN",
+    "salario": 26200001
+  },
+  "J-2a931393": {
+    "anios_contrato": 2,
+    "dorsal": 14,
+    "equipo": "DEN",
+    "salario": 3372120
+  },
+  "J-2b1f3ac3": {
+    "anios_contrato": 3,
+    "dorsal": 3,
+    "equipo": "CHI",
+    "salario": 25000000
+  },
+  "J-2b4d32c8": {
+    "anios_contrato": 3,
+    "dorsal": 4,
+    "equipo": "MEM",
+    "salario": 4190520
+  },
+  "J-2b4e5600": {
+    "anios_contrato": 2,
+    "dorsal": 2,
+    "equipo": "LAL",
+    "salario": 12428571
+  },
+  "J-2c3b1fdb": {
+    "anios_contrato": 2,
+    "dorsal": 12,
+    "equipo": "CHI",
+    "salario": 8292683
+  },
+  "J-2dca4257": {
+    "dorsal": 12,
+    "equipo": "CLE"
+  },
+  "J-2dd57e69": {
+    "anios_contrato": 1,
+    "dorsal": 26,
+    "equipo": "IND",
+    "salario": 5031669
+  },
+  "J-2e01d800": {
+    "anios_contrato": 1,
+    "dorsal": 31,
+    "equipo": "DAL",
+    "salario": 17460317
+  },
+  "J-2e3b75d9": {
+    "anios_contrato": 4,
+    "dorsal": 15,
+    "equipo": "PHO",
+    "salario": 57078728
+  },
+  "J-2eac95f3": {
+    "anios_contrato": 1,
+    "equipo": "UTA",
+    "salario": 2449421
+  },
+  "J-2eca71e5": {
+    "anios_contrato": 2,
+    "dorsal": 10,
+    "equipo": "LAL",
+    "salario": 9366000
+  },
+  "J-2ef3e329": {
+    "anios_contrato": 4,
+    "dorsal": 4,
+    "equipo": "CLE",
+    "salario": 50105628
+  },
+  "J-2f691089": {
+    "anios_contrato": 3,
+    "dorsal": 0,
+    "equipo": "NOP",
+    "salario": 7896240
+  },
+  "J-2f889064": {
+    "anios_contrato": 2,
+    "salario": 2667944
+  },
+  "J-2f9008b8": {
+    "anios_contrato": 1,
+    "dorsal": 8,
+    "equipo": "SAC",
+    "salario": 48967380
+  },
+  "J-307f447b": {
+    "dorsal": 32,
+    "equipo": "SAC"
+  },
+  "J-308a84e9": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "ORL",
+    "salario": 10106316
+  },
+  "J-30f751e6": {
+    "anios_contrato": 2,
+    "dorsal": 0,
+    "equipo": "DAL",
+    "salario": 8285714
+  },
+  "J-31f20807": {
+    "anios_contrato": 3,
+    "dorsal": 32,
+    "equipo": "DEN",
+    "salario": 33658037
+  },
+  "J-322b260b": {
+    "anios_contrato": 1,
+    "dorsal": 31,
+    "equipo": "ATL",
+    "salario": 14100000
+  },
+  "J-338d773b": {
+    "anios_contrato": 2,
+    "dorsal": 9,
+    "equipo": "SAC",
+    "salario": 5477000
+  },
+  "J-33cd48b0": {
+    "anios_contrato": 2,
+    "dorsal": 11,
+    "equipo": "PHI",
+    "salario": 2411090
+  },
+  "J-3416b225": {
+    "anios_contrato": 3,
+    "dorsal": 14,
+    "equipo": "ATL",
+    "salario": 3399480
+  },
+  "J-3419b84a": {
+    "anios_contrato": 1,
+    "dorsal": 9,
+    "equipo": "ORL",
+    "salario": 2449421
+  },
+  "J-34a08d7b": {
+    "anios_contrato": 3,
+    "dorsal": 16,
+    "equipo": "POR",
+    "salario": 4643520
+  },
+  "J-34ee81d0": {
+    "anios_contrato": 2,
+    "dorsal": 8,
+    "equipo": "UTA",
+    "salario": 2763960
+  },
+  "J-3742bad0": {
+    "dorsal": 14,
+    "equipo": "PHO"
+  },
+  "J-3891f0ec": {
+    "anios_contrato": 1,
+    "dorsal": 10,
+    "equipo": "MIN",
+    "salario": 14679012
+  },
+  "J-38b2d818": {
+    "anios_contrato": 3,
+    "dorsal": 20,
+    "equipo": "DET",
+    "salario": 2150917
+  },
+  "J-39386508": {
+    "anios_contrato": 1,
+    "equipo": "ATL",
+    "salario": 2150917
+  },
+  "J-39ea2668": {
+    "anios_contrato": 1,
+    "dorsal": 15,
+    "equipo": "SAC",
+    "salario": 24910714
+  },
+  "J-3acd0389": {
+    "anios_contrato": 1,
+    "dorsal": 12,
+    "equipo": "MIL",
+    "salario": 14809200
+  },
+  "J-3b1f2b23": {
+    "anios_contrato": 1,
+    "dorsal": 19,
+    "equipo": "PHO",
+    "salario": 3018158
+  },
+  "J-3b40f21b": {
+    "anios_contrato": 2,
+    "dorsal": 7,
+    "equipo": "WAS",
+    "salario": 4900560
+  },
+  "J-3b905460": {
+    "anios_contrato": 5,
+    "dorsal": 45,
+    "equipo": "CLE",
+    "salario": 50105628
+  },
+  "J-3c09fa5b": {
+    "anios_contrato": 1,
+    "dorsal": 9,
+    "equipo": "POR",
+    "salario": 2801346
+  },
+  "J-3c672aca": {
+    "anios_contrato": 2,
+    "dorsal": 31,
+    "equipo": "CHO",
+    "salario": 8237880
+  },
+  "J-3d455ad1": {
+    "anios_contrato": 2,
+    "dorsal": 28,
+    "equipo": "LAC",
+    "salario": 14000000
+  },
+  "J-3d4ed55b": {
+    "anios_contrato": 1,
+    "dorsal": 3,
+    "equipo": "UTA",
+    "salario": 6563925
+  },
+  "J-3eaee801": {
+    "anios_contrato": 2,
+    "salario": 3237120
+  },
+  "J-3ee599d9": {
+    "anios_contrato": 1,
+    "dorsal": 52,
+    "equipo": "BOS",
+    "salario": 2801346
+  },
+  "J-3ee5fce8": {
+    "anios_contrato": 3,
+    "dorsal": 2,
+    "equipo": "CHI",
+    "salario": 5701200
+  },
+  "J-403232c4": {
+    "anios_contrato": 3,
+    "equipo": "ATL",
+    "salario": 9224300
+  },
+  "J-420e2556": {
+    "anios_contrato": 3,
+    "dorsal": 21,
+    "equipo": "MIL",
+    "salario": 5750000
+  },
+  "J-426876a0": {
+    "anios_contrato": 1,
+    "salario": 706898
+  },
+  "J-4338f426": {
+    "anios_contrato": 2,
+    "dorsal": 30,
+    "equipo": "DAL",
+    "salario": 2185116
+  },
+  "J-4397f226": {
+    "anios_contrato": 4,
+    "dorsal": 8,
+    "equipo": "BOS",
+    "salario": 3150752
+  },
+  "J-458f68f6": {
+    "anios_contrato": 1,
+    "dorsal": 24,
+    "equipo": "NOP",
+    "salario": 7021895
+  },
+  "J-46d1cca4": {
+    "dorsal": 30,
+    "equipo": "ORL"
+  },
+  "J-46f4af73": {
+    "anios_contrato": 1,
+    "salario": 2584539
+  },
+  "J-479f4dfe": {
+    "anios_contrato": 1,
+    "dorsal": 23,
+    "equipo": "GSW",
+    "salario": 27678571
+  },
+  "J-48bc05ad": {
+    "anios_contrato": 3,
+    "dorsal": 14,
+    "equipo": "LAC",
+    "salario": 2880960
+  },
+  "J-48f0e84a": {
+    "dorsal": 22,
+    "equipo": "SAC"
+  },
+  "J-4908011a": {
+    "anios_contrato": 1,
+    "dorsal": 55,
+    "equipo": "PHI",
+    "salario": 3400000
+  },
+  "J-4914e48e": {
+    "anios_contrato": 1,
+    "dorsal": 10,
+    "equipo": "DEN",
+    "salario": 6500000
+  },
+  "J-4927874c": {
+    "anios_contrato": 2,
+    "dorsal": 4,
+    "equipo": "GSW",
+    "salario": 12500000
+  },
+  "J-493276d7": {
+    "anios_contrato": 1,
+    "dorsal": 1,
+    "equipo": "WAS",
+    "salario": 5458310
+  },
+  "J-49985457": {
+    "anios_contrato": 3,
+    "dorsal": 24,
+    "equipo": "SAS",
+    "salario": 27000000
+  },
+  "J-4c872f85": {
+    "anios_contrato": 5,
+    "dorsal": 88,
+    "equipo": "BOS",
+    "salario": 2667944
+  },
+  "J-4cb31d4b": {
+    "anios_contrato": 3,
+    "dorsal": 24,
+    "equipo": "ATL",
+    "salario": 13975000
+  },
+  "J-4d2b54d1": {
+    "anios_contrato": 2,
+    "dorsal": 14,
+    "equipo": "BRK",
+    "salario": 15500000
+  },
+  "J-4d6e1f75": {
+    "anios_contrato": 2,
+    "dorsal": 7,
+    "equipo": "CHI",
+    "salario": 6889320
+  },
+  "J-4e2261bb": {
+    "anios_contrato": 1,
+    "dorsal": 35,
+    "equipo": "CLE",
+    "salario": 2411090
+  },
+  "J-4e7b6a6b": {
+    "anios_contrato": 2,
+    "dorsal": 1,
+    "equipo": "BRK",
+    "salario": 8780488
+  },
+  "J-4f038672": {
+    "anios_contrato": 3,
+    "dorsal": 33,
+    "equipo": "CHO",
+    "salario": 2902080
+  },
+  "J-4f0d6665": {
+    "anios_contrato": 1,
+    "dorsal": 30,
+    "equipo": "GSW",
+    "salario": 62587158
+  },
+  "J-4f5770ab": {
+    "anios_contrato": 1,
+    "dorsal": 91,
+    "equipo": "POR",
+    "salario": 2497812
+  },
+  "J-50762352": {
+    "anios_contrato": 2,
+    "equipo": "DAL",
+    "salario": 13826040
+  },
+  "J-5143e6fc": {
+    "anios_contrato": 2,
+    "dorsal": 0,
+    "equipo": "PHO",
+    "salario": 2784240
+  },
+  "J-5182070d": {
+    "dorsal": 13,
+    "equipo": "HOU"
+  },
+  "J-51eb4516": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "MIA",
+    "salario": 12400000
+  },
+  "J-52024812": {
+    "anios_contrato": 2,
+    "dorsal": 5,
+    "equipo": "PHI",
+    "salario": 6000000
+  },
+  "J-5323ef90": {
+    "anios_contrato": 4,
+    "dorsal": 19,
+    "equipo": "TOR",
+    "salario": 19500000
+  },
+  "J-5478ef26": {
+    "anios_contrato": 4,
+    "salario": 25004710
+  },
+  "J-549af9d9": {
+    "anios_contrato": 3,
+    "dorsal": 7,
+    "equipo": "CHO",
+    "salario": 10516560
+  },
+  "J-54eabbb5": {
+    "anios_contrato": 2,
+    "dorsal": 0,
+    "equipo": "CHO",
+    "salario": 10875000
+  },
+  "J-5537fee4": {
+    "anios_contrato": 4,
+    "dorsal": 4,
+    "equipo": "SAS",
+    "salario": 49800000
+  },
+  "J-56501ab3": {
+    "anios_contrato": 1,
+    "dorsal": 7,
+    "equipo": "DET",
+    "salario": 5602689
+  },
+  "J-5675e9c1": {
+    "dorsal": 30,
+    "equipo": "LAL"
+  },
+  "J-579f76b1": {
+    "anios_contrato": 2,
+    "dorsal": 12,
+    "equipo": "IND",
+    "salario": 2296271
+  },
+  "J-58f3a6d2": {
+    "anios_contrato": 1,
+    "dorsal": 35,
+    "equipo": "DET",
+    "salario": 2411090
+  },
+  "J-59534093": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "MIL",
+    "salario": 2801346
+  },
+  "J-5a0a68cf": {
+    "anios_contrato": 4,
+    "dorsal": 51,
+    "equipo": "NYK",
+    "salario": 2232143
+  },
+  "J-5b3e4e47": {
+    "anios_contrato": 1,
+    "dorsal": 31,
+    "equipo": "DET",
+    "salario": 3943679
+  },
+  "J-5bffc9c9": {
+    "anios_contrato": 4,
+    "dorsal": 25,
+    "equipo": "NYK",
+    "salario": 33482145
+  },
+  "J-5c941d15": {
+    "anios_contrato": 1,
+    "dorsal": 10,
+    "equipo": "POR",
+    "salario": 2449421
+  },
+  "J-5c9d811b": {
+    "anios_contrato": 2,
+    "dorsal": 30,
+    "equipo": "BRK",
+    "salario": 33333334
+  },
+  "J-5cece92e": {
+    "anios_contrato": 1,
+    "dorsal": 24,
+    "equipo": "CHO",
+    "salario": 15104626
+  },
+  "J-5d6f1a14": {
+    "anios_contrato": 1,
+    "dorsal": 1,
+    "equipo": "DEN",
+    "salario": 4826931
+  },
+  "J-5d9617f2": {
+    "dorsal": 24,
+    "equipo": "IND"
+  },
+  "J-5e080d53": {
+    "anios_contrato": 2,
+    "dorsal": 10,
+    "equipo": "UTA",
+    "salario": 3850000
+  },
+  "J-5e2ca2b6": {
+    "anios_contrato": 2,
+    "dorsal": 35,
+    "equipo": "MIL",
+    "salario": 2537526
+  },
+  "J-5f58f067": {
+    "anios_contrato": 3,
+    "dorsal": 23,
+    "equipo": "MEM",
+    "salario": 6001080
+  },
+  "J-5f71433a": {
+    "anios_contrato": 2,
+    "dorsal": 4,
+    "equipo": "LAL",
+    "salario": 4201080
+  },
+  "J-601289a5": {
+    "anios_contrato": 2,
+    "dorsal": 24,
+    "equipo": "CHI",
+    "salario": 21500000
+  },
+  "J-60176f71": {
+    "anios_contrato": 2,
+    "dorsal": 1,
+    "equipo": "LAL",
+    "salario": 2150917
+  },
+  "J-60752796": {
+    "dorsal": 31,
+    "equipo": "BRK"
+  },
+  "J-609ede82": {
+    "anios_contrato": 1,
+    "dorsal": 33,
+    "equipo": "PHI",
+    "salario": 2584539
+  },
+  "J-60bf047c": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "MIN",
+    "salario": 12535000
+  },
+  "J-611e92a0": {
+    "anios_contrato": 2,
+    "dorsal": 13,
+    "equipo": "MIL",
+    "salario": 4000000
+  },
+  "J-615f1f1d": {
+    "anios_contrato": 1,
+    "salario": 42317307
+  },
+  "J-6197ca01": {
+    "anios_contrato": 1,
+    "dorsal": 5,
+    "equipo": "DEN",
+    "salario": 2449421
+  },
+  "J-632cb37f": {
+    "dorsal": 14,
+    "equipo": "ORL"
+  },
+  "J-6363a1bf": {
+    "anios_contrato": 2,
+    "dorsal": 8,
+    "equipo": "ATL",
+    "salario": 9658536
+  },
+  "J-6372a0f8": {
+    "anios_contrato": 1,
+    "dorsal": 8,
+    "equipo": "HOU",
+    "salario": 2449421
+  },
+  "J-63a138ae": {
+    "anios_contrato": 3,
+    "dorsal": 23,
+    "equipo": "IND",
+    "salario": 11000000
+  },
+  "J-64054f5c": {
+    "dorsal": 21,
+    "equipo": "CLE"
+  },
+  "J-6444340c": {
+    "anios_contrato": 2,
+    "dorsal": 14,
+    "equipo": "TOR",
+    "salario": 3811800
+  },
+  "J-647feb2d": {
+    "anios_contrato": 4,
+    "dorsal": 44,
+    "equipo": "NYK",
+    "salario": 5357143
+  },
+  "J-670e413c": {
+    "anios_contrato": 1,
+    "salario": 2406205
+  },
+  "J-6759c095": {
+    "anios_contrato": 2,
+    "dorsal": 7,
+    "equipo": "GSW",
+    "salario": 19512195
+  },
+  "J-67bf820a": {
+    "anios_contrato": 3,
+    "dorsal": 5,
+    "equipo": "MIN",
+    "salario": 48924624
+  },
+  "J-68642ace": {
+    "anios_contrato": 3,
+    "dorsal": 5,
+    "equipo": "TOR",
+    "salario": 32500000
+  },
+  "J-699c4f7c": {
+    "anios_contrato": 3,
+    "dorsal": 14,
+    "equipo": "NOP",
+    "salario": 2150917
+  },
+  "J-69f734ad": {
+    "anios_contrato": 1,
+    "dorsal": 22,
+    "equipo": "MEM",
+    "salario": 7805900
+  },
+  "J-6a171a65": {
+    "anios_contrato": 3,
+    "dorsal": 21,
+    "equipo": "DAL",
+    "salario": 17263584
+  },
+  "J-6a9b933f": {
+    "anios_contrato": 3,
+    "dorsal": 3,
+    "equipo": "CHO",
+    "salario": 22839506
+  },
+  "J-6ac20f76": {
+    "anios_contrato": 1,
+    "dorsal": 1,
+    "equipo": "LAC",
+    "salario": 7131511
+  },
+  "J-6ad04741": {
+    "dorsal": 15,
+    "equipo": "MIN"
+  },
+  "J-6c9880ca": {
+    "anios_contrato": 3,
+    "dorsal": 10,
+    "equipo": "PHO",
+    "salario": 6316680
+  },
+  "J-6cf34e5d": {
+    "anios_contrato": 2,
+    "dorsal": 15,
+    "equipo": "MIA",
+    "salario": 2150917
+  },
+  "J-6cf8440e": {
+    "anios_contrato": 1,
+    "dorsal": 25,
+    "equipo": "CHI",
+    "salario": 9428571
+  },
+  "J-6d9161bc": {
+    "anios_contrato": 1,
+    "dorsal": 1,
+    "equipo": "HOU",
+    "salario": 12258609
+  },
+  "J-6e0be0e9": {
+    "anios_contrato": 3,
+    "dorsal": 3,
+    "equipo": "MIL",
+    "salario": 26584164
+  },
+  "J-6ecb1a3e": {
+    "anios_contrato": 1,
+    "dorsal": 40,
+    "equipo": "SAS",
+    "salario": 8000000
+  },
+  "J-6f9ca186": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "ORL",
+    "salario": 2449421
+  },
+  "J-6fd456cb": {
+    "anios_contrato": 2,
+    "dorsal": 30,
+    "equipo": "HOU",
+    "salario": 7035000
+  },
+  "J-70d56c86": {
+    "anios_contrato": 2,
+    "dorsal": 28,
+    "equipo": "MEM",
+    "salario": 15000000
+  },
+  "J-71139c51": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "NYK",
+    "salario": 2449421
+  },
+  "J-721a3560": {
+    "anios_contrato": 5,
+    "dorsal": 0,
+    "equipo": "DEN",
+    "salario": 21551726
+  },
+  "J-7236880e": {
+    "anios_contrato": 1,
+    "equipo": "HOU",
+    "salario": 2537526
+  },
+  "J-746e9153": {
+    "anios_contrato": 3,
+    "dorsal": 20,
+    "equipo": "PHO",
+    "salario": 2150917
+  },
+  "J-7510a54f": {
+    "anios_contrato": 2,
+    "dorsal": 9,
+    "equipo": "MIL",
+    "salario": 4654920
+  },
+  "J-758bf39f": {
+    "anios_contrato": 3,
+    "dorsal": 4,
+    "equipo": "BRK",
+    "salario": 3540600
+  },
+  "J-75cf64b8": {
+    "anios_contrato": 3,
+    "dorsal": 4,
+    "equipo": "CHO",
+    "salario": 2411090
+  },
+  "J-76123b57": {
+    "dorsal": 29,
+    "equipo": "POR"
+  },
+  "J-762f5307": {
+    "dorsal": 5,
+    "equipo": "WAS"
+  },
+  "J-772e2d04": {
+    "anios_contrato": 3,
+    "dorsal": 3,
+    "equipo": "GSW",
+    "salario": 2150917
+  },
+  "J-78b027ce": {
+    "anios_contrato": 1,
+    "dorsal": 28,
+    "equipo": "GSW",
+    "salario": 2449421
+  },
+  "J-78be761b": {
+    "anios_contrato": 4,
+    "dorsal": 4,
+    "equipo": "TOR",
+    "salario": 41754690
+  },
+  "J-78bfa7e2": {
+    "anios_contrato": 4,
+    "dorsal": 45,
+    "equipo": "PHI",
+    "salario": 9000000
+  },
+  "J-78e57fd4": {
+    "equipo": "PHO"
+  },
+  "J-7903ab8c": {
+    "anios_contrato": 4,
+    "dorsal": 5,
+    "equipo": "MIA",
+    "salario": 16200000
+  },
+  "J-792d8c98": {
+    "anios_contrato": 3,
+    "dorsal": 23,
+    "equipo": "PHO",
+    "salario": 5864198
+  },
+  "J-79859404": {
+    "anios_contrato": 1,
+    "dorsal": 26,
+    "equipo": "LAL",
+    "salario": 2449421
+  },
+  "J-79a82778": {
+    "anios_contrato": 2,
+    "dorsal": 6,
+    "equipo": "NOP",
+    "salario": 3876529
+  },
+  "J-79ae95c8": {
+    "anios_contrato": 2,
+    "dorsal": 3,
+    "equipo": "OKC",
+    "salario": 4422600
+  },
+  "J-7a070211": {
+    "anios_contrato": 2,
+    "dorsal": 23,
+    "equipo": "PHI",
+    "salario": 3876529
+  },
+  "J-7b68e236": {
+    "anios_contrato": 2,
+    "dorsal": 34,
+    "equipo": "DAL",
+    "salario": 17007043
+  },
+  "J-7cf0f424": {
+    "anios_contrato": 1,
+    "dorsal": 18,
+    "equipo": "ATL",
+    "salario": 2406205
+  },
+  "J-7d138afd": {
+    "anios_contrato": 3,
+    "dorsal": 4,
+    "equipo": "BOS",
+    "salario": 15044000
+  },
+  "J-7d1eda0b": {
+    "anios_contrato": 1,
+    "dorsal": 3,
+    "equipo": "PHO",
+    "salario": 19992727
+  },
+  "J-7d7acf66": {
+    "anios_contrato": 2,
+    "dorsal": 17,
+    "equipo": "ATL",
+    "salario": 16120000
+  },
+  "J-7d7b6302": {
+    "anios_contrato": 3,
+    "dorsal": 32,
+    "equipo": "DAL",
+    "salario": 14517480
+  },
+  "J-7e47bd07": {
+    "anios_contrato": 2,
+    "dorsal": 10,
+    "equipo": "IND",
+    "salario": 8050000
+  },
+  "J-7ede1623": {
+    "anios_contrato": 3,
+    "dorsal": 44,
+    "equipo": "CHI",
+    "salario": 18000000
+  },
+  "J-7ffbf0ee": {
+    "anios_contrato": 4,
+    "dorsal": 22,
+    "equipo": "ORL",
+    "salario": 41754690
+  },
+  "J-804d07ce": {
+    "dorsal": 10,
+    "equipo": "MEM"
+  },
+  "J-80ba7df1": {
+    "dorsal": 21,
+    "equipo": "MEM"
+  },
+  "J-81791cfd": {
+    "anios_contrato": 3,
+    "dorsal": 25,
+    "equipo": "MIL",
+    "salario": 3841680
+  },
+  "J-81a70d30": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "CLE",
+    "salario": 16660836
+  },
+  "J-82014857": {
+    "anios_contrato": 2,
+    "dorsal": 1,
+    "equipo": "MEM",
+    "salario": 2461462
+  },
+  "J-8414920e": {
+    "anios_contrato": 3,
+    "dorsal": 22,
+    "equipo": "LAC",
+    "salario": 5300000
+  },
+  "J-846d666c": {
+    "anios_contrato": 3,
+    "dorsal": 7,
+    "equipo": "ATL",
+    "salario": 14403710
+  },
+  "J-853f57d2": {
+    "anios_contrato": 4,
+    "dorsal": 1,
+    "equipo": "ATL",
+    "salario": 30000000
+  },
+  "J-85681c14": {
+    "anios_contrato": 3,
+    "dorsal": 28,
+    "equipo": "BOS",
+    "salario": 2923560
+  },
+  "J-86b40faf": {
+    "anios_contrato": 3,
+    "dorsal": 7,
+    "equipo": "MIN",
+    "salario": 3086420
+  },
+  "J-870b9865": {
+    "anios_contrato": 2,
+    "dorsal": 36,
+    "equipo": "HOU",
+    "salario": 6064000
+  },
+  "J-879941f0": {
+    "anios_contrato": 1,
+    "dorsal": 11,
+    "equipo": "LAC",
+    "salario": 9187500
+  },
+  "J-883f0f2e": {
+    "anios_contrato": 6,
+    "dorsal": 1,
+    "equipo": "SAS",
+    "salario": 16868246
+  },
+  "J-88b0a44a": {
+    "dorsal": 0,
+    "equipo": "WAS"
+  },
+  "J-893f4c56": {
+    "anios_contrato": 1,
+    "dorsal": 18,
+    "equipo": "MIL",
+    "salario": 20345152
+  },
+  "J-89c74dff": {
+    "anios_contrato": 2,
+    "dorsal": 11,
+    "equipo": "SAC",
+    "salario": 45472000
+  },
+  "J-8a4bb0cc": {
+    "anios_contrato": 1,
+    "dorsal": 35,
+    "equipo": "CHI",
+    "salario": 11814814
+  },
+  "J-8aaf2925": {
+    "anios_contrato": 1,
+    "dorsal": 24,
+    "equipo": "MIL",
+    "salario": 5939141
+  },
+  "J-8b1d09e5": {
+    "anios_contrato": 1,
+    "dorsal": 34,
+    "equipo": "OKC",
+    "salario": 5000000
+  },
+  "J-8b5d75ce": {
+    "anios_contrato": 5,
+    "dorsal": 13,
+    "equipo": "SAC",
+    "salario": 24137936
+  },
+  "J-8bcaa592": {
+    "anios_contrato": 1,
+    "dorsal": 17,
+    "equipo": "NOP",
+    "salario": 2296271
+  },
+  "J-8c4bd22e": {
+    "anios_contrato": 3,
+    "dorsal": 22,
+    "equipo": "MIA",
+    "salario": 30169644
+  },
+  "J-8c7f2386": {
+    "anios_contrato": 2,
+    "dorsal": 0,
+    "equipo": "SAC",
+    "salario": 20190035
+  },
+  "J-8d4f5191": {
+    "anios_contrato": 1,
+    "dorsal": 32,
+    "equipo": "TOR",
+    "salario": 2406205
+  },
+  "J-8d9f5b0a": {
+    "anios_contrato": 4,
+    "dorsal": 5,
+    "equipo": "ATL",
+    "salario": 25000000
+  },
+  "J-8dce2d2d": {
+    "anios_contrato": 2,
+    "dorsal": 1,
+    "equipo": "IND",
+    "salario": 15000000
+  },
+  "J-8df67cad": {
+    "anios_contrato": 3,
+    "dorsal": 7,
+    "equipo": "SAS",
+    "salario": 10450000
+  },
+  "J-8e34e73a": {
+    "dorsal": 67,
+    "equipo": "MEM"
+  },
+  "J-8e542883": {
+    "anios_contrato": 2,
+    "dorsal": 0,
+    "equipo": "MEM",
+    "salario": 2296271
+  },
+  "J-8fae6409": {
+    "anios_contrato": 4,
+    "dorsal": 15,
+    "equipo": "LAL",
+    "salario": 41240250
+  },
+  "J-92012a64": {
+    "dorsal": 18,
+    "equipo": "IND"
+  },
+  "J-92ec5da5": {
+    "anios_contrato": 2,
+    "dorsal": 18,
+    "equipo": "WAS",
+    "salario": 3108000
+  },
+  "J-92f33e5c": {
+    "dorsal": 15,
+    "equipo": "WAS"
+  },
+  "J-931e8bbb": {
+    "dorsal": 3,
+    "equipo": "DET"
+  },
+  "J-932c193a": {
+    "anios_contrato": 2,
+    "dorsal": 4,
+    "equipo": "PHO",
+    "salario": 36251166
+  },
+  "J-93de8bc3": {
+    "anios_contrato": 2,
+    "dorsal": 21,
+    "equipo": "UTA",
+    "salario": 6000000
+  },
+  "J-941ddc2f": {
+    "anios_contrato": 4,
+    "dorsal": 33,
+    "equipo": "POR",
+    "salario": 18080358
+  },
+  "J-94c50fa3": {
+    "anios_contrato": 1,
+    "salario": 5881680
+  },
+  "J-95f7513e": {
+    "anios_contrato": 3,
+    "equipo": "DET",
+    "salario": 17000000
+  },
+  "J-9661db65": {
+    "anios_contrato": 3,
+    "dorsal": 93,
+    "equipo": "ORL",
+    "salario": 2150917
+  },
+  "J-97e06fcd": {
+    "anios_contrato": 3,
+    "dorsal": 0,
+    "equipo": "PHI",
+    "salario": 40770520
+  },
+  "J-99de2aae": {
+    "anios_contrato": 1,
+    "dorsal": 35,
+    "equipo": "ORL",
+    "salario": 7608696
+  },
+  "J-9c4e103a": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "MIA",
+    "salario": 2449421
+  },
+  "J-9d32fc74": {
+    "dorsal": 9,
+    "equipo": "PHI"
+  },
+  "J-9dcaf55e": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "DAL",
+    "salario": 7239131
+  },
+  "J-9f3d01dc": {
+    "anios_contrato": 1,
+    "dorsal": 55,
+    "equipo": "UTA",
+    "salario": 6165000
+  },
+  "J-9fd2adf3": {
+    "anios_contrato": 2,
+    "dorsal": 23,
+    "equipo": "LAC",
+    "salario": 7000000
+  },
+  "J-a03b92f6": {
+    "anios_contrato": 2,
+    "dorsal": 5,
+    "equipo": "DET",
+    "salario": 9069600
+  },
+  "J-a0dd03c3": {
+    "anios_contrato": 1,
+    "dorsal": 3,
+    "equipo": "SAS",
+    "salario": 17500000
+  },
+  "J-a16201fd": {
+    "dorsal": 1,
+    "equipo": "DAL"
+  },
+  "J-a188e379": {
+    "anios_contrato": 2,
+    "dorsal": 20,
+    "equipo": "WAS",
+    "salario": 12370680
+  },
+  "J-a35ba115": {
+    "anios_contrato": 1,
+    "dorsal": 8,
+    "equipo": "WAS",
+    "salario": 8104000
+  },
+  "J-a3e8a0e5": {
+    "anios_contrato": 1,
+    "equipo": "PHO",
+    "salario": 22826087
+  },
+  "J-a4238cf3": {
+    "anios_contrato": 2,
+    "dorsal": 2,
+    "equipo": "UTA",
+    "salario": 3000000
+  },
+  "J-a4550b90": {
+    "anios_contrato": 1,
+    "dorsal": 77,
+    "equipo": "TOR",
+    "salario": 2296271
+  },
+  "J-a4f5a90d": {
+    "anios_contrato": 4,
+    "dorsal": 25,
+    "equipo": "DAL",
+    "salario": 19813044
+  },
+  "J-a5146061": {
+    "anios_contrato": 3,
+    "dorsal": 55,
+    "equipo": "OKC",
+    "salario": 23148148
+  },
+  "J-a51aa5fc": {
+    "dorsal": 2,
+    "equipo": "POR"
+  },
+  "J-a526630c": {
+    "anios_contrato": 3,
+    "dorsal": 77,
+    "equipo": "LAL",
+    "salario": 49800000
+  },
+  "J-a54a8cf1": {
+    "anios_contrato": 1,
+    "dorsal": 41,
+    "equipo": "NOP",
+    "salario": 6440678
+  },
+  "J-a5c9044c": {
+    "anios_contrato": 1,
+    "salario": 3451779
+  },
+  "J-a6a27211": {
+    "anios_contrato": 1,
+    "salario": 2406205
+  },
+  "J-a8abed6f": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "NYK",
+    "salario": 3956523
+  },
+  "J-aa333f33": {
+    "anios_contrato": 2,
+    "dorsal": 8,
+    "equipo": "PHO",
+    "salario": 6064000
+  },
+  "J-ab551438": {
+    "anios_contrato": 2,
+    "dorsal": 44,
+    "equipo": "OKC",
+    "salario": 5429760
+  },
+  "J-ab87d33a": {
+    "dorsal": 29,
+    "equipo": "IND"
+  },
+  "J-aba99ea7": {
+    "anios_contrato": 2,
+    "dorsal": 9,
+    "equipo": "LAL",
+    "salario": 2296271
+  },
+  "J-abd0d19c": {
+    "anios_contrato": 2,
+    "dorsal": 6,
+    "equipo": "OKC",
+    "salario": 7774648
+  },
+  "J-abe16584": {
+    "anios_contrato": 2,
+    "dorsal": 5,
+    "equipo": "SAS",
+    "salario": 10015920
+  },
+  "J-ac2a176d": {
+    "anios_contrato": 2,
+    "dorsal": 11,
+    "equipo": "PHO",
+    "salario": 2296271
+  },
+  "J-ad038d1c": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "GSW",
+    "salario": 5679459
+  },
+  "J-ad29f9aa": {
+    "anios_contrato": 2,
+    "dorsal": 8,
+    "equipo": "CHO",
+    "salario": 18125000
+  },
+  "J-adc886a9": {
+    "anios_contrato": 3,
+    "dorsal": 30,
+    "equipo": "SAS",
+    "salario": 13888889
+  },
+  "J-add0cbcd": {
+    "anios_contrato": 1,
+    "dorsal": 3,
+    "equipo": "CLE",
+    "salario": 2449421
+  },
+  "J-ae06a932": {
+    "anios_contrato": 3,
+    "dorsal": 25,
+    "equipo": "PHO",
+    "salario": 11728395
+  },
+  "J-ae4d0360": {
+    "dorsal": 0,
+    "equipo": "ATL"
+  },
+  "J-aef5a636": {
+    "anios_contrato": 2,
+    "dorsal": 40,
+    "equipo": "IND",
+    "salario": 20342140
+  },
+  "J-af737f29": {
+    "anios_contrato": 2,
+    "dorsal": 13,
+    "equipo": "NYK",
+    "salario": 2296271
+  },
+  "J-af920f2b": {
+    "anios_contrato": 4,
+    "dorsal": 5,
+    "equipo": "MIL",
+    "salario": 15200000
+  },
+  "J-b255b74a": {
+    "anios_contrato": 1,
+    "dorsal": 17,
+    "equipo": "BRK",
+    "salario": 40806150
+  },
+  "J-b2de1c96": {
+    "anios_contrato": 3,
+    "dorsal": 5,
+    "equipo": "NYK",
+    "salario": 4500000
+  },
+  "J-b2e673f9": {
+    "anios_contrato": 3,
+    "dorsal": 19,
+    "equipo": "MIN",
+    "salario": 4411200
+  },
+  "J-b2f24ba8": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "TOR",
+    "salario": 50300000
+  },
+  "J-b4b8f0ac": {
+    "anios_contrato": 2,
+    "dorsal": 21,
+    "equipo": "DEN",
+    "salario": 5853659
+  },
+  "J-b552a2d5": {
+    "anios_contrato": 4,
+    "dorsal": 20,
+    "equipo": "MIL",
+    "salario": 10044644
+  },
+  "J-b56ee4a7": {
+    "anios_contrato": 1,
+    "equipo": "HOU",
+    "salario": 2537526
+  },
+  "J-b60091da": {
+    "anios_contrato": 1,
+    "dorsal": 7,
+    "equipo": "MIL",
+    "salario": 5390700
+  },
+  "J-b61627a9": {
+    "dorsal": 77,
+    "equipo": "BOS"
+  },
+  "J-b6ec62f2": {
+    "anios_contrato": 4,
+    "dorsal": 4,
+    "equipo": "ORL",
+    "salario": 32400000
+  },
+  "J-b7d68077": {
+    "anios_contrato": 2,
+    "dorsal": 11,
+    "equipo": "BOS",
+    "salario": 7767857
+  },
+  "J-b821171b": {
+    "anios_contrato": 1,
+    "dorsal": 5,
+    "equipo": "IND",
+    "salario": 8478542
+  },
+  "J-b86c4d07": {
+    "anios_contrato": 1,
+    "dorsal": 14,
+    "equipo": "CHO",
+    "salario": 2461462
+  },
+  "J-b96c7e3d": {
+    "anios_contrato": 2,
+    "dorsal": 5,
+    "equipo": "POR",
+    "salario": 34800000
+  },
+  "J-ba063d76": {
+    "anios_contrato": 4,
+    "dorsal": 54,
+    "equipo": "LAL",
+    "salario": 13000000
+  },
+  "J-ba337043": {
+    "anios_contrato": 1,
+    "dorsal": 13,
+    "equipo": "DET",
+    "salario": 3815861
+  },
+  "J-ba6ea48a": {
+    "anios_contrato": 1,
+    "salario": 2801346
+  },
+  "J-bc19c5d2": {
     "anios_contrato": 2,
     "dorsal": 1,
     "equipo": "NOP",
     "salario": 42166510
   },
-  "Zyon Pullin": {
+  "J-bd8458fc": {
+    "anios_contrato": 3,
+    "dorsal": 11,
+    "equipo": "SAS",
+    "salario": 5145360
+  },
+  "J-be29b931": {
+    "anios_contrato": 1,
+    "dorsal": 3,
+    "equipo": "DEN",
+    "salario": 2449421
+  },
+  "J-bec05419": {
+    "anios_contrato": 1,
+    "equipo": "NOP",
+    "salario": 2625627
+  },
+  "J-c0170f16": {
+    "anios_contrato": 1,
+    "salario": 2406205
+  },
+  "J-c02e4da3": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "POR",
+    "salario": 13585523
+  },
+  "J-c11b62f6": {
+    "anios_contrato": 2,
+    "dorsal": 13,
+    "equipo": "BOS",
+    "salario": 54126380
+  },
+  "J-c156cc61": {
+    "anios_contrato": 2,
+    "dorsal": 9,
+    "equipo": "WAS",
+    "salario": 2667944
+  },
+  "J-c17ab7c1": {
+    "anios_contrato": 3,
+    "dorsal": 8,
+    "equipo": "NYK",
+    "salario": 42500000
+  },
+  "J-c1baa5e6": {
+    "anios_contrato": 3,
+    "dorsal": 27,
+    "equipo": "DEN",
+    "salario": 50105628
+  },
+  "J-c2960875": {
+    "anios_contrato": 1,
+    "dorsal": 23,
+    "equipo": "TOR",
+    "salario": 2296271
+  },
+  "J-c31f1e49": {
+    "anios_contrato": 1,
+    "dorsal": 17,
+    "equipo": "PHO",
+    "salario": 2584539
+  },
+  "J-c370d89f": {
+    "anios_contrato": 4,
+    "dorsal": 3,
+    "equipo": "WAS",
+    "salario": 49488300
+  },
+  "J-c3bc8ada": {
+    "anios_contrato": 2,
     "dorsal": 15,
+    "equipo": "HOU",
+    "salario": 11108880
+  },
+  "J-c410bb8c": {
+    "anios_contrato": 5,
+    "dorsal": 5,
+    "equipo": "ORL",
+    "salario": 41500000
+  },
+  "J-c498a110": {
+    "anios_contrato": 3,
+    "dorsal": 17,
+    "equipo": "CHO",
+    "salario": 13335000
+  },
+  "J-c7e073d7": {
+    "anios_contrato": 3,
+    "dorsal": 34,
+    "equipo": "ORL",
+    "salario": 18102000
+  },
+  "J-c87dea23": {
+    "anios_contrato": 2,
+    "equipo": "MEM",
+    "salario": 34206898
+  },
+  "J-cabe10fc": {
+    "anios_contrato": 2,
+    "salario": 23147727
+  },
+  "J-cb9d30fa": {
+    "anios_contrato": 3,
+    "dorsal": 24,
+    "equipo": "MEM",
+    "salario": 2411090
+  },
+  "J-cc0084cb": {
+    "anios_contrato": 1,
+    "dorsal": 9,
+    "equipo": "DET",
+    "salario": 11117925
+  },
+  "J-cc04aee3": {
+    "anios_contrato": 1,
+    "dorsal": 11,
+    "equipo": "MIL",
+    "salario": 33000000
+  },
+  "J-cc2d8c3b": {
+    "anios_contrato": 1,
+    "equipo": "FA",
+    "salario": 2449421
+  },
+  "J-cc50c120": {
+    "dorsal": 30,
+    "equipo": "MIL"
+  },
+  "J-cc52a6eb": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "WAS",
+    "salario": 9240012
+  },
+  "J-cc70588c": {
+    "anios_contrato": 3,
+    "dorsal": 9,
+    "equipo": "BOS",
+    "salario": 30348000
+  },
+  "J-cd676a9f": {
+    "anios_contrato": 1,
+    "dorsal": 2,
+    "equipo": "CHO",
+    "salario": 14265750
+  },
+  "J-cdc662cf": {
+    "equipo": "ATL"
+  },
+  "J-ce38be3a": {
+    "anios_contrato": 1,
+    "equipo": "LAL",
+    "salario": 2449421
+  },
+  "J-cf0952e1": {
+    "anios_contrato": 3,
+    "dorsal": 12,
+    "equipo": "WAS",
+    "salario": 8649600
+  },
+  "J-cf2fc1f6": {
+    "anios_contrato": 2,
+    "dorsal": 7,
+    "equipo": "HOU",
+    "salario": 43902439
+  },
+  "J-d00b8b57": {
+    "anios_contrato": 2,
+    "dorsal": 3,
+    "equipo": "LAC",
+    "salario": 40000000
+  },
+  "J-d1180fec": {
+    "anios_contrato": 3,
+    "dorsal": 13,
+    "equipo": "MIA",
+    "salario": 49800000
+  },
+  "J-d18b905d": {
+    "anios_contrato": 2,
+    "dorsal": 12,
+    "equipo": "MIA",
+    "salario": 2584539
+  },
+  "J-d19b026c": {
+    "anios_contrato": 2,
+    "dorsal": 30,
+    "equipo": "UTA",
+    "salario": 10576923
+  },
+  "J-d28ac615": {
+    "anios_contrato": 5,
+    "dorsal": 8,
+    "equipo": "OKC",
+    "salario": 41500000
+  },
+  "J-d2ff3726": {
+    "anios_contrato": 2,
+    "dorsal": 22,
+    "equipo": "DEN",
+    "salario": 7466667
+  },
+  "J-d46dc9de": {
+    "anios_contrato": 2,
+    "dorsal": 10,
+    "equipo": "LAC",
+    "salario": 42166510
+  },
+  "J-d4ea5643": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "SAS",
+    "salario": 2449421
+  },
+  "J-d52be4af": {
+    "dorsal": 44,
     "equipo": "MIN"
+  },
+  "J-d54d8b33": {
+    "anios_contrato": 5,
+    "dorsal": 7,
+    "equipo": "OKC",
+    "salario": 41500000
+  },
+  "J-d56b486d": {
+    "anios_contrato": 2,
+    "dorsal": 55,
+    "equipo": "BOS",
+    "salario": 2744040
+  },
+  "J-d5bdbc78": {
+    "anios_contrato": 1,
+    "equipo": "MEM",
+    "salario": 5315004
+  },
+  "J-d5c08e8e": {
+    "anios_contrato": 2,
+    "dorsal": 23,
+    "equipo": "SAS",
+    "salario": 15044000
+  },
+  "J-d605afd1": {
+    "anios_contrato": 5,
+    "dorsal": 2,
+    "equipo": "OKC",
+    "salario": 40806150
+  },
+  "J-d60bc5de": {
+    "anios_contrato": 3,
+    "dorsal": 23,
+    "equipo": "UTA",
+    "salario": 46113154
+  },
+  "J-d65d477a": {
+    "anios_contrato": 2,
+    "dorsal": 27,
+    "equipo": "HOU",
+    "salario": 2449421
+  },
+  "J-d87709fe": {
+    "anios_contrato": 2,
+    "dorsal": 55,
+    "equipo": "DET",
+    "salario": 15992957
+  },
+  "J-d8aff652": {
+    "anios_contrato": 3,
+    "dorsal": 27,
+    "equipo": "WAS",
+    "salario": 3688320
+  },
+  "J-d8f3d119": {
+    "anios_contrato": 3,
+    "dorsal": 11,
+    "equipo": "ORL",
+    "salario": 3132360
+  },
+  "J-d94697d4": {
+    "anios_contrato": 1,
+    "dorsal": 0,
+    "equipo": "NYK",
+    "salario": 2449421
+  },
+  "J-d9bcdef5": {
+    "anios_contrato": 1,
+    "dorsal": 28,
+    "equipo": "UTA",
+    "salario": 4862237
+  },
+  "J-d9cdc9f4": {
+    "anios_contrato": 3,
+    "dorsal": 30,
+    "equipo": "BOS",
+    "salario": 10848215
+  },
+  "J-daee99c9": {
+    "anios_contrato": 3,
+    "equipo": "MEM",
+    "salario": 8285714
+  },
+  "J-dc3085f0": {
+    "anios_contrato": 2,
+    "dorsal": 23,
+    "equipo": "CHO",
+    "salario": 8000000
+  },
+  "J-dc97a263": {
+    "dorsal": 9,
+    "equipo": "DAL"
+  },
+  "J-dcf196c6": {
+    "anios_contrato": 2,
+    "dorsal": 8,
+    "equipo": "CLE",
+    "salario": 14809200
+  },
+  "J-deb0dcc8": {
+    "anios_contrato": 3,
+    "salario": 11663880
+  },
+  "J-df1f4af4": {
+    "anios_contrato": 2,
+    "dorsal": 4,
+    "equipo": "MIN",
+    "salario": 2801640
+  },
+  "J-e01edfee": {
+    "dorsal": 51,
+    "equipo": "ATL"
+  },
+  "J-e11813cc": {
+    "anios_contrato": 3,
+    "dorsal": 5,
+    "equipo": "SAC",
+    "salario": 3263400
+  },
+  "J-e1c3107f": {
+    "anios_contrato": 1,
+    "salario": 29616071
+  },
+  "J-e1ca5138": {
+    "anios_contrato": 3,
+    "dorsal": 24,
+    "equipo": "CLE",
+    "salario": 2150917
+  },
+  "J-e30da654": {
+    "anios_contrato": 3,
+    "dorsal": 1,
+    "equipo": "MIN",
+    "salario": 40770520
+  },
+  "J-e3ce5b0d": {
+    "anios_contrato": 1,
+    "equipo": "MEM",
+    "salario": 5969250
+  },
+  "J-e3de68c0": {
+    "anios_contrato": 1,
+    "salario": 24300000
+  },
+  "J-e4250d53": {
+    "dorsal": 25,
+    "equipo": "UTA"
+  },
+  "J-e47e929c": {
+    "anios_contrato": 2,
+    "dorsal": 25,
+    "equipo": "OKC",
+    "salario": 2850000
+  },
+  "J-e47eca3c": {
+    "anios_contrato": 3,
+    "salario": 7233720
+  },
+  "J-e4853283": {
+    "equipo": "MIL"
+  },
+  "J-e4d4931b": {
+    "anios_contrato": 2,
+    "dorsal": 4,
+    "equipo": "NYK",
+    "salario": 2983680
+  },
+  "J-e551e090": {
+    "anios_contrato": 2,
+    "dorsal": 0,
+    "equipo": "BRK",
+    "salario": 4500000
+  },
+  "J-e5dfa565": {
+    "anios_contrato": 1,
+    "dorsal": 8,
+    "equipo": "ORL",
+    "salario": 2584539
+  },
+  "J-e664e47b": {
+    "anios_contrato": 1,
+    "dorsal": 9,
+    "equipo": "CLE",
+    "salario": 2406205
+  },
+  "J-e666e27a": {
+    "anios_contrato": 3,
+    "dorsal": 22,
+    "equipo": "NOP",
+    "salario": 5416080
+  },
+  "J-e6c29b9d": {
+    "anios_contrato": 2,
+    "dorsal": 30,
+    "equipo": "CHI",
+    "salario": 8000000
+  },
+  "J-e7173e8a": {
+    "anios_contrato": 2,
+    "dorsal": 27,
+    "equipo": "POR",
+    "salario": 2667944
+  },
+  "J-e8431d18": {
+    "anios_contrato": 1,
+    "equipo": "ATL",
+    "salario": 18222222
+  },
+  "J-e8bcc9f2": {
+    "anios_contrato": 3,
+    "dorsal": 7,
+    "equipo": "PHI",
+    "salario": 57078728
+  },
+  "J-e8c949c4": {
+    "dorsal": 33,
+    "equipo": "GSW"
+  },
+  "J-e94bd370": {
+    "anios_contrato": 1,
+    "dorsal": 31,
+    "equipo": "HOU",
+    "salario": 2449421
+  },
+  "J-e9c81288": {
+    "anios_contrato": 3,
+    "dorsal": 11,
+    "equipo": "NYK",
+    "salario": 37739521
+  },
+  "J-ea0c5a01": {
+    "dorsal": 25,
+    "equipo": "SAS"
+  },
+  "J-ea66c726": {
+    "anios_contrato": 1,
+    "dorsal": 21,
+    "equipo": "CHO",
+    "salario": 3815861
+  },
+  "J-ea9e9c9e": {
+    "anios_contrato": 4,
+    "dorsal": 27,
+    "equipo": "BOS",
+    "salario": 2406205
+  },
+  "J-eae2be06": {
+    "anios_contrato": 4,
+    "salario": 14898786
+  },
+  "J-eb651792": {
+    "anios_contrato": 2,
+    "dorsal": 2,
+    "equipo": "MEM",
+    "salario": 9220050
+  },
+  "J-ec8fd8ee": {
+    "anios_contrato": 1,
+    "dorsal": 22,
+    "equipo": "OKC",
+    "salario": 7420806
+  },
+  "J-ed0e4678": {
+    "anios_contrato": 1,
+    "dorsal": 13,
+    "equipo": "TOR",
+    "salario": 2449421
+  },
+  "J-ed821db9": {
+    "anios_contrato": 2,
+    "dorsal": 29,
+    "equipo": "SAC",
+    "salario": 2449421
+  },
+  "J-ee50fd81": {
+    "anios_contrato": 2,
+    "dorsal": 23,
+    "equipo": "WAS",
+    "salario": 58456566
+  },
+  "J-ee69e48d": {
+    "anios_contrato": 2,
+    "dorsal": 32,
+    "equipo": "NYK",
+    "salario": 57078728
+  },
+  "J-ee7ac3f2": {
+    "anios_contrato": 1,
+    "dorsal": 22,
+    "equipo": "IND",
+    "salario": 2449421
+  },
+  "J-ee9c3424": {
+    "anios_contrato": 4,
+    "dorsal": 5,
+    "equipo": "LAL",
+    "salario": 13953489
+  },
+  "J-ef074a85": {
+    "anios_contrato": 2,
+    "dorsal": 55,
+    "equipo": "TOR",
+    "salario": 2185116
+  },
+  "J-f05f6d1b": {
+    "anios_contrato": 1,
+    "dorsal": 10,
+    "equipo": "GSW",
+    "salario": 56832773
+  },
+  "J-f093422b": {
+    "anios_contrato": 1,
+    "dorsal": 1,
+    "equipo": "ORL",
+    "salario": 10449421
+  },
+  "J-f0a9febb": {
+    "anios_contrato": 5,
+    "dorsal": 10,
+    "equipo": "HOU",
+    "salario": 23643411
+  },
+  "J-f1460754": {
+    "anios_contrato": 2,
+    "dorsal": 30,
+    "equipo": "PHI",
+    "salario": 2296271
+  },
+  "J-f1fd44b1": {
+    "anios_contrato": 2,
+    "dorsal": 11,
+    "equipo": "NOP",
+    "salario": 2584539
+  },
+  "J-f24f538b": {
+    "anios_contrato": 3,
+    "dorsal": 77,
+    "equipo": "BRK",
+    "salario": 3028560
+  },
+  "J-f45c61f3": {
+    "anios_contrato": 1,
+    "dorsal": 3,
+    "equipo": "DAL",
+    "salario": 9428571
+  },
+  "J-f4f9c04e": {
+    "anios_contrato": 4,
+    "dorsal": 17,
+    "equipo": "POR",
+    "salario": 20089287
+  },
+  "J-f50c8c97": {
+    "anios_contrato": 3,
+    "dorsal": 25,
+    "equipo": "NOP",
+    "salario": 27000000
+  },
+  "J-f53618c4": {
+    "anios_contrato": 4,
+    "dorsal": 2,
+    "equipo": "DET",
+    "salario": 50105628
+  },
+  "J-f55955f6": {
+    "anios_contrato": 3,
+    "dorsal": 9,
+    "equipo": "OKC",
+    "salario": 19550160
+  },
+  "J-f564cd9a": {
+    "anios_contrato": 1,
+    "dorsal": 12,
+    "equipo": "DET",
+    "salario": 3815861
+  },
+  "J-f5ab7ffc": {
+    "anios_contrato": 2,
+    "dorsal": 17,
+    "equipo": "DET",
+    "salario": 11323006
+  },
+  "J-f5ed647a": {
+    "anios_contrato": 1,
+    "salario": 21621500
+  },
+  "J-f6063975": {
+    "anios_contrato": 3,
+    "dorsal": 2,
+    "equipo": "BRK",
+    "salario": 2941440
+  },
+  "J-f60c1f56": {
+    "dorsal": 25,
+    "equipo": "MIN"
+  },
+  "J-f6648827": {
+    "anios_contrato": 1,
+    "dorsal": 9,
+    "equipo": "MIA",
+    "salario": 2296271
+  },
+  "J-f766f8be": {
+    "anios_contrato": 4,
+    "dorsal": 12,
+    "equipo": "PHO",
+    "salario": 10714286
+  },
+  "J-f7ac620e": {
+    "anios_contrato": 2,
+    "dorsal": 12,
+    "equipo": "HOU",
+    "salario": 13000000
+  },
+  "J-f8fb29ba": {
+    "anios_contrato": 3,
+    "dorsal": 22,
+    "equipo": "WAS",
+    "salario": 5591122
+  },
+  "J-f9060d14": {
+    "dorsal": 11,
+    "equipo": "POR"
+  },
+  "J-f9356965": {
+    "anios_contrato": 2,
+    "dorsal": 21,
+    "equipo": "NOP",
+    "salario": 3512760
+  },
+  "J-f95bccb3": {
+    "anios_contrato": 5,
+    "dorsal": 17,
+    "equipo": "HOU",
+    "salario": 14051724
+  },
+  "J-fa835778": {
+    "anios_contrato": 3,
+    "dorsal": 9,
+    "equipo": "IND",
+    "salario": 11000000
+  },
+  "J-fc537029": {
+    "anios_contrato": 2,
+    "dorsal": 5,
+    "equipo": "NOP",
+    "salario": 32785071
+  },
+  "J-fc5a2809": {
+    "anios_contrato": 3,
+    "dorsal": 31,
+    "equipo": "CLE",
+    "salario": 28000000
+  },
+  "J-fc832125": {
+    "anios_contrato": 3,
+    "dorsal": 21,
+    "equipo": "PHI",
+    "salario": 58100000
+  },
+  "J-fd1c8bb6": {
+    "anios_contrato": 2,
+    "dorsal": 27,
+    "equipo": "MIN",
+    "salario": 36500000
+  },
+  "J-fd7668f4": {
+    "anios_contrato": 1,
+    "salario": 21000000
+  },
+  "J-fdd7a1d0": {
+    "anios_contrato": 1,
+    "salario": 2411090
+  },
+  "J-fec0c119": {
+    "dorsal": 0,
+    "equipo": "LAC"
+  },
+  "J-ff613e5e": {
+    "anios_contrato": 2,
+    "dorsal": 7,
+    "equipo": "MIA",
+    "salario": 58456566
   }
 }

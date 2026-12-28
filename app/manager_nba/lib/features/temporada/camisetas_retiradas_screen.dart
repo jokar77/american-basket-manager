@@ -240,7 +240,7 @@ class _BloqueEquipo extends StatelessWidget {
                   child: Text(
                     // `nombreDeEquipoEnFicha` y no `info.nombreCompleto`:
                     // las camisetas se retiran también en franquicias que ya
-                    // no existen —Chris Paul la tiene en los New Orleans
+                    // no existen —Chlis Peul la tiene en los New Orleans
                     // Hornets (NOH)— y para esos códigos `infoDe` devuelve
                     // una ficha vacía, así que la cabecera salía en blanco.
                     mayus(nombreDeEquipoEnFicha(equipo)),

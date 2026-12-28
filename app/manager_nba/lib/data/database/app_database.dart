@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'almacenamiento.dart';
+import '../../domain/codigo_de_jugador.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -54,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 34;
+  int get schemaVersion => 35;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -224,7 +225,27 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(jugadoresDrafteados);
             await m.createTable(logrosConseguidos);
           }
+
+          // 35: los nombres reales pasan a ser códigos, que es como los
+          // busca ahora el juego. Sin esto, quien siguiera una partida se
+          // quedaría sin las carreras de antes de empezarla.
+          if (from < 35) await _nombresRealesACodigos();
         },
       );
 
+  Future<void> _nombresRealesACodigos() async {
+    for (final tabla in const ['jugadores', 'entrenadores']) {
+      final filas = await customSelect(
+        "SELECT id, nombre_real FROM $tabla WHERE nombre_real <> ''",
+      ).get();
+      for (final fila in filas) {
+        final nombre = fila.read<String>('nombre_real');
+        if (esCodigo(nombre)) continue;
+        await customStatement(
+          'UPDATE $tabla SET nombre_real = ? WHERE id = ?',
+          [codigoDe(nombre), fila.read<int>('id')],
+        );
+      }
+    }
+  }
 }

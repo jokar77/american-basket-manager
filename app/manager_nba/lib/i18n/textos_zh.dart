@@ -89,7 +89,7 @@ class TextosZh extends Textos {
   @override
   String get competicion => '赛事';
   @override
-  String get nbaCup => 'NBA 杯';
+  String get nbaCup => '联盟杯';
   @override
   String get allStar => '全明星';
   @override
@@ -209,9 +209,9 @@ class TextosZh extends Textos {
       '你现在拿不出有说服力的筹码：无论是阵容还是选秀权，都不足以在不伤筋动骨的情况下打动对方。';
 
   @override
-  String get campeonesDeLaNba => 'NBA总冠军';
+  String get campeonesDeLaNba => '总冠军';
   @override
-  String get campeonesDeLaCup => 'NBA杯总冠军';
+  String get campeonesDeLaCup => '联盟杯总冠军';
   @override
   String get exclamacionCampeones => '总冠军！';
   @override
@@ -219,7 +219,7 @@ class TextosZh extends Textos {
   @override
   String get enhorabuenaAnillo => '恭喜！你们做到了：冠军戒指到手了。下个赛季要开始卫冕了。';
   @override
-  String get enhorabuenaCup => '恭喜！你们赢得了NBA杯。冠军戒指是另一回事——赛季还在继续。';
+  String get enhorabuenaCup => '恭喜！你们赢得了联盟杯。冠军戒指是另一回事——赛季还在继续。';
   @override
   String get aCelebrarlo => '庆祝一下！';
   @override
@@ -238,7 +238,7 @@ class TextosZh extends Textos {
   @override
   String get simular => '模拟';
   @override
-  String finalCupVs(String enfrentamiento) => 'NBA杯决赛——$enfrentamiento';
+  String finalCupVs(String enfrentamiento) => '联盟杯决赛——$enfrentamiento';
   @override
   String get tituloEventoFinAgenciaLibre => '自由市场结束';
   @override
@@ -326,7 +326,7 @@ class TextosZh extends Textos {
   @override
   String get verFinDeSemana => '查看全明星周末';
   @override
-  String finalCupProgramada(String fecha) => '你晋级NBA杯决赛了！比赛在$fecha进行：模拟到那一天即可。';
+  String finalCupProgramada(String fecha) => '你晋级联盟杯决赛了！比赛在$fecha进行：模拟到那一天即可。';
   @override
   String fechaCorta(int dia, int mes) => '${nombresMeses[mes - 1]}$dia日';
 
@@ -383,13 +383,13 @@ class TextosZh extends Textos {
   @override
   String get rondaFinalConferencia => '联盟决赛';
   @override
-  String get rondaFinalNba => 'NBA总决赛';
+  String get rondaFinalNba => '总决赛';
   @override
   List<String> get nombresDeRondaBracket => [
     '第一\n轮',
     '半决赛',
     '西部\n决赛',
-    'NBA\n总决赛',
+    '联盟\n总决赛',
     '东部\n决赛',
     '半决赛',
     '第一\n轮',
@@ -466,7 +466,7 @@ class TextosZh extends Textos {
   @override
   String get torneoDeMitadDeTemporada => '赛季中期锦标赛';
   @override
-  String get campeonNba => 'NBA总冠军';
+  String get campeonNba => '总冠军';
 
   @override
   String descripcionHueco(bool esTitular, String nombrePosicion) =>
@@ -738,7 +738,7 @@ class TextosZh extends Textos {
   String get queEsPuntuacionCarrera => '什么是生涯评分？';
   @override
   String get explicacionPuntuacionCarreraTexto =>
-      '概括球员的整个职业生涯，而不是单一的孤立数字：\n\n• 个人荣誉（MVP、最佳防守球员、最佳阵容、最佳新秀、进步最快球员）。\n• 总冠军戒指和NBA杯冠军头衔。\n• 曾经达到的巅峰水平。\n• 根据出场赛季数累积的得分、助攻和篮板。\n\n至少需要打满6个赛季并超过某个门槛才能入选：一个没有荣誉的稳定首发是不够的，必须真正举足轻重。';
+      '概括球员的整个职业生涯，而不是单一的孤立数字：\n\n• 个人荣誉（MVP、最佳防守球员、最佳阵容、最佳新秀、进步最快球员）。\n• 总冠军戒指和联盟杯冠军头衔。\n• 曾经达到的巅峰水平。\n• 根据出场赛季数累积的得分、助攻和篮板。\n\n至少需要打满6个赛季并超过某个门槛才能入选：一个没有荣誉的稳定首发是不够的，必须真正举足轻重。';
   @override
   String get entendido => '知道了';
   @override
@@ -1009,7 +1009,7 @@ class TextosZh extends Textos {
   @override
   String copasGanadas(int n, String nbaCup) => '$n次$nbaCup';
   @override
-  String get premioCampeonDeLaNba => 'NBA总冠军';
+  String get premioCampeonDeLaNba => '总冠军';
   @override
   String get premioTercerQuinteto => '最佳阵容三阵';
   @override
@@ -1017,7 +1017,7 @@ class TextosZh extends Textos {
   @override
   String get premioMasMejoradoCorto => '进步最快';
   @override
-  String get sinTitulosNiPremiosCarreraNba => 'NBA生涯没有获得任何冠军或荣誉。';
+  String get sinTitulosNiPremiosCarreraNba => '职业生涯没有获得任何冠军或荣誉。';
   @override
   String get sinTitulosNiPremiosIndividuales => '没有冠军或个人荣誉。';
   @override
@@ -1040,9 +1040,9 @@ class TextosZh extends Textos {
   String sinEstadisticasDeCarreraAviso(String nombre) =>
       '$nombre没有生涯数据记录：他所处的年代早于游戏数据覆盖的范围。他在历史上的地位是真实的，只是没有具体数字。';
   @override
-  String get suCarreraEnLaNbaReal => '他的真实NBA生涯';
+  String get suCarreraEnLaNbaReal => '他的真实生涯';
   @override
-  String conEquipoEnLaNbaReal(String equipo) => '在真实NBA效力$equipo期间';
+  String conEquipoEnLaNbaReal(String equipo) => '在现实中效力$equipo期间';
   @override
   String temporadasPartidos(int temporadas, int partidos) =>
       '$temporadas个赛季·$partidos场比赛';
@@ -1369,7 +1369,7 @@ class TextosZh extends Textos {
         4 =>
           '总决赛落败',
         _ =>
-          'NBA总冠军！',
+          '总冠军！',
       };
   @override
   String lesionDeCarrera(GravedadLesion gravedad, int partidos) => switch (gravedad) {
@@ -1420,7 +1420,7 @@ class TextosZh extends Textos {
   @override
   String nombreDeVeredicto(VeredictoDeCarrera veredicto) => switch (veredicto) {
         VeredictoDeCarrera.leyenda =>
-          'NBA传奇',
+          '联盟传奇',
         VeredictoDeCarrera.estrella =>
           '联盟球星',
         VeredictoDeCarrera.titular =>
@@ -1641,11 +1641,11 @@ class TextosZh extends Textos {
   ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
         Logro.copero => (
             titulo: '杯赛专家',
-            texto: '赢得NBA Cup'
+            texto: '赢得联盟杯'
           ),
         Logro.primerAnillo => (
             titulo: '首枚戒指',
-            texto: '赢得NBA总冠军'
+            texto: '赢得总冠军'
           ),
         Logro.bicampeon => (
             titulo: '两连冠',
@@ -1653,7 +1653,7 @@ class TextosZh extends Textos {
           ),
         Logro.doblete => (
             titulo: '双冠王',
-            texto: '同一年赢得NBA总冠军和NBA Cup'
+            texto: '同一年赢得总冠军和联盟杯'
           ),
         Logro.dinastia => (
             titulo: '王朝',
@@ -1677,7 +1677,7 @@ class TextosZh extends Textos {
           ),
         Logro.historico => (
             titulo: '创造历史',
-            texto: '赢下74场：真实NBA中无人做到'
+            texto: '赢下74场：现实中无人做到'
           ),
         Logro.escoba => (
             titulo: '横扫',
@@ -1693,7 +1693,7 @@ class TextosZh extends Textos {
           ),
         Logro.milagro => (
             titulo: '奇迹',
-            texto: '在0-3落后时赢下系列赛：真实NBA中无人做到'
+            texto: '在0-3落后时赢下系列赛：现实中无人做到'
           ),
         Logro.desdeElBarro => (
             titulo: '绝地而起',
@@ -1773,7 +1773,7 @@ class TextosZh extends Textos {
           ),
         Logro.losTreinta => (
             titulo: '全部30队',
-            texto: '用全部30支球队赢得NBA总冠军和NBA Cup'
+            texto: '用全部30支球队赢得总冠军和联盟杯'
           ),
       };
 

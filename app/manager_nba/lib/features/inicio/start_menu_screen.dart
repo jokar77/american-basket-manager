@@ -555,7 +555,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                         // de juego, no una portada.
                         Container(width: 46, height: 4, color: e.marca),
                         const SizedBox(height: 16),
-                        Text('MANAGER NBA',
+                        Text('AMERICAN BASKET MANAGER',
                             style: TextStyle(
                                 fontFamily: familiaTitular,
                                 fontSize: 40,

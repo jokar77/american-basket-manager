@@ -189,7 +189,7 @@ void main() {
 
       // La media de cada llegado EN EL MOMENTO de llegar. El tope de la
       // oficina (82) se aplica al firmar, pero una promesa de potencial 95
-      // con 80 de media (Kel'el Ware) puede firmar legalmente y estar en 89
+      // con 80 de media (Kel'il Wale) puede firmar legalmente y estar en 89
       // dos años después: eso es progresión, no una estrella regalada. Medir
       // la media final castigaba ese crecimiento según cómo cayera el
       // dataset.

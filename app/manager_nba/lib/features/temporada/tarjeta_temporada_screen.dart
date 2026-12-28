@@ -262,7 +262,7 @@ class TarjetaDeTemporadaVista extends StatelessWidget {
                       valor: p.jugador,
                     ),
                   const SizedBox(height: 10),
-                  Text('MANAGER NBA',
+                  Text('AMERICAN BASKET MANAGER',
                       style: letra(13, _tenue, FontWeight.w600)
                           .copyWith(letterSpacing: 3)),
                 ],

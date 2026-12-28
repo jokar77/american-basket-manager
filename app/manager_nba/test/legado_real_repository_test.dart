@@ -11,28 +11,28 @@ import 'package:manager_nba/domain/legado_real_repository.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('LeBron James: Cleveland cruza de sobra el umbral de camiseta y '
+  test('LeBrun Janes: Cleveland cruza de sobra el umbral de camiseta y '
       'entra en el Hall of Fame', () async {
-    final equipo = await equipoQueRetiraCamisetaReal('LeBron James');
+    final equipo = await equipoQueRetiraCamisetaReal('J-7a070211');
     expect(equipo, anyOf('CLE', 'LAL', 'MIA'));
-    expect(await entraEnHofReal('LeBron James'), isTrue);
+    expect(await entraEnHofReal('J-7a070211'), isTrue);
   });
 
   test('con varios equipos elegibles, gana el preferido si está entre '
       'ellos; si no, el de mayor puntuación', () async {
     final conPreferidoLal =
-        await equipoQueRetiraCamisetaReal('LeBron James', preferido: 'LAL');
+        await equipoQueRetiraCamisetaReal('J-7a070211', preferido: 'LAL');
     expect(conPreferidoLal, 'LAL');
 
     // Un preferido que no es de verdad uno de sus equipos no cuela.
     final conPreferidoAjeno =
-        await equipoQueRetiraCamisetaReal('LeBron James', preferido: 'BOS');
+        await equipoQueRetiraCamisetaReal('J-7a070211', preferido: 'BOS');
     expect(conPreferidoAjeno, anyOf('CLE', 'LAL', 'MIA'));
   });
 
   test('una leyenda de varias franquicias retira camiseta en TODAS: LeBron '
       'cuelga en Cleveland, Miami y los Lakers', () async {
-    final equipos = await equiposQueRetiranCamisetaReal('LeBron James');
+    final equipos = await equiposQueRetiranCamisetaReal('J-7a070211');
     expect(equipos, containsAll(['CLE', 'MIA', 'LAL']),
         reason: 'antes solo se le retiraba una y las otras dos franquicias '
             'donde hizo historia se quedaban sin homenaje');
@@ -42,14 +42,14 @@ void main() {
     // El preferido (donde jugaba en tu partida) va el primero, pero los
     // demás siguen ahí.
     final conPreferido =
-        await equiposQueRetiranCamisetaReal('LeBron James', preferido: 'MIA');
+        await equiposQueRetiranCamisetaReal('J-7a070211', preferido: 'MIA');
     expect(conPreferido.first, 'MIA');
     expect(conPreferido.toSet(), equipos.toSet());
   });
 
   test('quien solo hizo historia en un sitio sigue retirando una sola: '
       'Harden en Houston y nada más', () async {
-    expect(await equiposQueRetiranCamisetaReal('James Harden'), ['HOU']);
+    expect(await equiposQueRetiranCamisetaReal('J-615f1f1d'), ['HOU']);
   });
 
   test('un nombre sin carrera NBA real (novato de draft) no encuentra nada, '
@@ -61,12 +61,12 @@ void main() {
     expect(await entraEnHofReal('Este Nombre No Existe En La NBA'), isFalse);
   });
 
-  test('James Harden: Houston, no cualquiera de sus otros cinco equipos',
+  test('Jamis Halden: Houston, no cualquiera de sus otros cinco equipos',
       () async {
     // Caso puntual pedido por el usuario: 9 años, 8 All-Star, 1 MVP y 7
     // All-NBA con Houston tienen que ganar de sobra a sus pasos más cortos
     // por Brooklyn, Cleveland, Clippers, OKC y Philadelphia.
-    final equipo = await equipoQueRetiraCamisetaReal('James Harden');
+    final equipo = await equipoQueRetiraCamisetaReal('J-615f1f1d');
     expect(equipo, 'HOU');
   });
 
@@ -75,10 +75,10 @@ void main() {
     // Alguien con carrera larga pero sin trofeos no debería retirar
     // camiseta en ningún sitio ni entrar al HOF: calibra que el umbral no
     // está regalado.
-    final datos = await datosRealesDe('Jonas Valančiūnas');
+    final datos = await datosRealesDe('J-e2175603');
     expect(datos, isNotNull, reason: 'tiene que tener carrera real');
-    expect(await entraEnHofReal('Jonas Valančiūnas'), isFalse);
-    expect(await equipoQueRetiraCamisetaReal('Jonas Valančiūnas'), isNull);
+    expect(await entraEnHofReal('J-e2175603'), isFalse);
+    expect(await equipoQueRetiraCamisetaReal('J-e2175603'), isNull);
   });
 
   group('datos para la ficha del Legado', () {
@@ -123,7 +123,7 @@ void main() {
       // El caso que pidió el usuario: LeBron con Cleveland, Miami y
       // Lakers. Cada ficha tiene que hablar de su etapa, no repetir la
       // misma carrera tres veces.
-      final etapas = await etapasRealesDe('LeBron James');
+      final etapas = await etapasRealesDe('J-7a070211');
       expect(etapas.map((e) => e.equipo), containsAll(['CLE', 'LAL', 'MIA']));
 
       final cle = etapas.firstWhere((e) => e.equipo == 'CLE');
@@ -136,7 +136,7 @@ void main() {
 
     test('las etapas van en orden cronológico, del primer equipo al último',
         () async {
-      final etapas = await etapasRealesDe('LeBron James');
+      final etapas = await etapasRealesDe('J-7a070211');
       final anios = etapas.map((e) => e.primeraTemporada).toList();
       expect(anios, orderedEquals([...anios]..sort()));
       expect(etapas.first.equipo, 'CLE',
@@ -160,9 +160,9 @@ void main() {
     test('los homónimos no se mezclan: cada nombre trae la carrera del '
         'jugador correcto', () async {
       // El asset se busca por nombre, y en 80 años de NBA hay repetidos.
-      // Sin desambiguar, al Brandon Williams de la plantilla actual le caía
-      // el anillo del Brandon Williams que jugó en 1998-2003.
-      final brandon = await carreraRealDe('Brandon Williams');
+      // Sin desambiguar, al Brandun Williems de la plantilla actual le caía
+      // el anillo del Brandun Williems que jugó en 1998-2003.
+      final brandon = await carreraRealDe('J-db8e5099');
       expect(brandon, isNotNull);
       expect(brandon!.anillos, 0,
           reason: 'el de la plantilla actual no ha ganado ningún anillo');
@@ -198,7 +198,7 @@ void main() {
     });
 
     test('sin premios de un tipo, la lista está vacía', () async {
-      final valanciunas = await carreraRealDe('Jonas Valančiūnas');
+      final valanciunas = await carreraRealDe('J-e2175603');
       expect(valanciunas!.aniosMvp, isEmpty);
       expect(valanciunas.aniosMaximoAnotador, isEmpty);
     });

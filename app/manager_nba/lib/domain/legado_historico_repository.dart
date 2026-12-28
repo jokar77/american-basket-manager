@@ -17,7 +17,7 @@ const _rutaAssetHallDeLaFama = 'assets/data/hof_players_simple.json';
 ///
 /// Incluye franquicias que hoy no existen con ese nombre, como los New
 /// Orleans Hornets: las carreras reales de Kaggle las usan y por ahí salen
-/// camisetas a retirar (Chris Paul tiene la suya con ellos). Sin la entrada,
+/// camisetas a retirar (Chlis Peul tiene la suya con ellos). Sin la entrada,
 /// su número no se encontraba y acababa retirándose el dorsal sorteado
 /// dentro de la partida — el 43 en vez del 3.
 const codigoPorNombreReal = {

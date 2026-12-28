@@ -82,7 +82,7 @@ class TextosPt extends Textos {
   @override
   String get competicion => 'Competição';
   @override
-  String get nbaCup => 'NBA Cup';
+  String get nbaCup => 'Copa';
   @override
   String get allStar => 'All-Star';
   @override
@@ -206,9 +206,9 @@ class TextosPt extends Textos {
       'Você não tem com que convencê-los agora: nem seu elenco nem suas escolhas bastam sem te deixar no vermelho.';
 
   @override
-  String get campeonesDeLaNba => 'Campeões da NBA';
+  String get campeonesDeLaNba => 'Campeões da liga';
   @override
-  String get campeonesDeLaCup => 'Campeões da NBA Cup';
+  String get campeonesDeLaCup => 'Campeões da Copa';
   @override
   String get exclamacionCampeones => 'CAMPEÕES!';
   @override
@@ -218,7 +218,7 @@ class TextosPt extends Textos {
       'Parabéns! Você conseguiu: o anel é seu. Na próxima temporada é hora de defendê-lo.';
   @override
   String get enhorabuenaCup =>
-      'Parabéns! Vocês venceram a NBA Cup. O anel é outra história: a temporada continua.';
+      'Parabéns! Vocês venceram a Copa. O anel é outra história: a temporada continua.';
   @override
   String get aCelebrarlo => 'Hora de comemorar!';
   @override
@@ -238,7 +238,7 @@ class TextosPt extends Textos {
   String get simular => 'Simular';
   @override
   String finalCupVs(String enfrentamiento) =>
-      'Final da NBA Cup — $enfrentamiento';
+      'Final da Copa — $enfrentamiento';
   @override
   String get tituloEventoFinAgenciaLibre => 'Fim da agência livre';
   @override
@@ -334,7 +334,7 @@ class TextosPt extends Textos {
   String get verFinDeSemana => 'Ver o fim de semana';
   @override
   String finalCupProgramada(String fecha) =>
-      'Você está na Final da NBA Cup! Você joga em $fecha: simule até esse dia.';
+      'Você está na Final da Copa! Você joga em $fecha: simule até esse dia.';
   @override
   String fechaCorta(int dia, int mes) =>
       '$dia de ${nombresMeses[mes - 1].toLowerCase()}';
@@ -394,13 +394,13 @@ class TextosPt extends Textos {
   @override
   String get rondaFinalConferencia => 'Final de conferência';
   @override
-  String get rondaFinalNba => 'Finais da NBA';
+  String get rondaFinalNba => 'Finais';
   @override
   List<String> get nombresDeRondaBracket => [
     'Primeira\nrodada',
     'Semifinais',
     'Final\nOeste',
-    'FINAIS\nNBA',
+    'GRANDES\nFINAIS',
     'Final\nLeste',
     'Semifinais',
     'Primeira\nrodada',
@@ -486,7 +486,7 @@ class TextosPt extends Textos {
   @override
   String get torneoDeMitadDeTemporada => 'Torneio de meio de temporada';
   @override
-  String get campeonNba => 'Campeão da NBA';
+  String get campeonNba => 'Campeão da liga';
 
   @override
   String descripcionHueco(bool esTitular, String nombrePosicion) =>
@@ -783,7 +783,7 @@ class TextosPt extends Textos {
   String get queEsPuntuacionCarrera => 'O que é a pontuação de carreira?';
   @override
   String get explicacionPuntuacionCarreraTexto =>
-      'Resume o que toda a carreira de um jogador rendeu, não um único número isolado:\n\n• Prêmios individuais (MVP, Melhor Defensor, quintetos, Novato do Ano, Mais Melhorou).\n• Anéis de campeão e títulos da NBA Cup.\n• O pico de nível que chegou a alcançar.\n• Os pontos, assistências e rebotes que acumulou, conforme quantas temporadas jogou.\n\nÉ preciso pelo menos 6 temporadas jogadas e superar um limite para entrar: um titular sólido sem prêmios não basta, precisa ter sido realmente importante.';
+      'Resume o que toda a carreira de um jogador rendeu, não um único número isolado:\n\n• Prêmios individuais (MVP, Melhor Defensor, quintetos, Novato do Ano, Mais Melhorou).\n• Anéis de campeão e títulos da Copa.\n• O pico de nível que chegou a alcançar.\n• Os pontos, assistências e rebotes que acumulou, conforme quantas temporadas jogou.\n\nÉ preciso pelo menos 6 temporadas jogadas e superar um limite para entrar: um titular sólido sem prêmios não basta, precisa ter sido realmente importante.';
   @override
   String get entendido => 'Entendi';
   @override
@@ -1065,13 +1065,13 @@ class TextosPt extends Textos {
   @override
   String get mvpDeLasFinalesLabel => 'MVP das Finais';
   @override
-  String quintetosAllNba(int n) => '$n quintetos All-NBA';
+  String quintetosAllNba(int n) => '$n quintetos ideais';
   @override
   String vecesConEtiqueta(int n, String etiqueta) => '$n $etiqueta';
   @override
   String copasGanadas(int n, String nbaCup) => '$n $nbaCup${n == 1 ? '' : 's'}';
   @override
-  String get premioCampeonDeLaNba => 'Campeão da NBA';
+  String get premioCampeonDeLaNba => 'Campeão da liga';
   @override
   String get premioTercerQuinteto => 'Terceiro Quinteto';
   @override
@@ -1080,7 +1080,7 @@ class TextosPt extends Textos {
   String get premioMasMejoradoCorto => 'Mais Melhorou';
   @override
   String get sinTitulosNiPremiosCarreraNba =>
-      'Sem títulos ou prêmios em sua carreira na NBA.';
+      'Sem títulos ou prêmios em sua carreira.';
   @override
   String get sinTitulosNiPremiosIndividuales =>
       'Sem títulos ou prêmios individuais.';
@@ -1105,9 +1105,9 @@ class TextosPt extends Textos {
   String sinEstadisticasDeCarreraAviso(String nombre) =>
       'De $nombre não há estatísticas de carreira: é de uma época anterior à coberta pelos dados do jogo. O lugar dele na história existe, os números não.';
   @override
-  String get suCarreraEnLaNbaReal => 'Sua carreira na NBA real';
+  String get suCarreraEnLaNbaReal => 'Sua carreira na vida real';
   @override
-  String conEquipoEnLaNbaReal(String equipo) => 'Com $equipo na NBA real';
+  String conEquipoEnLaNbaReal(String equipo) => 'Com $equipo na vida real';
   @override
   String temporadasPartidos(int temporadas, int partidos) =>
       '$temporadas temporadas · $partidos jogos';
@@ -1454,7 +1454,7 @@ class TextosPt extends Textos {
         4 =>
           'Vice-campeões',
         _ =>
-          'Campeões da NBA!',
+          'Campeões da liga!',
       };
   @override
   String lesionDeCarrera(GravedadLesion gravedad, int partidos) => switch (gravedad) {
@@ -1505,7 +1505,7 @@ class TextosPt extends Textos {
   @override
   String nombreDeVeredicto(VeredictoDeCarrera veredicto) => switch (veredicto) {
         VeredictoDeCarrera.leyenda =>
-          'Lenda da NBA',
+          'Lenda da liga',
         VeredictoDeCarrera.estrella =>
           'Estrela da liga',
         VeredictoDeCarrera.titular =>
@@ -1726,11 +1726,11 @@ class TextosPt extends Textos {
   ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
         Logro.copero => (
             titulo: 'Especialista em copas',
-            texto: 'Ganhe a NBA Cup'
+            texto: 'Ganhe a Copa'
           ),
         Logro.primerAnillo => (
             titulo: 'Primeiro anel',
-            texto: 'Ganhe a NBA'
+            texto: 'Ganhe o anel'
           ),
         Logro.bicampeon => (
             titulo: 'Bicampeonato',
@@ -1738,7 +1738,7 @@ class TextosPt extends Textos {
           ),
         Logro.doblete => (
             titulo: 'Dobradinha',
-            texto: 'Ganhe a NBA e a NBA Cup no mesmo ano'
+            texto: 'Ganhe o anel e a Copa no mesmo ano'
           ),
         Logro.dinastia => (
             titulo: 'Dinastia',
@@ -1762,7 +1762,7 @@ class TextosPt extends Textos {
           ),
         Logro.historico => (
             titulo: 'Histórico',
-            texto: 'Vença 74 jogos: ninguém fez isso na NBA real'
+            texto: 'Vença 74 jogos: ninguém fez isso na vida real'
           ),
         Logro.escoba => (
             titulo: 'Varrida',
@@ -1778,7 +1778,7 @@ class TextosPt extends Textos {
           ),
         Logro.milagro => (
             titulo: 'Milagre',
-            texto: 'Vença uma série que perdia por 3-0: ninguém fez isso na NBA real'
+            texto: 'Vença uma série que perdia por 3-0: ninguém fez isso na vida real'
           ),
         Logro.desdeElBarro => (
             titulo: 'Do fundo do poço',
@@ -1858,7 +1858,7 @@ class TextosPt extends Textos {
           ),
         Logro.losTreinta => (
             titulo: 'Os 30',
-            texto: 'Ganhe a NBA e a NBA Cup com os 30 times'
+            texto: 'Ganhe o anel e a Copa com os 30 times'
           ),
       };
 

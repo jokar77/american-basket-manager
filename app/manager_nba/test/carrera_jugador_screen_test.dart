@@ -114,7 +114,7 @@ void main() {
 
     // Ya no hay una tarjeta aparte de "Su carrera en la NBA real": ese
     // encabezado desaparece porque todo se cuenta en el mismo sitio.
-    expect(find.text('Su carrera en la NBA real'), findsNothing);
+    expect(find.text('Su carrera en la realidad'), findsNothing);
   });
 
   testWidgets(

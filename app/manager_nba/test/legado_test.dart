@@ -181,7 +181,7 @@ void main() {
     // 34 —un número que le había sorteado el juego, porque el dataset no
     // trae el suyo— en vez del 0 que llevó de verdad allí.
     final westbrook = await (db.select(db.jugadores)
-          ..where((t) => t.nombreReal.equals('Russell Westbrook')))
+          ..where((t) => t.nombreReal.equals('J-94596225')))
         .getSingle();
     await (db.update(db.jugadores)..where((t) => t.id.equals(westbrook.id)))
         .write(const JugadoresCompanion(dorsal: Value(34)));
@@ -238,14 +238,14 @@ void main() {
     Jugador porNombreReal(String nombre) =>
         jugadores.firstWhere((j) => j.nombreReal == nombre);
 
-    expect(porNombreReal('LeBron James').dorsal, 23);
-    expect(porNombreReal('Stephen Curry').dorsal, 30);
-    expect(porNombreReal('Nikola Jokić').dorsal, 15);
-    expect(porNombreReal('Luka Dončić').dorsal, 77);
+    expect(porNombreReal('J-7a070211').dorsal, 23);
+    expect(porNombreReal('J-4f0d6665').dorsal, 30);
+    expect(porNombreReal('J-0ca90777').dorsal, 15);
+    expect(porNombreReal('J-a526630c').dorsal, 77);
     // Los números salen de la plantilla real actual, no de la histórica:
     // Durant lleva el 7 en Houston y Antetokounmpo el 7 en Miami.
-    expect(porNombreReal('Kevin Durant').dorsal, 7);
-    expect(porNombreReal('Giannis Antetokounmpo').dorsal, 7);
+    expect(porNombreReal('J-cf2fc1f6').dorsal, 7);
+    expect(porNombreReal('J-ff613e5e').dorsal, 7);
   });
 
   test('las leyendas que ya venían hechas entran en el Hall of Fame aunque '
@@ -263,10 +263,10 @@ void main() {
     final jugadores = await db.select(db.jugadores).get();
 
     for (final leyenda in const [
-      'LeBron James',
-      'Stephen Curry',
-      'Kevin Durant',
-      'Giannis Antetokounmpo',
+      'J-7a070211',
+      'J-4f0d6665',
+      'J-cf2fc1f6',
+      'J-ff613e5e',
     ]) {
       final j = jugadores.firstWhere((j) => j.nombreReal == leyenda);
       // A los mejores ya no los retira el calendario, así que en diez años

@@ -43,7 +43,7 @@ void main() {
   setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  /// Caso real que reportó el usuario: Isaac Jones (media 65, potencial 45,
+  /// Caso real que reportó el usuario: Izaac Jonez (media 65, potencial 45,
   /// 25 años) perdía 20 puntos de media en un solo verano. El potencial del
   /// dataset viene por debajo de la media en 396 de los 641 jugadores, y el
   /// código lo usaba como techo duro (`min(potencial, ...)`), así que en vez

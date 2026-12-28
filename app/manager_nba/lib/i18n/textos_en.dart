@@ -81,7 +81,7 @@ class TextosEn extends Textos {
   @override
   String get competicion => 'Competition';
   @override
-  String get nbaCup => 'NBA Cup';
+  String get nbaCup => 'League Cup';
   @override
   String get allStar => 'All-Star';
   @override
@@ -205,9 +205,9 @@ class TextosEn extends Textos {
       "You don't have anything convincing to offer right now: neither your roster nor your picks are enough without leaving you short.";
 
   @override
-  String get campeonesDeLaNba => 'NBA Champions';
+  String get campeonesDeLaNba => 'League Champions';
   @override
-  String get campeonesDeLaCup => 'NBA Cup Champions';
+  String get campeonesDeLaCup => 'League Cup Champions';
   @override
   String get exclamacionCampeones => 'CHAMPIONS!';
   @override
@@ -217,7 +217,7 @@ class TextosEn extends Textos {
       "Congratulations! You've done it: the ring is yours. Next season you'll have to defend it.";
   @override
   String get enhorabuenaCup =>
-      "Congratulations! You've won the NBA Cup. The ring is a different story: the season goes on.";
+      "Congratulations! You've won the League Cup. The ring is a different story: the season goes on.";
   @override
   String get aCelebrarlo => 'Time to celebrate!';
   @override
@@ -236,7 +236,7 @@ class TextosEn extends Textos {
   @override
   String get simular => 'Simulate';
   @override
-  String finalCupVs(String enfrentamiento) => 'NBA Cup Final — $enfrentamiento';
+  String finalCupVs(String enfrentamiento) => 'League Cup Final — $enfrentamiento';
   @override
   String get tituloEventoFinAgenciaLibre => 'Free agency ends';
   @override
@@ -332,7 +332,7 @@ class TextosEn extends Textos {
   String get verFinDeSemana => 'View the weekend';
   @override
   String finalCupProgramada(String fecha) =>
-      "You're through to the NBA Cup Final! You play it on $fecha: simulate up to that day.";
+      "You're through to the League Cup Final! You play it on $fecha: simulate up to that day.";
   @override
   String fechaCorta(int dia, int mes) => '${nombresMeses[mes - 1]} $dia';
 
@@ -391,13 +391,13 @@ class TextosEn extends Textos {
   @override
   String get rondaFinalConferencia => 'Conference final';
   @override
-  String get rondaFinalNba => 'NBA Finals';
+  String get rondaFinalNba => 'The Finals';
   @override
   List<String> get nombresDeRondaBracket => [
     'First\nround',
     'Semifinals',
     'West\nFinal',
-    'NBA\nFINALS',
+    'THE\nFINALS',
     'East\nFinal',
     'Semifinals',
     'First\nround',
@@ -482,7 +482,7 @@ class TextosEn extends Textos {
   @override
   String get torneoDeMitadDeTemporada => 'Midseason tournament';
   @override
-  String get campeonNba => 'NBA Champion';
+  String get campeonNba => 'League Champion';
 
   @override
   String descripcionHueco(bool esTitular, String nombrePosicion) =>
@@ -776,7 +776,7 @@ class TextosEn extends Textos {
   String get queEsPuntuacionCarrera => 'What is the career score?';
   @override
   String get explicacionPuntuacionCarreraTexto =>
-      'Sums up a player\'s whole career, not a single isolated number:\n\n• Individual awards (MVP, Defensive Player of the Year, All-NBA teams, Rookie of the Year, Most Improved).\n• Championship rings and NBA Cup titles.\n• The peak level he reached.\n• The points, assists and rebounds he racked up, relative to how many seasons he played.\n\nAt least 6 seasons played and a threshold to clear are required: a solid starter with no awards isn\'t enough — he has to have truly mattered.';
+      'Sums up a player\'s whole career, not a single isolated number:\n\n• Individual awards (MVP, Defensive Player of the Year, All-League teams, Rookie of the Year, Most Improved).\n• Championship rings and League Cup titles.\n• The peak level he reached.\n• The points, assists and rebounds he racked up, relative to how many seasons he played.\n\nAt least 6 seasons played and a threshold to clear are required: a solid starter with no awards isn\'t enough — he has to have truly mattered.';
   @override
   String get entendido => 'Got it';
   @override
@@ -826,9 +826,9 @@ class TextosEn extends Textos {
   @override
   String get premioMasMejorado => 'Most Improved Player';
   @override
-  String get premioPrimerQuinteto => 'All-NBA First Team';
+  String get premioPrimerQuinteto => 'All-League First Team';
   @override
-  String get premioSegundoQuinteto => 'All-NBA Second Team';
+  String get premioSegundoQuinteto => 'All-League Second Team';
   @override
   String get risingStars => 'Rising Stars';
   @override
@@ -1058,22 +1058,22 @@ class TextosEn extends Textos {
   @override
   String get mvpDeLasFinalesLabel => 'Finals MVP';
   @override
-  String quintetosAllNba(int n) => '$n All-NBA teams';
+  String quintetosAllNba(int n) => '$n All-League teams';
   @override
   String vecesConEtiqueta(int n, String etiqueta) => '$n $etiqueta';
   @override
   String copasGanadas(int n, String nbaCup) => '$n $nbaCup${n == 1 ? '' : 's'}';
   @override
-  String get premioCampeonDeLaNba => 'NBA Champion';
+  String get premioCampeonDeLaNba => 'League Champion';
   @override
-  String get premioTercerQuinteto => 'All-NBA Third Team';
+  String get premioTercerQuinteto => 'All-League Third Team';
   @override
   String get premioMaximoAnotador => 'Scoring champion';
   @override
   String get premioMasMejoradoCorto => 'Most Improved';
   @override
   String get sinTitulosNiPremiosCarreraNba =>
-      'No titles or awards in his NBA career.';
+      'No titles or awards in his career.';
   @override
   String get sinTitulosNiPremiosIndividuales =>
       'No titles or individual awards.';
@@ -1098,9 +1098,9 @@ class TextosEn extends Textos {
   String sinEstadisticasDeCarreraAviso(String nombre) =>
       'There are no career stats for $nombre: he\'s from an era before the game\'s data coverage. His place in history is there, the numbers aren\'t.';
   @override
-  String get suCarreraEnLaNbaReal => 'His real NBA career';
+  String get suCarreraEnLaNbaReal => 'His real career';
   @override
-  String conEquipoEnLaNbaReal(String equipo) => 'With $equipo in the real NBA';
+  String conEquipoEnLaNbaReal(String equipo) => 'With $equipo in real life';
   @override
   String temporadasPartidos(int temporadas, int partidos) =>
       '$temporadas seasons · $partidos games';
@@ -1445,7 +1445,7 @@ class TextosEn extends Textos {
         4 =>
           'Lost the Finals',
         _ =>
-          'NBA champions!',
+          'League champions!',
       };
   @override
   String lesionDeCarrera(GravedadLesion gravedad, int partidos) => switch (gravedad) {
@@ -1496,7 +1496,7 @@ class TextosEn extends Textos {
   @override
   String nombreDeVeredicto(VeredictoDeCarrera veredicto) => switch (veredicto) {
         VeredictoDeCarrera.leyenda =>
-          'NBA legend',
+          'League legend',
         VeredictoDeCarrera.estrella =>
           'League star',
         VeredictoDeCarrera.titular =>
@@ -1717,11 +1717,11 @@ class TextosEn extends Textos {
   ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
         Logro.copero => (
             titulo: 'Cup specialist',
-            texto: 'Win the NBA Cup'
+            texto: 'Win the League Cup'
           ),
         Logro.primerAnillo => (
             titulo: 'First ring',
-            texto: 'Win the NBA title'
+            texto: 'Win the title'
           ),
         Logro.bicampeon => (
             titulo: 'Back to back',
@@ -1729,7 +1729,7 @@ class TextosEn extends Textos {
           ),
         Logro.doblete => (
             titulo: 'The double',
-            texto: 'Win the NBA title and the NBA Cup in the same year'
+            texto: 'Win the title and the League Cup in the same year'
           ),
         Logro.dinastia => (
             titulo: 'Dynasty',
@@ -1753,7 +1753,7 @@ class TextosEn extends Textos {
           ),
         Logro.historico => (
             titulo: 'Historic',
-            texto: 'Win 74 games: nobody has done it in the real NBA'
+            texto: 'Win 74 games: nobody has done it in real life'
           ),
         Logro.escoba => (
             titulo: 'Sweep',
@@ -1769,7 +1769,7 @@ class TextosEn extends Textos {
           ),
         Logro.milagro => (
             titulo: 'Miracle',
-            texto: 'Win a series you trailed 3-0: nobody has done it in the real NBA'
+            texto: 'Win a series you trailed 3-0: nobody has done it in real life'
           ),
         Logro.desdeElBarro => (
             titulo: 'From the mud',
@@ -1849,7 +1849,7 @@ class TextosEn extends Textos {
           ),
         Logro.losTreinta => (
             titulo: 'All 30',
-            texto: 'Win the NBA title and the NBA Cup with all 30 teams'
+            texto: 'Win the title and the League Cup with all 30 teams'
           ),
       };
 

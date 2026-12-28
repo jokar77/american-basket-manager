@@ -39,7 +39,7 @@ void main() {
         await tester.pump();
       }
     });
-    expect(find.text('MANAGER NBA'), findsOneWidget);
+    expect(find.text('AMERICAN BASKET MANAGER'), findsOneWidget);
 
     // Las ranuras viven detrás de "Modo Franquicia": el menú son opciones
     // directas (Modo Jugador, del 25 de agosto de 2026, es la otra), no la

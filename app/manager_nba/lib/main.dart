@@ -50,7 +50,7 @@ class _ManagerNbaAppState extends State<ManagerNbaApp> {
       valueListenable: temaNotifier,
       builder: (context, modo, _) {
         return MaterialApp(
-          title: 'Manager NBA',
+          title: 'American Basket Manager',
           navigatorObservers: [routeObserver],
           themeMode: modo,
           locale: idioma.locale,
