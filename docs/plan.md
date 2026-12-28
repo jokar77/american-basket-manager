@@ -6017,7 +6017,9 @@ Franquicia y siempre activos.
   convierten al abrirlas (esquema 35).
 - **Cuando alguien cambia de equipo de verdad:**
   `python3 tool/jugador.py "Nombre Apellido" --equipo MIA`. La lista de
-  códigos y nombres no está en este repositorio, que es público.
+  códigos y nombres, los datos originales y los programas que los generaban
+  (`preparar_datos_nba_v27.py`, `anadir_jugadores_lesionados.py`) están en
+  un repositorio privado aparte, porque este es público.
 - Las leyendas (camisetas, Hall of Fame, líderes) siguen con su nombre, por
   decisión del usuario.
 

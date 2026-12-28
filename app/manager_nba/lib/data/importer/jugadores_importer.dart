@@ -42,7 +42,7 @@ const _camposObligatorios = [
   'factor_longevidad',
 ];
 
-/// Importa jugadores_manager_30_07.json (empaquetado como asset) a la tabla
+/// Importa jugadores.json (empaquetado como asset) a la tabla
 /// `jugadores`, solo si la tabla está vacía. Idempotente: llamarla varias
 /// veces en sucesivos arranques de la app no duplica datos.
 ///

@@ -1,4 +1,4 @@
-/// Un jugador tal y como viene del dataset (jugadores_manager_30_07.json),
+/// Un jugador tal y como viene del dataset (jugadores.json),
 /// sin nada de contexto de partido (eso lo añade [JugadorEnPartido]).
 class Jugador {
   final String id;
