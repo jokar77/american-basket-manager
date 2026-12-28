@@ -662,9 +662,6 @@ class TextosEn extends Textos {
   @override
   String get cerramosElTraspaso => 'Close the trade?';
   @override
-  String seVanYLlegan(String piden, String ofrecen) =>
-      '$piden leave and $ofrecen arrive.';
-  @override
   String get tituloOfertasRecibidasScreen => 'Offers received';
   @override
   String get nadieTePideNadaAhora =>
@@ -675,13 +672,6 @@ class TextosEn extends Textos {
   String get ofertaSiguiente => 'Next offer';
   @override
   String ofertaNDeM(int n, int m) => 'Offer $n of $m';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre · $posicion · $media · $contrato';
   @override
   String aniosDeContrato(int n) => n == 1 ? '1 year' : '$n years';
   @override
@@ -694,13 +684,7 @@ class TextosEn extends Textos {
   @override
   String get contraofertar => 'Counteroffer';
   @override
-  String get teVasAQuedarCorto => 'You\'re going to fall short';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\nClose it anyway?';
-  @override
   String get mejorNo => 'Better not';
-  @override
-  String get cerrarloIgual => 'Close it anyway';
   @override
   String get traspasoCerradoSimple => 'Trade completed.';
   @override
@@ -1205,9 +1189,9 @@ class TextosEn extends Textos {
   @override
   String get lesionLabel => 'Injury';
   @override
-  String get recibesLabel => 'You receive: ';
+  String get recibesLabel => 'You receive';
   @override
-  String get entregasLabel => 'You give up: ';
+  String get entregasLabel => 'You give up';
   @override
   String get traspasarBtn => 'Trade';
   @override
@@ -1866,6 +1850,62 @@ class TextosEn extends Textos {
         Logro.losTreinta => (
             titulo: 'All 30',
             texto: 'Win the NBA title and the NBA Cup with all 30 teams'
+          ),
+      };
+
+  @override
+  String eligesA(String nombre) => 'Pick $nombre?';
+  @override
+  String get elegirBtn => 'Pick';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo pick $nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: 'Still alive!',
+            texto: 'One more game to reach the playoffs.'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: 'One shot left',
+            texto: 'You lost, but there is another game for the last spot. Win it and you\'re in.'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: 'Into the playoffs!',
+            texto: 'You made it through the play-in. Now it\'s best of seven.'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: 'On to the semifinals!',
+            texto: 'First round done. Eight teams left.'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: 'Conference finals!',
+            texto: 'Only four teams left.'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: 'To the Finals!',
+            texto: 'The conference title is yours. One last step: the ring.'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: 'Out by one game',
+            texto: 'The play-in shows no mercy: the season ends here.'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: 'Over in the first round',
+            texto: 'Making the playoffs was something. More next year.'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: 'The road ends in the semifinals',
+            texto: 'You were among the best eight. One more step to go.'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: 'One step from the Finals',
+            texto: 'The conference finals slip away. Few defeats hurt this much.'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: 'So close to the ring',
+            texto: 'You lost the Finals. This team came within touching distance of it all.'
           ),
       };
 }

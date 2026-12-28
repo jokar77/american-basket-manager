@@ -664,9 +664,6 @@ class TextosEs extends Textos {
   @override
   String get cerramosElTraspaso => '¿Cerramos el traspaso?';
   @override
-  String seVanYLlegan(String piden, String ofrecen) =>
-      'Se van $piden y llegan $ofrecen.';
-  @override
   String get tituloOfertasRecibidasScreen => 'Ofertas recibidas';
   @override
   String get nadieTePideNadaAhora =>
@@ -677,13 +674,6 @@ class TextosEs extends Textos {
   String get ofertaSiguiente => 'Oferta siguiente';
   @override
   String ofertaNDeM(int n, int m) => 'Oferta $n de $m';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre · $posicion · $media · $contrato';
   @override
   String aniosDeContrato(int n) => n == 1 ? '1 año' : '$n años';
   @override
@@ -696,13 +686,7 @@ class TextosEs extends Textos {
   @override
   String get contraofertar => 'Contraofertar';
   @override
-  String get teVasAQuedarCorto => 'Te vas a quedar corto';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\n¿Lo cierras igualmente?';
-  @override
   String get mejorNo => 'Mejor no';
-  @override
-  String get cerrarloIgual => 'Cerrarlo igual';
   @override
   String get traspasoCerradoSimple => 'Traspaso cerrado.';
   @override
@@ -1209,9 +1193,9 @@ class TextosEs extends Textos {
   @override
   String get lesionLabel => 'Lesión';
   @override
-  String get recibesLabel => 'Recibes: ';
+  String get recibesLabel => 'Recibes';
   @override
-  String get entregasLabel => 'Entregas: ';
+  String get entregasLabel => 'Entregas';
   @override
   String get traspasarBtn => 'Traspasar';
   @override
@@ -1870,6 +1854,62 @@ class TextosEs extends Textos {
         Logro.losTreinta => (
             titulo: 'Los 30',
             texto: 'Gana la NBA y la NBA Cup con los 30 equipos'
+          ),
+      };
+
+  @override
+  String eligesA(String nombre) => '¿Eliges a $nombre?';
+  @override
+  String get elegirBtn => 'Elegir';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo elige a $nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: '¡Seguís vivos!',
+            texto: 'Falta un partido más para entrar en los playoffs.'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: 'Queda una bala',
+            texto: 'Habéis perdido, pero hay otro partido por el último puesto. Si lo ganáis, estáis dentro.'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: '¡A los playoffs!',
+            texto: 'El play-in está superado. Ahora, al mejor de siete.'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: '¡A semifinales!',
+            texto: 'Primera ronda superada. Quedan ocho equipos.'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: '¡A la final de conferencia!',
+            texto: 'Ya solo quedan cuatro equipos.'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: '¡A las Finales!',
+            texto: 'El título de conferencia es vuestro. Queda el último paso: el anillo.'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: 'Fuera por un partido',
+            texto: 'El play-in no perdona: la temporada se acaba aquí.'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: 'Se acabó en primera ronda',
+            texto: 'Entrar en los playoffs ya era algo. El año que viene, más.'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: 'Fin del camino en semifinales',
+            texto: 'Estabais entre los ocho mejores. Falta un paso más.'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: 'A un paso de las Finales',
+            texto: 'La final de conferencia se escapa. Pocas derrotas duelen tanto.'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: 'Tan cerca del anillo',
+            texto: 'Finales perdidas. Este equipo ha estado a nada de ganarlo todo.'
           ),
       };
 }

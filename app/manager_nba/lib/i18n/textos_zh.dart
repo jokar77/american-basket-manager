@@ -632,8 +632,6 @@ class TextosZh extends Textos {
   @override
   String get cerramosElTraspaso => '确认成交？';
   @override
-  String seVanYLlegan(String piden, String ofrecen) => '送出$piden，得到$ofrecen。';
-  @override
   String get tituloOfertasRecibidasScreen => '收到的报价';
   @override
   String get nadieTePideNadaAhora => '目前还没有人向你提出报价。继续模拟比赛，报价会在赛季中出现。';
@@ -643,13 +641,6 @@ class TextosZh extends Textos {
   String get ofertaSiguiente => '下一个报价';
   @override
   String ofertaNDeM(int n, int m) => '第$n个报价（共$m个）';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre·$posicion·$media·$contrato';
   @override
   String aniosDeContrato(int n) => '$n年';
   @override
@@ -662,13 +653,7 @@ class TextosZh extends Textos {
   @override
   String get contraofertar => '还价';
   @override
-  String get teVasAQuedarCorto => '你的阵容会不够用';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\n仍要完成交易吗？';
-  @override
   String get mejorNo => '还是算了';
-  @override
-  String get cerrarloIgual => '仍要成交';
   @override
   String get traspasoCerradoSimple => '交易已完成。';
   @override
@@ -1137,9 +1122,9 @@ class TextosZh extends Textos {
   @override
   String get lesionLabel => '伤病';
   @override
-  String get recibesLabel => '获得：';
+  String get recibesLabel => '获得';
   @override
-  String get entregasLabel => '送出：';
+  String get entregasLabel => '送出';
   @override
   String get traspasarBtn => '完成交易';
   @override
@@ -1789,6 +1774,62 @@ class TextosZh extends Textos {
         Logro.losTreinta => (
             titulo: '全部30队',
             texto: '用全部30支球队赢得NBA总冠军和NBA Cup'
+          ),
+      };
+
+  @override
+  String eligesA(String nombre) => '选择$nombre？';
+  @override
+  String get elegirBtn => '选择';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo选中$nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: '仍有希望！',
+            texto: '再赢一场就能进入季后赛。'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: '最后的机会',
+            texto: '虽然输了，但还有一场争夺最后席位的比赛。赢下它就能晋级。'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: '进入季后赛！',
+            texto: '附加赛已经闯过。接下来是七场四胜。'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: '晋级半决赛！',
+            texto: '首轮过关。还剩八支球队。'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: '晋级分区决赛！',
+            texto: '只剩四支球队了。'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: '晋级总决赛！',
+            texto: '你们赢得了分区冠军。只差最后一步：戒指。'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: '一场之差出局',
+            texto: '附加赛毫不留情：赛季到此结束。'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: '止步首轮',
+            texto: '能进季后赛已经不错。明年再来。'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: '止步半决赛',
+            texto: '你们跻身八强。还差一步。'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: '距总决赛一步之遥',
+            texto: '分区决赛失利。很少有失败如此痛心。'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: '离戒指如此之近',
+            texto: '总决赛失利。这支球队差一点就赢得了一切。'
           ),
       };
 }

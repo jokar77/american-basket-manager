@@ -668,9 +668,6 @@ class TextosDe extends Textos {
   @override
   String get cerramosElTraspaso => 'Deal abschließen?';
   @override
-  String seVanYLlegan(String piden, String ofrecen) =>
-      '$piden gehen und $ofrecen kommen.';
-  @override
   String get tituloOfertasRecibidasScreen => 'Erhaltene Angebote';
   @override
   String get nadieTePideNadaAhora =>
@@ -681,13 +678,6 @@ class TextosDe extends Textos {
   String get ofertaSiguiente => 'Nächstes Angebot';
   @override
   String ofertaNDeM(int n, int m) => 'Angebot $n von $m';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre · $posicion · $media · $contrato';
   @override
   String aniosDeContrato(int n) => n == 1 ? '1 Jahr' : '$n Jahre';
   @override
@@ -700,13 +690,7 @@ class TextosDe extends Textos {
   @override
   String get contraofertar => 'Gegenangebot';
   @override
-  String get teVasAQuedarCorto => 'Das wird knapp für dich';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\nTrotzdem abschließen?';
-  @override
   String get mejorNo => 'Lieber nicht';
-  @override
-  String get cerrarloIgual => 'Trotzdem abschließen';
   @override
   String get traspasoCerradoSimple => 'Trade abgeschlossen.';
   @override
@@ -1220,9 +1204,9 @@ class TextosDe extends Textos {
   @override
   String get lesionLabel => 'Verletzung';
   @override
-  String get recibesLabel => 'Du bekommst: ';
+  String get recibesLabel => 'Du bekommst';
   @override
-  String get entregasLabel => 'Du gibst ab: ';
+  String get entregasLabel => 'Du gibst ab';
   @override
   String get traspasarBtn => 'Traden';
   @override
@@ -1884,6 +1868,62 @@ class TextosDe extends Textos {
         Logro.losTreinta => (
             titulo: 'Alle 30',
             texto: 'Gewinne NBA-Titel und NBA Cup mit allen 30 Teams'
+          ),
+      };
+
+  @override
+  String eligesA(String nombre) => '$nombre wählen?';
+  @override
+  String get elegirBtn => 'Wählen';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo wählen $nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: 'Noch am Leben!',
+            texto: 'Ein Spiel fehlt noch bis zu den Playoffs.'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: 'Eine Chance bleibt',
+            texto: 'Verloren, aber es gibt noch ein Spiel um den letzten Platz. Gewinnt ihr, seid ihr dabei.'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: 'Ab in die Playoffs!',
+            texto: 'Das Play-in ist geschafft. Jetzt geht es im Best-of-seven weiter.'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: 'Ab ins Halbfinale!',
+            texto: 'Erste Runde geschafft. Noch acht Teams.'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: 'Conference-Finale!',
+            texto: 'Nur noch vier Teams sind übrig.'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: 'Ab in die Finals!',
+            texto: 'Der Conference-Titel gehört euch. Ein letzter Schritt: der Ring.'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: 'Raus wegen eines Spiels',
+            texto: 'Das Play-in kennt keine Gnade: Die Saison endet hier.'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: 'Schluss in der ersten Runde',
+            texto: 'Schon die Playoffs waren etwas wert. Nächstes Jahr mehr.'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: 'Endstation Halbfinale',
+            texto: 'Ihr wart unter den besten acht. Ein Schritt fehlt noch.'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: 'Einen Schritt vor den Finals',
+            texto: 'Das Conference-Finale ist verloren. Kaum eine Niederlage tut so weh.'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: 'So nah am Ring',
+            texto: 'Die Finals sind verloren. Dieses Team stand kurz vor dem ganz großen Wurf.'
           ),
       };
 }

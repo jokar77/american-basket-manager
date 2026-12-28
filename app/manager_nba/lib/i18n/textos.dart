@@ -17,6 +17,7 @@ import 'package:sim_engine/sim_engine.dart'
 import '../domain/modo_carrera_repository.dart'
     show GravedadLesion, PuestoSeleccion, TorneoSeleccion, VeredictoDeCarrera;
 import '../domain/tarjeta_temporada_repository.dart' show ResultadoEnPlayoffs;
+import '../domain/momentos_de_playoffs.dart' show MomentoDePlayoffs;
 import '../domain/logros_repository.dart' show Logro, Medalla;
 import '../domain/tutorial_repository.dart' show PasoTutorial;
 import 'textos_eventos.dart';
@@ -456,7 +457,6 @@ abstract class Textos {
   String get seAcaboLaNegociacion;
   String ofrecerConN(int n);
   String get cerramosElTraspaso;
-  String seVanYLlegan(String piden, String ofrecen);
   String get tituloOfertasRecibidasScreen;
   String get nadieTePideNadaAhora;
   String get ofertaAnterior;
@@ -465,12 +465,6 @@ abstract class Textos {
   // Sin estadísticas de la temporada: en una oferta de traspaso lo que
   // se juzga es el jugador (nivel y contrato), no cómo le ha ido en la
   // temporada que ya se está negociando dejar atrás.
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  );
   /// "1 año" / "3 años" — el año que le queda de contrato a un jugador,
   /// singular incluido: un contrato a punto de acabar dice "1 año", no
   /// "último año" (Lista 15 punto 11).
@@ -479,10 +473,7 @@ abstract class Textos {
   String get tePiden;
   String get teOfrecen;
   String get contraofertar;
-  String get teVasAQuedarCorto;
-  String avisoLoCierras(String aviso);
   String get mejorNo;
-  String get cerrarloIgual;
   String get traspasoCerradoSimple;
   String get fechaLimiteTraspasosNoMasOperaciones;
   String quienSeLlevaA(String nombre);
@@ -935,4 +926,11 @@ abstract class Textos {
 
   /// Cómo se llama cada logro y qué hay que hacer.
   ({String titulo, String texto}) logro(Logro logro);
+
+  String eligesA(String nombre);
+  String get elegirBtn;
+  String equipoEligeA(String equipo, String nombre);
+
+  /// Lo que acaba de pasarte en los playoffs.
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento);
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logros/aviso_de_logros.dart';
 import '../../i18n/textos.dart';
+import '../../shared/momento_dialog.dart';
 import '../../shared/estilo.dart';
 
 import '../../data/calendario/generador_calendario.dart';
@@ -164,6 +165,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
   Future<void> _simularPlayoffsYComprobarCampeon(
       Future<void> Function() accion) async {
     setState(() => _procesandoPlayoffs = true);
+    final antes = await leerSeries(widget.db);
     await accion();
     if (!mounted) return;
     final series = await leerSeries(widget.db);
@@ -173,6 +175,9 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
       _procesandoPlayoffs = false;
     });
 
+    await contarMomentoDePlayoffs(context,
+        antes: antes, despues: series, equipo: widget.equipoUsuario);
+    if (!mounted) return;
     final campeon = _campeonDePlayoffs(series);
     if (campeon != null && !_campeonPlayoffsYaVisto) {
       _campeonPlayoffsYaVisto = true;

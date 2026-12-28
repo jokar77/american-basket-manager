@@ -10,6 +10,7 @@ import '../../domain/tipo_premio.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
 import '../../shared/ficha_jugador.dart';
+import '../../shared/icono_de_premio.dart';
 import '../../shared/navegacion.dart';
 import '../calendario/calendario_screen.dart';
 
@@ -107,7 +108,6 @@ class _PremiosScreenState extends State<PremiosScreen> {
           final datos = snapshot.data!;
           final jugadoresPorId = datos.jugadoresPorId;
           final e = Estilo.de(context);
-          final acento = infoDe(widget.equipoUsuario).colorPrimario;
 
           // Los del fin de semana de las estrellas van al final: se
           // ganaron en febrero, pero son premios de esta temporada.
@@ -133,9 +133,16 @@ class _PremiosScreenState extends State<PremiosScreen> {
                     return [
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: SeparadorSeccion(
-                            titulo: _tituloPremio(context, tipo),
-                            acento: acento),
+                        child: Row(
+                          children: [
+                            IconoDePremio(premio: tipo),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(mayus(_tituloPremio(context, tipo)),
+                                  style: titular(e, tamano: 21)),
+                            ),
+                          ],
+                        ),
                       ),
                       ...ganadores.map((g) {
                         final jugador = jugadoresPorId[g.jugadorId];

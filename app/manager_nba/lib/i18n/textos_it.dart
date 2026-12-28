@@ -667,9 +667,6 @@ class TextosIt extends Textos {
   @override
   String get cerramosElTraspaso => 'Chiudiamo lo scambio?';
   @override
-  String seVanYLlegan(String piden, String ofrecen) =>
-      'Se ne vanno $piden e arrivano $ofrecen.';
-  @override
   String get tituloOfertasRecibidasScreen => 'Offerte ricevute';
   @override
   String get nadieTePideNadaAhora =>
@@ -680,13 +677,6 @@ class TextosIt extends Textos {
   String get ofertaSiguiente => 'Offerta successiva';
   @override
   String ofertaNDeM(int n, int m) => 'Offerta $n di $m';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre · $posicion · $media · $contrato';
   @override
   String aniosDeContrato(int n) => n == 1 ? '1 anno' : '$n anni';
   @override
@@ -699,13 +689,7 @@ class TextosIt extends Textos {
   @override
   String get contraofertar => 'Controproposta';
   @override
-  String get teVasAQuedarCorto => 'Rimarrai corto';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\nLo chiudi comunque?';
-  @override
   String get mejorNo => 'Meglio di no';
-  @override
-  String get cerrarloIgual => 'Chiudi comunque';
   @override
   String get traspasoCerradoSimple => 'Scambio concluso.';
   @override
@@ -1213,9 +1197,9 @@ class TextosIt extends Textos {
   @override
   String get lesionLabel => 'Infortunio';
   @override
-  String get recibesLabel => 'Ricevi: ';
+  String get recibesLabel => 'Ricevi';
   @override
-  String get entregasLabel => 'Cedi: ';
+  String get entregasLabel => 'Cedi';
   @override
   String get traspasarBtn => 'Scambia';
   @override
@@ -1878,6 +1862,62 @@ class TextosIt extends Textos {
         Logro.losTreinta => (
             titulo: 'Tutte e 30',
             texto: 'Vinci il titolo NBA e la NBA Cup con tutte le 30 squadre'
+          ),
+      };
+
+  @override
+  String eligesA(String nombre) => 'Scegli $nombre?';
+  @override
+  String get elegirBtn => 'Scegli';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo: scelto $nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: 'Ancora vivi!',
+            texto: 'Manca una gara per entrare nei playoff.'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: 'Un\'ultima occasione',
+            texto: 'Avete perso, ma c\'è un\'altra gara per l\'ultimo posto. Vincetela e siete dentro.'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: 'Ai playoff!',
+            texto: 'Il play-in è superato. Ora si gioca al meglio delle sette.'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: 'In semifinale!',
+            texto: 'Primo turno superato. Restano otto squadre.'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: 'In finale di conference!',
+            texto: 'Restano solo quattro squadre.'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: 'Alle Finals!',
+            texto: 'Il titolo di conference è vostro. Manca l\'ultimo passo: l\'anello.'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: 'Fuori per una gara',
+            texto: 'Il play-in non perdona: la stagione finisce qui.'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: 'Finita al primo turno',
+            texto: 'Arrivare ai playoff era già qualcosa. L\'anno prossimo di più.'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: 'Il cammino si ferma in semifinale',
+            texto: 'Eravate tra le otto migliori. Manca un altro passo.'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: 'A un passo dalle Finals',
+            texto: 'La finale di conference sfugge. Poche sconfitte fanno così male.'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: 'Così vicini all\'anello',
+            texto: 'Finals perse. Questa squadra è arrivata a un soffio dal vincere tutto.'
           ),
       };
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/textos.dart';
+import '../../shared/confirmar_traspaso.dart';
 import '../../shared/estilo.dart';
 import '../../shared/barra_de_club.dart';
 import '../../data/database/app_database.dart';
@@ -75,25 +76,13 @@ class _OfertasScreenState extends State<OfertasScreen> {
   }
 
   Future<void> _aceptar(OfertaEntrante oferta) async {
-    final confirmado = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(t(context).cerramosElTraspaso),
-        content: Text(t(context).seVanYLlegan(
-            oferta.resumenQuePiden, oferta.resumenQueOfrecen)),
-        actions: [
-          BotonDialogoSecundario(
-            texto: t(context).cancelar,
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          BotonDialogoPrincipal(
-            texto: t(context).aceptar,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
+    final confirmado = await confirmarTraspaso(
+      context,
+      recibes: oferta.teOfrecen,
+      recibesPicks: oferta.teOfrecenPicks,
+      entregas: oferta.tePiden,
     );
-    if (confirmado != true) return;
+    if (!confirmado) return;
 
     await aceptarOferta(widget.db, oferta,
         equipoUsuario: widget.equipoUsuario);

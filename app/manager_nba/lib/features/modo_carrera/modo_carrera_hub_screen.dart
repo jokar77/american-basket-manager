@@ -9,6 +9,7 @@ import '../../domain/equipos_info.dart';
 import '../../domain/modo_carrera_repository.dart';
 import '../../domain/salarios.dart';
 import '../../i18n/textos.dart';
+import '../../shared/momento_dialog.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
 
@@ -120,10 +121,11 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   Future<void> _entrarAlDraft() async {
     final resultado = await entrarAlDraft(widget.db);
     if (!await _releer() || !mounted) return;
-    await _dialogoConEquipo(
-      titulo: t(context).entrarAlDraftBtn,
+    await mostrarMomento(
+      context,
       equipo: resultado.equipo,
-      mensaje: t(context).draftPuestoMensaje(
+      titulo: t(context).eleccionNumero(resultado.puesto),
+      texto: t(context).draftPuestoMensaje(
           resultado.puesto, infoDe(resultado.equipo).nombreCompleto),
     );
   }

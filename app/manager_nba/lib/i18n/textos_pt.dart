@@ -668,9 +668,6 @@ class TextosPt extends Textos {
   @override
   String get cerramosElTraspaso => 'Fechamos a troca?';
   @override
-  String seVanYLlegan(String piden, String ofrecen) =>
-      'Saem $piden e chegam $ofrecen.';
-  @override
   String get tituloOfertasRecibidasScreen => 'Ofertas recebidas';
   @override
   String get nadieTePideNadaAhora =>
@@ -681,13 +678,6 @@ class TextosPt extends Textos {
   String get ofertaSiguiente => 'Próxima oferta';
   @override
   String ofertaNDeM(int n, int m) => 'Oferta $n de $m';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre · $posicion · $media · $contrato';
   @override
   String aniosDeContrato(int n) => n == 1 ? '1 ano' : '$n anos';
   @override
@@ -700,13 +690,7 @@ class TextosPt extends Textos {
   @override
   String get contraofertar => 'Contraproposta';
   @override
-  String get teVasAQuedarCorto => 'Você vai ficar apertado';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\nFecha mesmo assim?';
-  @override
   String get mejorNo => 'Melhor não';
-  @override
-  String get cerrarloIgual => 'Fechar mesmo assim';
   @override
   String get traspasoCerradoSimple => 'Troca concluída.';
   @override
@@ -1212,9 +1196,9 @@ class TextosPt extends Textos {
   @override
   String get lesionLabel => 'Lesão';
   @override
-  String get recibesLabel => 'Você recebe: ';
+  String get recibesLabel => 'Você recebe';
   @override
-  String get entregasLabel => 'Você entrega: ';
+  String get entregasLabel => 'Você entrega';
   @override
   String get traspasarBtn => 'Trocar';
   @override
@@ -1875,6 +1859,62 @@ class TextosPt extends Textos {
         Logro.losTreinta => (
             titulo: 'Os 30',
             texto: 'Ganhe a NBA e a NBA Cup com os 30 times'
+          ),
+      };
+
+  @override
+  String eligesA(String nombre) => 'Escolher $nombre?';
+  @override
+  String get elegirBtn => 'Escolher';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo escolhe $nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: 'Ainda vivos!',
+            texto: 'Falta um jogo para entrar nos playoffs.'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: 'Uma última chance',
+            texto: 'Vocês perderam, mas há outro jogo pela última vaga. Se vencerem, estão dentro.'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: 'Nos playoffs!',
+            texto: 'O play-in ficou para trás. Agora é melhor de sete.'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: 'Nas semifinais!',
+            texto: 'Primeira rodada superada. Restam oito times.'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: 'Na final de conferência!',
+            texto: 'Só restam quatro times.'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: 'Nas Finais!',
+            texto: 'O título da conferência é de vocês. Falta o último passo: o anel.'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: 'Fora por um jogo',
+            texto: 'O play-in não perdoa: a temporada acaba aqui.'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: 'Acabou na primeira rodada',
+            texto: 'Chegar aos playoffs já foi algo. Ano que vem tem mais.'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: 'O caminho acaba nas semifinais',
+            texto: 'Vocês estavam entre os oito melhores. Falta mais um passo.'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: 'A um passo das Finais',
+            texto: 'A final de conferência escapa. Poucas derrotas doem tanto.'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: 'Tão perto do anel',
+            texto: 'Finais perdidas. Este time ficou a um triz de ganhar tudo.'
           ),
       };
 }

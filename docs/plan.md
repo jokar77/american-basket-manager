@@ -5975,6 +5975,21 @@ Franquicia y siempre activos.
 - De paso: los partidos de una serie se leían por fecha, que guarda
   segundos; simulando deprisa podían salir desordenados. Ahora van por id.
 
+## Pantallas: traspasos, draft, momentos y premios
+
+- **Traspasos.** En móvil, el nombre va entero (dos líneas si hace falta), con
+  la media en su placa y el sueldo en su propia línea. Cerrar uno se
+  pregunta siempre y con las piezas delante, venga de la mesa, del buscador
+  o de una oferta (`confirmarTraspaso`); el aviso de plantilla corta va
+  dentro de esa misma pregunta.
+- **Draft.** Un toque ya no gasta la elección: pregunta, y al confirmar la
+  anuncia.
+- **Momentos** (`mostrarMomento`). Pasar de ronda o caer en los playoffs
+  (`momentoDePlayoffs`), tu elección del draft y, en el Modo Carrera, que te
+  drafteen. Simulando de un tirón solo sale dónde has acabado. El anillo
+  sigue con su celebración.
+- **Premios.** Un trofeo por premio, dibujado en código (`IconoDePremio`).
+
 ## Ideas acordadas para más adelante
 
 - **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo
@@ -5986,8 +6001,3 @@ Franquicia y siempre activos.
   más bajo); empezar de cero (novatos y banquillo); se va la estrella (3
   años); todo o nada (veteranos, una temporada). Lo que solo mira cómo has
   ganado, sin cambiar las reglas, es un logro y ya está hecho.
-- **Pantallas a mejorar** (el siguiente paso, ya acordado): traspasos,
-  draft con confirmación y momentos clave con más emoción. Y en Premios, un
-  icono propio para cada uno (MVP, defensor, rookie, más mejorado,
-  quintetos), dibujado para el juego: los trofeos oficiales no se pueden
-  usar.
