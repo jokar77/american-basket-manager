@@ -1,4 +1,5 @@
 import '../data/database/app_database.dart';
+import 'codigo_de_jugador.dart';
 import 'legado_real_repository.dart';
 
 /// Cuántos nombres se enseñan por categoría. Con toda la historia de la NBA
@@ -15,7 +16,8 @@ class LiderHistorico {
   /// Su fila en `Jugadores`, si existe. Las leyendas puras no tienen.
   final int? jugadorId;
 
-  /// Nombre real, para poder abrir su ficha aunque no juegue en tu liga.
+  /// Con qué se busca su carrera real: el nombre de una leyenda o el código
+  /// de uno de tu liga. No se enseña.
   final String nombreReal;
 
   /// En activo AHORA MISMO en tu partida. Es lo que se pinta en otro color:
@@ -115,6 +117,8 @@ Future<LideresHistoricos> leerLideresHistoricos(
   for (final entrada in reales.entries) {
     final real = entrada.value;
     final j = porNombreReal[entrada.key];
+    // Alguien en activo que no está en tu partida: no hay nombre que poner.
+    if (j == null && esCodigo(entrada.key)) continue;
     filas.add((
       nombre: j?.nombreFicticio ?? entrada.key,
       jugadorId: j?.id,

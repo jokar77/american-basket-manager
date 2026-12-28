@@ -96,7 +96,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     // El titular es del equipo y en plural: "Campeones de la NBA 2026-27".
-    expect(find.textContaining('Campeones de la NBA'), findsOneWidget);
+    expect(find.textContaining('Campeones de la liga'), findsOneWidget);
   });
 
   /// El Play-In ocupa una tarjeta grande encima del cuadro, y en cuanto
@@ -158,7 +158,9 @@ void main() {
         builder: (context) => Scaffold(
           body: TextButton(
             onPressed: () => abrirEstadisticasDeSerie(context, db,
-                origen: 'playoffs', serieId: playIn.id),
+                origen: 'playoffs',
+                serieId: playIn.id,
+                equipoUsuario: 'DEN'),
             child: const Text('abrir'),
           ),
         ),
@@ -188,7 +190,7 @@ void main() {
     // informativa del diálogo (la efusiva, con confeti, es solo para tu
     // equipo). El titular sale dos veces: en el diálogo y en el banner.
     expect(find.byType(Dialog), findsOneWidget);
-    expect(find.textContaining('Campeones de la NBA'), findsWidgets);
+    expect(find.textContaining('Campeones de la liga'), findsWidgets);
     expect(find.text('¡CAMPEONES!'), findsNothing);
   });
 

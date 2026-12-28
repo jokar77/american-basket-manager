@@ -33,7 +33,7 @@ void main() {
     // Se completaron con datos reales de un CSV, y ahora entran todos.
     await importarJugadoresSiHaceFalta(db);
     final filas = await db.select(db.jugadores).get();
-    final boozer = filas.where((j) => j.nombreReal == 'Cameron Boozer');
+    final boozer = filas.where((j) => j.nombreReal == 'J-9ae6b3af');
     expect(boozer, isNotEmpty,
         reason: 'antes se descartaba por no tener atributos reales');
     expect(boozer.first.draftYear, 2026);
@@ -44,7 +44,7 @@ void main() {
       'siguen estando en su equipo', () async {
     // El dataset se genera de las estadísticas de una temporada con un
     // mínimo de partidos, así que quien no jugó NINGUNO desaparecía del
-    // juego: Kyrie Irving no salía en Dallas. Se añadieron a mano (ver
+    // juego: Kylie Irbing no salía en Dallas. Se añadieron a mano (ver
     // `docs/plan.md`), y esto vigila que una regeneración del dataset no
     // los vuelva a dejar fuera sin que nadie se entere.
     await importarJugadoresSiHaceFalta(db);
@@ -52,10 +52,10 @@ void main() {
     final porNombreReal = {for (final j in filas) j.nombreReal: j};
 
     const esperados = {
-      'Kyrie Irving': 'DAL',
-      'Damian Lillard': 'POR',
-      'Tyrese Haliburton': 'IND',
-      'Fred VanVleet': 'HOU',
+      'J-bd6a5606': 'DAL',
+      'J-6323be8d': 'POR',
+      'J-d938284d': 'IND',
+      'J-16b5aaf7': 'HOU',
     };
     for (final entrada in esperados.entries) {
       final jugador = porNombreReal[entrada.key];
@@ -84,18 +84,18 @@ void main() {
 
   test('una partida ya empezada recupera a los jugadores que el dataset '
       'ganó después', () async {
-    // El caso real: se añadió a Kyrie Irving al dataset y en una carrera ya
+    // El caso real: se añadió a Kylie Irbing al dataset y en una carrera ya
     // en marcha seguía sin aparecer, porque `importarJugadoresSiHaceFalta`
     // se sale en cuanto ve la tabla con datos.
     await importarJugadoresSiHaceFalta(db);
     // Se simula la partida vieja borrándolo, que es exactamente el estado
     // en el que se quedaron las carreras empezadas antes del arreglo.
     await (db.delete(db.jugadores)
-          ..where((t) => t.nombreReal.equals('Kyrie Irving')))
+          ..where((t) => t.nombreReal.equals('J-bd6a5606')))
         .go();
     expect(
         await (db.select(db.jugadores)
-              ..where((t) => t.nombreReal.equals('Kyrie Irving')))
+              ..where((t) => t.nombreReal.equals('J-bd6a5606')))
             .getSingleOrNull(),
         isNull);
 
@@ -103,7 +103,7 @@ void main() {
     await importarJugadoresSiHaceFalta(db);
     expect(
         await (db.select(db.jugadores)
-              ..where((t) => t.nombreReal.equals('Kyrie Irving')))
+              ..where((t) => t.nombreReal.equals('J-bd6a5606')))
             .getSingleOrNull(),
         isNull,
         reason: 'el import normal no toca una tabla que ya tiene datos');
@@ -111,7 +111,7 @@ void main() {
     final anadidos = await anadirJugadoresQueFaltenDelDataset(db);
     expect(anadidos, 1);
     final kyrie = await (db.select(db.jugadores)
-          ..where((t) => t.nombreReal.equals('Kyrie Irving')))
+          ..where((t) => t.nombreReal.equals('J-bd6a5606')))
         .getSingleOrNull();
     expect(kyrie, isNotNull);
     expect(kyrie!.equipo, 'DAL');
@@ -124,7 +124,7 @@ void main() {
       () async {
     await importarJugadoresSiHaceFalta(db);
     await (db.delete(db.jugadores)
-          ..where((t) => t.nombreReal.equals('Kyrie Irving')))
+          ..where((t) => t.nombreReal.equals('J-bd6a5606')))
         .go();
 
     // Una carrera por la temporada 4: meter ahí a alguien con la edad y la

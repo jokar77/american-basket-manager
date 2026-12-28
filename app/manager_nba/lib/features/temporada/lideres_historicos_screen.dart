@@ -155,7 +155,8 @@ class _ListaDeLideres extends StatelessWidget {
       builder: (context) => CarreraJugadorScreen(
         db: db,
         carrera: carrera,
-        nombreSiNoHayCarrera: l.nombreReal.isEmpty ? l.nombre : l.nombreReal,
+        nombreSiNoHayCarrera: l.nombre,
+        claveDeCarreraReal: l.nombreReal.isEmpty ? null : l.nombreReal,
         esHistoriaReal: l.jugadorId == null,
       ),
     ));

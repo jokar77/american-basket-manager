@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart';
 
-/// Tabla de jugadores importada desde jugadores_manager_30_07.json.
+/// Tabla de jugadores importada desde jugadores.json.
 @DataClassName('Jugador')
 class Jugadores extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   TextColumn get nombreFicticio => text()();
+  /// Su código, no su nombre: ver `codigo_de_jugador.dart`. Se llama así
+  /// porque antes de la versión 35 sí era el nombre.
   TextColumn get nombreReal => text()();
   TextColumn get posicion => text()();
 
@@ -747,6 +749,8 @@ class Entrenadores extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   TextColumn get nombreFicticio => text()();
+  /// Su código, no su nombre: ver `codigo_de_jugador.dart`. Se llama así
+  /// porque antes de la versión 35 sí era el nombre.
   TextColumn get nombreReal => text()();
   TextColumn get equipo => text()();
   IntColumn get edad => integer()();

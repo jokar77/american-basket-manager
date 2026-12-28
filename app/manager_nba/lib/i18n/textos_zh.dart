@@ -89,7 +89,7 @@ class TextosZh extends Textos {
   @override
   String get competicion => '赛事';
   @override
-  String get nbaCup => 'NBA 杯';
+  String get nbaCup => '联盟杯';
   @override
   String get allStar => '全明星';
   @override
@@ -209,9 +209,9 @@ class TextosZh extends Textos {
       '你现在拿不出有说服力的筹码：无论是阵容还是选秀权，都不足以在不伤筋动骨的情况下打动对方。';
 
   @override
-  String get campeonesDeLaNba => 'NBA总冠军';
+  String get campeonesDeLaNba => '总冠军';
   @override
-  String get campeonesDeLaCup => 'NBA杯总冠军';
+  String get campeonesDeLaCup => '联盟杯总冠军';
   @override
   String get exclamacionCampeones => '总冠军！';
   @override
@@ -219,7 +219,7 @@ class TextosZh extends Textos {
   @override
   String get enhorabuenaAnillo => '恭喜！你们做到了：冠军戒指到手了。下个赛季要开始卫冕了。';
   @override
-  String get enhorabuenaCup => '恭喜！你们赢得了NBA杯。冠军戒指是另一回事——赛季还在继续。';
+  String get enhorabuenaCup => '恭喜！你们赢得了联盟杯。冠军戒指是另一回事——赛季还在继续。';
   @override
   String get aCelebrarlo => '庆祝一下！';
   @override
@@ -238,7 +238,7 @@ class TextosZh extends Textos {
   @override
   String get simular => '模拟';
   @override
-  String finalCupVs(String enfrentamiento) => 'NBA杯决赛——$enfrentamiento';
+  String finalCupVs(String enfrentamiento) => '联盟杯决赛——$enfrentamiento';
   @override
   String get tituloEventoFinAgenciaLibre => '自由市场结束';
   @override
@@ -326,7 +326,7 @@ class TextosZh extends Textos {
   @override
   String get verFinDeSemana => '查看全明星周末';
   @override
-  String finalCupProgramada(String fecha) => '你晋级NBA杯决赛了！比赛在$fecha进行：模拟到那一天即可。';
+  String finalCupProgramada(String fecha) => '你晋级联盟杯决赛了！比赛在$fecha进行：模拟到那一天即可。';
   @override
   String fechaCorta(int dia, int mes) => '${nombresMeses[mes - 1]}$dia日';
 
@@ -383,13 +383,13 @@ class TextosZh extends Textos {
   @override
   String get rondaFinalConferencia => '联盟决赛';
   @override
-  String get rondaFinalNba => 'NBA总决赛';
+  String get rondaFinalNba => '总决赛';
   @override
   List<String> get nombresDeRondaBracket => [
     '第一\n轮',
     '半决赛',
     '西部\n决赛',
-    'NBA\n总决赛',
+    '联盟\n总决赛',
     '东部\n决赛',
     '半决赛',
     '第一\n轮',
@@ -466,7 +466,7 @@ class TextosZh extends Textos {
   @override
   String get torneoDeMitadDeTemporada => '赛季中期锦标赛';
   @override
-  String get campeonNba => 'NBA总冠军';
+  String get campeonNba => '总冠军';
 
   @override
   String descripcionHueco(bool esTitular, String nombrePosicion) =>
@@ -632,8 +632,6 @@ class TextosZh extends Textos {
   @override
   String get cerramosElTraspaso => '确认成交？';
   @override
-  String seVanYLlegan(String piden, String ofrecen) => '送出$piden，得到$ofrecen。';
-  @override
   String get tituloOfertasRecibidasScreen => '收到的报价';
   @override
   String get nadieTePideNadaAhora => '目前还没有人向你提出报价。继续模拟比赛，报价会在赛季中出现。';
@@ -643,13 +641,6 @@ class TextosZh extends Textos {
   String get ofertaSiguiente => '下一个报价';
   @override
   String ofertaNDeM(int n, int m) => '第$n个报价（共$m个）';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre·$posicion·$media·$contrato';
   @override
   String aniosDeContrato(int n) => '$n年';
   @override
@@ -662,13 +653,7 @@ class TextosZh extends Textos {
   @override
   String get contraofertar => '还价';
   @override
-  String get teVasAQuedarCorto => '你的阵容会不够用';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\n仍要完成交易吗？';
-  @override
   String get mejorNo => '还是算了';
-  @override
-  String get cerrarloIgual => '仍要成交';
   @override
   String get traspasoCerradoSimple => '交易已完成。';
   @override
@@ -753,7 +738,7 @@ class TextosZh extends Textos {
   String get queEsPuntuacionCarrera => '什么是生涯评分？';
   @override
   String get explicacionPuntuacionCarreraTexto =>
-      '概括球员的整个职业生涯，而不是单一的孤立数字：\n\n• 个人荣誉（MVP、最佳防守球员、最佳阵容、最佳新秀、进步最快球员）。\n• 总冠军戒指和NBA杯冠军头衔。\n• 曾经达到的巅峰水平。\n• 根据出场赛季数累积的得分、助攻和篮板。\n\n至少需要打满6个赛季并超过某个门槛才能入选：一个没有荣誉的稳定首发是不够的，必须真正举足轻重。';
+      '概括球员的整个职业生涯，而不是单一的孤立数字：\n\n• 个人荣誉（MVP、最佳防守球员、最佳阵容、最佳新秀、进步最快球员）。\n• 总冠军戒指和联盟杯冠军头衔。\n• 曾经达到的巅峰水平。\n• 根据出场赛季数累积的得分、助攻和篮板。\n\n至少需要打满6个赛季并超过某个门槛才能入选：一个没有荣誉的稳定首发是不够的，必须真正举足轻重。';
   @override
   String get entendido => '知道了';
   @override
@@ -1024,7 +1009,7 @@ class TextosZh extends Textos {
   @override
   String copasGanadas(int n, String nbaCup) => '$n次$nbaCup';
   @override
-  String get premioCampeonDeLaNba => 'NBA总冠军';
+  String get premioCampeonDeLaNba => '总冠军';
   @override
   String get premioTercerQuinteto => '最佳阵容三阵';
   @override
@@ -1032,7 +1017,7 @@ class TextosZh extends Textos {
   @override
   String get premioMasMejoradoCorto => '进步最快';
   @override
-  String get sinTitulosNiPremiosCarreraNba => 'NBA生涯没有获得任何冠军或荣誉。';
+  String get sinTitulosNiPremiosCarreraNba => '职业生涯没有获得任何冠军或荣誉。';
   @override
   String get sinTitulosNiPremiosIndividuales => '没有冠军或个人荣誉。';
   @override
@@ -1055,9 +1040,9 @@ class TextosZh extends Textos {
   String sinEstadisticasDeCarreraAviso(String nombre) =>
       '$nombre没有生涯数据记录：他所处的年代早于游戏数据覆盖的范围。他在历史上的地位是真实的，只是没有具体数字。';
   @override
-  String get suCarreraEnLaNbaReal => '他的真实NBA生涯';
+  String get suCarreraEnLaNbaReal => '他的真实生涯';
   @override
-  String conEquipoEnLaNbaReal(String equipo) => '在真实NBA效力$equipo期间';
+  String conEquipoEnLaNbaReal(String equipo) => '在现实中效力$equipo期间';
   @override
   String temporadasPartidos(int temporadas, int partidos) =>
       '$temporadas个赛季·$partidos场比赛';
@@ -1137,9 +1122,9 @@ class TextosZh extends Textos {
   @override
   String get lesionLabel => '伤病';
   @override
-  String get recibesLabel => '获得：';
+  String get recibesLabel => '获得';
   @override
-  String get entregasLabel => '送出：';
+  String get entregasLabel => '送出';
   @override
   String get traspasarBtn => '完成交易';
   @override
@@ -1384,7 +1369,7 @@ class TextosZh extends Textos {
         4 =>
           '总决赛落败',
         _ =>
-          'NBA总冠军！',
+          '总冠军！',
       };
   @override
   String lesionDeCarrera(GravedadLesion gravedad, int partidos) => switch (gravedad) {
@@ -1435,7 +1420,7 @@ class TextosZh extends Textos {
   @override
   String nombreDeVeredicto(VeredictoDeCarrera veredicto) => switch (veredicto) {
         VeredictoDeCarrera.leyenda =>
-          'NBA传奇',
+          '联盟传奇',
         VeredictoDeCarrera.estrella =>
           '联盟球星',
         VeredictoDeCarrera.titular =>
@@ -1656,11 +1641,11 @@ class TextosZh extends Textos {
   ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
         Logro.copero => (
             titulo: '杯赛专家',
-            texto: '赢得NBA Cup'
+            texto: '赢得联盟杯'
           ),
         Logro.primerAnillo => (
             titulo: '首枚戒指',
-            texto: '赢得NBA总冠军'
+            texto: '赢得总冠军'
           ),
         Logro.bicampeon => (
             titulo: '两连冠',
@@ -1668,7 +1653,7 @@ class TextosZh extends Textos {
           ),
         Logro.doblete => (
             titulo: '双冠王',
-            texto: '同一年赢得NBA总冠军和NBA Cup'
+            texto: '同一年赢得总冠军和联盟杯'
           ),
         Logro.dinastia => (
             titulo: '王朝',
@@ -1692,7 +1677,7 @@ class TextosZh extends Textos {
           ),
         Logro.historico => (
             titulo: '创造历史',
-            texto: '赢下74场：真实NBA中无人做到'
+            texto: '赢下74场：现实中无人做到'
           ),
         Logro.escoba => (
             titulo: '横扫',
@@ -1708,7 +1693,7 @@ class TextosZh extends Textos {
           ),
         Logro.milagro => (
             titulo: '奇迹',
-            texto: '在0-3落后时赢下系列赛：真实NBA中无人做到'
+            texto: '在0-3落后时赢下系列赛：现实中无人做到'
           ),
         Logro.desdeElBarro => (
             titulo: '绝地而起',
@@ -1788,7 +1773,108 @@ class TextosZh extends Textos {
           ),
         Logro.losTreinta => (
             titulo: '全部30队',
-            texto: '用全部30支球队赢得NBA总冠军和NBA Cup'
+            texto: '用全部30支球队赢得总冠军和联盟杯'
           ),
+      };
+
+  @override
+  String eligesA(String nombre) => '选择$nombre？';
+  @override
+  String get elegirBtn => '选择';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo选中$nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: '仍有希望！',
+            texto: '再赢一场就能进入季后赛。'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: '最后的机会',
+            texto: '虽然输了，但还有一场争夺最后席位的比赛。赢下它就能晋级。'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: '进入季后赛！',
+            texto: '附加赛已经闯过。接下来是七场四胜。'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: '晋级半决赛！',
+            texto: '首轮过关。还剩八支球队。'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: '晋级分区决赛！',
+            texto: '只剩四支球队了。'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: '晋级总决赛！',
+            texto: '你们赢得了分区冠军。只差最后一步：戒指。'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: '一场之差出局',
+            texto: '附加赛毫不留情：赛季到此结束。'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: '止步首轮',
+            texto: '能进季后赛已经不错。明年再来。'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: '止步半决赛',
+            texto: '你们跻身八强。还差一步。'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: '距总决赛一步之遥',
+            texto: '分区决赛失利。很少有失败如此痛心。'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: '离戒指如此之近',
+            texto: '总决赛失利。这支球队差一点就赢得了一切。'
+          ),
+      };
+
+  @override
+  String get porQueHasGanado =>
+      '你为什么赢了';
+  @override
+  String get porQueHasPerdido =>
+      '你为什么输了';
+  @override
+  String get queHaPesado =>
+      '这些比赛的关键因素';
+  @override
+  String get puntosDeCadaCosa =>
+      '每个因素为你带来或损失的分数';
+  @override
+  String get puntosPorPartido =>
+      '每个因素平均每场为你带来或损失的分数';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => '阵容实力',
+        FactorDePartido.bajas => '伤病缺阵',
+        FactorDePartido.puestos => '球员错位',
+        FactorDePartido.cansancio => '疲劳',
+        FactorDePartido.entrenador => '教练',
+        FactorDePartido.estilo => '比赛风格',
+        FactorDePartido.campo => '主场优势',
+        FactorDePartido.aciertoPropio => '你的手感',
+        FactorDePartido.aciertoRival => '对手的手感',
+        FactorDePartido.prorroga => '加时赛',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          '对手的阵容更强。这需要时间：交易、选秀和自由球员。',
+        FactorDePartido.bajas =>
+          '你缺少受伤的球员。更深的替补席可以弥补。',
+        FactorDePartido.puestos =>
+          '有球员打错了位置。请检查阵容中的位置。',
+        FactorDePartido.cansancio =>
+          '你的球员比对手更疲劳。分配好上场时间：超过34分钟就会有影响。',
+        FactorDePartido.entrenador =>
+          '对手的教练更能发挥球队实力。更好的教练每晚都能为你带来分数。',
+        FactorDePartido.estilo =>
+          '你的风格不适合你的球员。自动模式会选择最适合他们的风格。',
+        _ => '',
       };
 }

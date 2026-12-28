@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:sim_engine/sim_engine.dart' as sim;
 
+import '../features/partido/alineacion_automatica.dart' show bajasDe;
 import '../data/calendario/generador_calendario.dart';
 import '../data/database/app_database.dart';
 import 'agencia_libre_repository.dart';
@@ -675,5 +676,6 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
     entrenador: await entrenadorEnPartidoDe(db, equipoUsuario),
     estilo: await leerEstilo(db) ??
         sim.EstiloDeJuego.recomendadoPara(jugadoresEnPartido),
+    bajas: bajasDe(plantilla, lesionados, jugadoresEnPartido),
   );
 }

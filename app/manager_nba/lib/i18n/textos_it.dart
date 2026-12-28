@@ -82,7 +82,7 @@ class TextosIt extends Textos {
   @override
   String get competicion => 'Competizione';
   @override
-  String get nbaCup => 'NBA Cup';
+  String get nbaCup => 'Coppa';
   @override
   String get allStar => 'All-Star';
   @override
@@ -206,9 +206,9 @@ class TextosIt extends Textos {
       'Al momento non hai nulla di convincente da offrire: né la tua rosa né le tue scelte bastano senza indebolirti.';
 
   @override
-  String get campeonesDeLaNba => 'Campioni NBA';
+  String get campeonesDeLaNba => 'Campioni della lega';
   @override
-  String get campeonesDeLaCup => 'Campioni della NBA Cup';
+  String get campeonesDeLaCup => 'Campioni della Coppa';
   @override
   String get exclamacionCampeones => 'CAMPIONI!';
   @override
@@ -218,7 +218,7 @@ class TextosIt extends Textos {
       "Complimenti! Ce l'avete fatta: l'anello è vostro. La prossima stagione toccherà difenderlo.";
   @override
   String get enhorabuenaCup =>
-      "Complimenti! Avete vinto la NBA Cup. L'anello è un'altra storia: la stagione continua.";
+      "Complimenti! Avete vinto la Coppa. L'anello è un'altra storia: la stagione continua.";
   @override
   String get aCelebrarlo => 'Si festeggia!';
   @override
@@ -238,7 +238,7 @@ class TextosIt extends Textos {
   String get simular => 'Simula';
   @override
   String finalCupVs(String enfrentamiento) =>
-      'Finale NBA Cup — $enfrentamiento';
+      'Finale di Coppa — $enfrentamiento';
   @override
   String get tituloEventoFinAgenciaLibre => 'Fine del mercato dei free agent';
   @override
@@ -334,7 +334,7 @@ class TextosIt extends Textos {
   String get verFinDeSemana => 'Vedi il weekend';
   @override
   String finalCupProgramada(String fecha) =>
-      'Sei in finale di NBA Cup! La giochi il $fecha: simula fino a quel giorno.';
+      'Sei in finale di Coppa! La giochi il $fecha: simula fino a quel giorno.';
   @override
   String fechaCorta(int dia, int mes) =>
       '$dia ${nombresMeses[mes - 1].toLowerCase()}';
@@ -394,13 +394,13 @@ class TextosIt extends Textos {
   @override
   String get rondaFinalConferencia => 'Finale di conference';
   @override
-  String get rondaFinalNba => 'Finali NBA';
+  String get rondaFinalNba => 'Finali';
   @override
   List<String> get nombresDeRondaBracket => [
     'Primo\nturno',
     'Semifinali',
     'Finale\nOvest',
-    'FINALI\nNBA',
+    'LE\nFINALI',
     'Finale\nEst',
     'Semifinali',
     'Primo\nturno',
@@ -486,7 +486,7 @@ class TextosIt extends Textos {
   @override
   String get torneoDeMitadDeTemporada => 'Torneo di metà stagione';
   @override
-  String get campeonNba => 'Campione NBA';
+  String get campeonNba => 'Campione della lega';
 
   @override
   String descripcionHueco(bool esTitular, String nombrePosicion) =>
@@ -667,9 +667,6 @@ class TextosIt extends Textos {
   @override
   String get cerramosElTraspaso => 'Chiudiamo lo scambio?';
   @override
-  String seVanYLlegan(String piden, String ofrecen) =>
-      'Se ne vanno $piden e arrivano $ofrecen.';
-  @override
   String get tituloOfertasRecibidasScreen => 'Offerte ricevute';
   @override
   String get nadieTePideNadaAhora =>
@@ -680,13 +677,6 @@ class TextosIt extends Textos {
   String get ofertaSiguiente => 'Offerta successiva';
   @override
   String ofertaNDeM(int n, int m) => 'Offerta $n di $m';
-  @override
-  String lineaJugadorOferta(
-    String nombre,
-    String posicion,
-    int media,
-    String contrato,
-  ) => '$nombre · $posicion · $media · $contrato';
   @override
   String aniosDeContrato(int n) => n == 1 ? '1 anno' : '$n anni';
   @override
@@ -699,13 +689,7 @@ class TextosIt extends Textos {
   @override
   String get contraofertar => 'Controproposta';
   @override
-  String get teVasAQuedarCorto => 'Rimarrai corto';
-  @override
-  String avisoLoCierras(String aviso) => '$aviso\n\nLo chiudi comunque?';
-  @override
   String get mejorNo => 'Meglio di no';
-  @override
-  String get cerrarloIgual => 'Chiudi comunque';
   @override
   String get traspasoCerradoSimple => 'Scambio concluso.';
   @override
@@ -800,7 +784,7 @@ class TextosIt extends Textos {
   String get queEsPuntuacionCarrera => 'Cos\'è il punteggio di carriera?';
   @override
   String get explicacionPuntuacionCarreraTexto =>
-      'Riassume l\'intera carriera di un giocatore, non un semplice numero isolato:\n\n• Premi individuali (MVP, Miglior Difensore, quintetti All-NBA, Rookie dell\'Anno, Giocatore più Migliorato).\n• Anelli da campione e titoli della NBA Cup.\n• Il picco di livello raggiunto.\n• I punti, gli assist e i rimbalzi accumulati, in base a quante stagioni ha giocato.\n\nServono almeno 6 stagioni giocate e superare una soglia per entrare: un titolare solido senza premi non basta, deve essere stato davvero importante.';
+      'Riassume l\'intera carriera di un giocatore, non un semplice numero isolato:\n\n• Premi individuali (MVP, Miglior Difensore, quintetti ideali, Rookie dell\'Anno, Giocatore più Migliorato).\n• Anelli da campione e titoli della Coppa.\n• Il picco di livello raggiunto.\n• I punti, gli assist e i rimbalzi accumulati, in base a quante stagioni ha giocato.\n\nServono almeno 6 stagioni giocate e superare una soglia per entrare: un titolare solido senza premi non basta, deve essere stato davvero importante.';
   @override
   String get entendido => 'Capito';
   @override
@@ -1083,13 +1067,13 @@ class TextosIt extends Textos {
   @override
   String get mvpDeLasFinalesLabel => 'MVP delle Finali';
   @override
-  String quintetosAllNba(int n) => '$n quintetti All-NBA';
+  String quintetosAllNba(int n) => '$n quintetti ideali';
   @override
   String vecesConEtiqueta(int n, String etiqueta) => '$n $etiqueta';
   @override
-  String copasGanadas(int n, String nbaCup) => '$n $nbaCup';
+  String copasGanadas(int n, String nbaCup) => n == 1 ? '1 $nbaCup' : '$n Coppe';
   @override
-  String get premioCampeonDeLaNba => 'Campione NBA';
+  String get premioCampeonDeLaNba => 'Campione della lega';
   @override
   String get premioTercerQuinteto => 'Terzo Quintetto';
   @override
@@ -1098,7 +1082,7 @@ class TextosIt extends Textos {
   String get premioMasMejoradoCorto => 'Più Migliorato';
   @override
   String get sinTitulosNiPremiosCarreraNba =>
-      'Nessun titolo o premio nella sua carriera NBA.';
+      'Nessun titolo o premio nella sua carriera.';
   @override
   String get sinTitulosNiPremiosIndividuales =>
       'Nessun titolo o premio individuale.';
@@ -1123,9 +1107,9 @@ class TextosIt extends Textos {
   String sinEstadisticasDeCarreraAviso(String nombre) =>
       'Di $nombre non ci sono statistiche di carriera: viene da un\'epoca precedente a quella coperta dai dati del gioco. Il suo posto nella storia c\'è, i numeri no.';
   @override
-  String get suCarreraEnLaNbaReal => 'La sua carriera nella vera NBA';
+  String get suCarreraEnLaNbaReal => 'La sua carriera nella realtà';
   @override
-  String conEquipoEnLaNbaReal(String equipo) => 'Con $equipo nella vera NBA';
+  String conEquipoEnLaNbaReal(String equipo) => 'Con $equipo nella realtà';
   @override
   String temporadasPartidos(int temporadas, int partidos) =>
       '$temporadas stagioni · $partidos partite';
@@ -1213,9 +1197,9 @@ class TextosIt extends Textos {
   @override
   String get lesionLabel => 'Infortunio';
   @override
-  String get recibesLabel => 'Ricevi: ';
+  String get recibesLabel => 'Ricevi';
   @override
-  String get entregasLabel => 'Cedi: ';
+  String get entregasLabel => 'Cedi';
   @override
   String get traspasarBtn => 'Scambia';
   @override
@@ -1473,7 +1457,7 @@ class TextosIt extends Textos {
         4 =>
           'Finali perse',
         _ =>
-          'Campioni NBA!',
+          'Campioni della lega!',
       };
   @override
   String lesionDeCarrera(GravedadLesion gravedad, int partidos) => switch (gravedad) {
@@ -1524,7 +1508,7 @@ class TextosIt extends Textos {
   @override
   String nombreDeVeredicto(VeredictoDeCarrera veredicto) => switch (veredicto) {
         VeredictoDeCarrera.leyenda =>
-          'Leggenda NBA',
+          'Leggenda della lega',
         VeredictoDeCarrera.estrella =>
           'Stella della lega',
         VeredictoDeCarrera.titular =>
@@ -1745,11 +1729,11 @@ class TextosIt extends Textos {
   ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
         Logro.copero => (
             titulo: 'Specialista di coppe',
-            texto: 'Vinci la NBA Cup'
+            texto: 'Vinci la Coppa'
           ),
         Logro.primerAnillo => (
             titulo: 'Primo anello',
-            texto: 'Vinci il titolo NBA'
+            texto: 'Vinci il titolo'
           ),
         Logro.bicampeon => (
             titulo: 'Due di fila',
@@ -1757,7 +1741,7 @@ class TextosIt extends Textos {
           ),
         Logro.doblete => (
             titulo: 'Doppietta',
-            texto: 'Vinci il titolo NBA e la NBA Cup nello stesso anno'
+            texto: 'Vinci il titolo e la Coppa nello stesso anno'
           ),
         Logro.dinastia => (
             titulo: 'Dinastia',
@@ -1781,7 +1765,7 @@ class TextosIt extends Textos {
           ),
         Logro.historico => (
             titulo: 'Storico',
-            texto: 'Vinci 74 gare: nella vera NBA non ci è riuscito nessuno'
+            texto: 'Vinci 74 gare: nella realtà non ci è riuscito nessuno'
           ),
         Logro.escoba => (
             titulo: 'Cappotto',
@@ -1797,7 +1781,7 @@ class TextosIt extends Textos {
           ),
         Logro.milagro => (
             titulo: 'Miracolo',
-            texto: 'Vinci una serie in cui eri sotto 3-0: nella vera NBA non ci è riuscito nessuno'
+            texto: 'Vinci una serie in cui eri sotto 3-0: nella realtà non ci è riuscito nessuno'
           ),
         Logro.desdeElBarro => (
             titulo: 'Dal fango',
@@ -1877,7 +1861,108 @@ class TextosIt extends Textos {
           ),
         Logro.losTreinta => (
             titulo: 'Tutte e 30',
-            texto: 'Vinci il titolo NBA e la NBA Cup con tutte le 30 squadre'
+            texto: 'Vinci il titolo e la Coppa con tutte le 30 squadre'
           ),
+      };
+
+  @override
+  String eligesA(String nombre) => 'Scegli $nombre?';
+  @override
+  String get elegirBtn => 'Scegli';
+  @override
+  String equipoEligeA(String equipo, String nombre) =>
+      '$equipo: scelto $nombre';
+  @override
+  ({String titulo, String texto}) momento(MomentoDePlayoffs momento) =>
+      switch (momento) {
+        MomentoDePlayoffs.sigueVivo => (
+            titulo: 'Ancora vivi!',
+            texto: 'Manca una gara per entrare nei playoff.'
+          ),
+        MomentoDePlayoffs.otraOportunidad => (
+            titulo: 'Un\'ultima occasione',
+            texto: 'Avete perso, ma c\'è un\'altra gara per l\'ultimo posto. Vincetela e siete dentro.'
+          ),
+        MomentoDePlayoffs.clasificado => (
+            titulo: 'Ai playoff!',
+            texto: 'Il play-in è superato. Ora si gioca al meglio delle sette.'
+          ),
+        MomentoDePlayoffs.aSemifinales => (
+            titulo: 'In semifinale!',
+            texto: 'Primo turno superato. Restano otto squadre.'
+          ),
+        MomentoDePlayoffs.aFinalDeConferencia => (
+            titulo: 'In finale di conference!',
+            texto: 'Restano solo quattro squadre.'
+          ),
+        MomentoDePlayoffs.aLaFinal => (
+            titulo: 'Alle Finals!',
+            texto: 'Il titolo di conference è vostro. Manca l\'ultimo passo: l\'anello.'
+          ),
+        MomentoDePlayoffs.caeEnPlayIn => (
+            titulo: 'Fuori per una gara',
+            texto: 'Il play-in non perdona: la stagione finisce qui.'
+          ),
+        MomentoDePlayoffs.caeEnPrimeraRonda => (
+            titulo: 'Finita al primo turno',
+            texto: 'Arrivare ai playoff era già qualcosa. L\'anno prossimo di più.'
+          ),
+        MomentoDePlayoffs.caeEnSemifinales => (
+            titulo: 'Il cammino si ferma in semifinale',
+            texto: 'Eravate tra le otto migliori. Manca un altro passo.'
+          ),
+        MomentoDePlayoffs.caeEnFinalDeConferencia => (
+            titulo: 'A un passo dalle Finals',
+            texto: 'La finale di conference sfugge. Poche sconfitte fanno così male.'
+          ),
+        MomentoDePlayoffs.pierdeLaFinal => (
+            titulo: 'Così vicini all\'anello',
+            texto: 'Finals perse. Questa squadra è arrivata a un soffio dal vincere tutto.'
+          ),
+      };
+
+  @override
+  String get porQueHasGanado =>
+      'Perché hai vinto';
+  @override
+  String get porQueHasPerdido =>
+      'Perché hai perso';
+  @override
+  String get queHaPesado =>
+      'Cosa ha pesato in queste partite';
+  @override
+  String get puntosDeCadaCosa =>
+      'Punti che ogni cosa ti ha dato o tolto';
+  @override
+  String get puntosPorPartido =>
+      'Punti che ogni cosa ti dà o ti toglie, in media a partita';
+  @override
+  String factorDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla => 'Livello della rosa',
+        FactorDePartido.bajas => 'Infortuni',
+        FactorDePartido.puestos => 'Giocatori fuori ruolo',
+        FactorDePartido.cansancio => 'Stanchezza',
+        FactorDePartido.entrenador => 'Allenatore',
+        FactorDePartido.estilo => 'Stile di gioco',
+        FactorDePartido.campo => 'Fattore campo',
+        FactorDePartido.aciertoPropio => 'La tua precisione',
+        FactorDePartido.aciertoRival => 'La precisione dell\'avversario',
+        FactorDePartido.prorroga => 'Supplementari',
+      };
+  @override
+  String consejoDePartido(FactorDePartido factor) => switch (factor) {
+        FactorDePartido.plantilla =>
+          'L\'avversario ha una rosa migliore. Serve tempo: scambi, draft e free agent.',
+        FactorDePartido.bajas =>
+          'Ti mancano gli infortunati. Una panchina più lunga li coprirebbe.',
+        FactorDePartido.puestos =>
+          'Alcuni giocano fuori ruolo. Controlla i ruoli nella formazione.',
+        FactorDePartido.cansancio =>
+          'La tua squadra è più stanca dell\'avversario. Distribuisci i minuti: oltre i 34 si inizia a sentire.',
+        FactorDePartido.entrenador =>
+          'L\'allenatore avversario ottiene di più dai suoi. Uno migliore ti darebbe punti ogni sera.',
+        FactorDePartido.estilo =>
+          'Il tuo stile non si adatta ai tuoi giocatori. In automatico si sceglie quello più adatto.',
+        _ => '',
       };
 }

@@ -2,119 +2,119 @@
   {
     "team": "Cleveland Cavaliers",
     "number": "23",
-    "name": "LeBron James",
+    "name": "J-7a070211",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "Miami Heat",
     "number": "6",
-    "name": "LeBron James",
+    "name": "J-7a070211",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "Los Angeles Lakers",
     "number": "23",
-    "name": "LeBron James",
+    "name": "J-7a070211",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "Golden State Warriors",
     "number": "35",
-    "name": "Kevin Durant",
+    "name": "J-cf2fc1f6",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "Oklahoma City Thunder",
     "number": "35",
-    "name": "Kevin Durant",
+    "name": "J-cf2fc1f6",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "Phoenix Suns",
     "number": "35",
-    "name": "Kevin Durant",
+    "name": "J-cf2fc1f6",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Los Angeles Clippers",
     "number": "3",
-    "name": "Chris Paul",
+    "name": "J-115facb6",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "New Orleans Pelicans",
     "number": "3",
-    "name": "Chris Paul",
+    "name": "J-115facb6",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Golden State Warriors",
     "number": "30",
-    "name": "Stephen Curry",
+    "name": "J-4f0d6665",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "Toronto Raptors",
     "number": "7",
-    "name": "Kyle Lowry",
+    "name": "J-96460051",
     "status": "candidato_futuro",
     "probability": "confirmada"
   },
   {
     "team": "Milwaukee Bucks",
     "number": "34",
-    "name": "Giannis Antetokounmpo",
+    "name": "J-ff613e5e",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "Denver Nuggets",
     "number": "15",
-    "name": "Nikola Jokic",
+    "name": "J-0ca90777",
     "status": "candidato_futuro",
     "probability": "muy_alta"
   },
   {
     "team": "Golden State Warriors",
     "number": "11",
-    "name": "Klay Thompson",
+    "name": "J-2e01d800",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "Golden State Warriors",
     "number": "23",
-    "name": "Draymond Green",
+    "name": "J-479f4dfe",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "Portland Trail Blazers",
     "number": "0",
-    "name": "Damian Lillard",
+    "name": "J-6323be8d",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "Oklahoma City Thunder",
     "number": "0",
-    "name": "Russell Westbrook",
+    "name": "J-94596225",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "Houston Rockets",
     "number": "13",
-    "name": "James Harden",
+    "name": "J-615f1f1d",
     "status": "candidato_futuro",
     "probability": "alta"
   },
@@ -135,14 +135,14 @@
   {
     "team": "Toronto Raptors",
     "number": "2",
-    "name": "Kawhi Leonard",
+    "name": "J-b2f24ba8",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "Memphis Grizzlies",
     "number": "11",
-    "name": "Mike Conley",
+    "name": "J-1ff610f9",
     "status": "candidato_futuro",
     "probability": "alta"
   },
@@ -163,91 +163,91 @@
   {
     "team": "Dallas Mavericks",
     "number": "77",
-    "name": "Luka Doncic",
+    "name": "J-a526630c",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Atlanta Hawks",
     "number": "15",
-    "name": "Al Horford",
+    "name": "J-2912341c",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Boston Celtics",
     "number": "42",
-    "name": "Al Horford",
+    "name": "J-2912341c",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Cleveland Cavaliers",
     "number": "2",
-    "name": "Kyrie Irving",
+    "name": "J-bd6a5606",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Dallas Mavericks",
     "number": "11",
-    "name": "Kyrie Irving",
+    "name": "J-bd6a5606",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Minnesota Timberwolves",
     "number": "32",
-    "name": "Karl-Anthony Towns",
+    "name": "J-ee69e48d",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Toronto Raptors",
     "number": "43",
-    "name": "Pascal Siakam",
+    "name": "J-09a649d7",
     "status": "candidato_futuro",
     "probability": "media"
   },
   {
     "team": "Sacramento Kings",
     "number": "10",
-    "name": "Domantas Sabonis",
+    "name": "J-89c74dff",
     "status": "candidato_futuro",
     "probability": "baja"
   },
   {
     "team": "Indiana Pacers",
     "number": "11",
-    "name": "Domantas Sabonis",
+    "name": "J-89c74dff",
     "status": "candidato_futuro",
     "probability": "baja"
   },
   {
     "team": "Los Angeles Clippers",
     "number": "3",
-    "name": "Chris Paul",
+    "name": "J-115facb6",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "New Orleans Hornets",
     "number": "3",
-    "name": "Chris Paul",
+    "name": "J-115facb6",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "New Orleans Pelicans",
     "number": "3",
-    "name": "Chris Paul",
+    "name": "J-115facb6",
     "status": "candidato_futuro",
     "probability": "alta"
   },
   {
     "team": "Phoenix Suns",
     "number": "3",
-    "name": "Chris Paul",
+    "name": "J-115facb6",
     "status": "candidato_futuro",
     "probability": "media"
   }

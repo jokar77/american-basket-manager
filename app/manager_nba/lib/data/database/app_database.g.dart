@@ -665,6 +665,9 @@ class $JugadoresTable extends Jugadores
 class Jugador extends DataClass implements Insertable<Jugador> {
   final int id;
   final String nombreFicticio;
+
+  /// Su código, no su nombre: ver `codigo_de_jugador.dart`. Se llama así
+  /// porque antes de la versión 35 sí era el nombre.
   final String nombreReal;
   final String posicion;
 
@@ -12300,6 +12303,9 @@ class $EntrenadoresTable extends Entrenadores
 class Entrenador extends DataClass implements Insertable<Entrenador> {
   final int id;
   final String nombreFicticio;
+
+  /// Su código, no su nombre: ver `codigo_de_jugador.dart`. Se llama así
+  /// porque antes de la versión 35 sí era el nombre.
   final String nombreReal;
   final String equipo;
   final int edad;

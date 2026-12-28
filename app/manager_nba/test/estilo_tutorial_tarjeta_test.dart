@@ -194,7 +194,7 @@ void main() {
         jugadores: [],
         clasificacion: [],
       );
-      const nombre = 'Shai Gilgeous-Alexander Larguísimo';
+      const nombre = 'Shaki Gilgeuus-Alexander Larguísimo';
       const datos = TarjetaDeTemporada(
         resumen: resumen,
         playoffs: ResultadoEnPlayoffs.campeon,

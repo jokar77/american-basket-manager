@@ -4,6 +4,7 @@ import '../logros/aviso_de_logros.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/equipos_info.dart';
 import '../../i18n/textos.dart';
+import '../../shared/momento_dialog.dart';
 import '../../shared/estilo.dart';
 import '../../domain/nueva_temporada_repository.dart';
 import '../../domain/playoffs_repository.dart';
@@ -69,6 +70,7 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
   /// banner pasivo del bracket.
   Future<void> _simularYComprobarCampeon(Future<void> Function() accion) async {
     setState(() => _procesando = true);
+    final antes = await leerSeries(widget.db);
     await accion();
     final series = await leerSeries(widget.db);
     if (!mounted) return;
@@ -77,6 +79,9 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
       _procesando = false;
     });
 
+    await contarMomentoDePlayoffs(context,
+        antes: antes, despues: series, equipo: widget.equipoUsuario);
+    if (!mounted) return;
     final campeon = _campeonDeLaLista(series);
     if (campeon != null && !_campeonYaVisto) {
       _campeonYaVisto = true;
@@ -485,7 +490,9 @@ class _FilaPlayIn extends StatelessWidget {
     return InkWell(
       onTap: jugado
           ? () => abrirEstadisticasDeSerie(context, db,
-              origen: 'playoffs', serieId: serie.id)
+              origen: 'playoffs',
+              serieId: serie.id,
+              equipoUsuario: equipoUsuario)
           : null,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -998,7 +1005,9 @@ class _CajaSerie extends StatelessWidget {
       onTap: (serie.victoriasA + serie.victoriasB) == 0
           ? null
           : () => abrirEstadisticasDeSerie(context, db,
-              origen: 'playoffs', serieId: serie.id),
+              origen: 'playoffs',
+              serieId: serie.id,
+              equipoUsuario: equipoUsuario),
       child: Container(
         decoration: BoxDecoration(
           color: esCampeon ? dorado.withValues(alpha: 0.14) : null,

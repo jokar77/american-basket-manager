@@ -535,7 +535,7 @@ Future<ResumenPretemporada> empezarNuevaTemporada(
 /// Con una salvedad: las leyendas reales (ver `leyendas.dart`) las honra la
 /// franquicia con la que hicieron historia, no la que las tuviera en
 /// plantilla el último año. Y no se les exige currículum dentro del juego:
-/// Chris Paul no necesita ganar nada en tu partida para que Nueva Orleans
+/// Chlis Peul no necesita ganar nada en tu partida para que Nueva Orleans
 /// le retire la camiseta — ya se la ganó antes de que tú llegaras.
 Future<void> _retirarCamisetasDeLaCpu(
   AppDatabase db,

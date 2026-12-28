@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/textos.dart';
+import '../../shared/momento_dialog.dart';
 import '../../shared/barra_de_club.dart';
 import '../../shared/estilo.dart';
 import '../../shared/ficha_jugador.dart';
@@ -85,10 +86,42 @@ class _DraftScreenState extends State<DraftScreen> {
     await _refrescar();
   }
 
+  /// Un toque sin querer no puede gastar tu elección del año.
   Future<void> _elegir(Jugador prospecto) async {
+    final seguro = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t(context).eligesA(prospecto.nombreFicticio)),
+        content: _FilaDeProspecto(prospecto: prospecto),
+        actions: [
+          BotonDialogoSecundario(
+            texto: t(context).cancelar,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          BotonDialogoPrincipal(
+            texto: t(context).elegirBtn,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (seguro != true || !mounted) return;
+
     setState(() => _procesando = true);
     final elegido = await elegirEnDraft(widget.db, prospecto.id);
-    if (elegido != null) _elegidos.add(elegido);
+    if (!mounted) return;
+    if (elegido != null) {
+      _elegidos.add(elegido);
+      await mostrarMomento(
+        context,
+        equipo: widget.equipoUsuario,
+        titulo: t(context).eleccionNumero(elegido.numeroDeEleccion),
+        texto: t(context).equipoEligeA(
+            infoDe(widget.equipoUsuario).nombreCompleto, elegido.nombre),
+        detalle: _FilaDeProspecto(prospecto: prospecto),
+      );
+      if (!mounted) return;
+    }
     await _avanzarHastaMiTurno();
   }
 
@@ -311,14 +344,8 @@ class _ListaDisponibles extends StatelessWidget {
         final p = prospectos[i];
         return Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-          child: FilaDeJugador(
-            media: p.media,
-            nombre: p.nombreFicticio,
-            detalle: '${etiquetaPosicion(p)} · '
-                '${t(context).edadJugador(p.edad)}',
-            // El potencial es LO que se mira en un draft: un 72 con cinco
-            // estrellas vale más que un 78 con dos.
-            bajoElNombre: PotencialEstrellas(potencial: p.potencial),
+          child: _FilaDeProspecto(
+            prospecto: p,
             // La fila entera elige: apuntar a un botón pequeño para cada
             // pick, con la lista llena de prospectos, era trabajo de más.
             onTap: procesando ? null : () => onElegir(p),
@@ -329,6 +356,31 @@ class _ListaDisponibles extends StatelessWidget {
       },
     );
   }
+}
+
+class _FilaDeProspecto extends StatelessWidget {
+  final Jugador prospecto;
+  final VoidCallback? onTap;
+  final Widget? accesorio;
+
+  const _FilaDeProspecto({
+    required this.prospecto,
+    this.onTap,
+    this.accesorio,
+  });
+
+  @override
+  Widget build(BuildContext context) => FilaDeJugador(
+        media: prospecto.media,
+        nombre: prospecto.nombreFicticio,
+        detalle: '${etiquetaPosicion(prospecto)} · '
+            '${t(context).edadJugador(prospecto.edad)}',
+        // El potencial es LO que se mira en un draft: un 72 con cinco
+        // estrellas vale más que un 78 con dos.
+        bajoElNombre: PotencialEstrellas(potencial: prospecto.potencial),
+        onTap: onTap,
+        accesorio: accesorio,
+      );
 }
 
 class _ListaElegidos extends StatelessWidget {

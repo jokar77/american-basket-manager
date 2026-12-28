@@ -593,7 +593,7 @@ Future<void> _avisarCampeonDeCopa(
 
   if (verEstadisticas && serieId != null && context.mounted) {
     await abrirEstadisticasDeSerie(context, db,
-        origen: 'torneo', serieId: serieId);
+        origen: 'torneo', serieId: serieId, equipoUsuario: equipoUsuario);
   }
 }
 

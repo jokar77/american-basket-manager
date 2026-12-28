@@ -393,7 +393,9 @@ class _CajaCopa extends StatelessWidget {
       onTap: serie.ganador == null
           ? null
           : () => abrirEstadisticasDeSerie(context, db,
-              origen: 'torneo', serieId: serie.id),
+              origen: 'torneo',
+              serieId: serie.id,
+              equipoUsuario: equipoUsuario),
       child: Container(
         decoration: BoxDecoration(
           border: Border.all(

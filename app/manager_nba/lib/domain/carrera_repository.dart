@@ -122,7 +122,7 @@ Future<CarreraJugador?> leerCarrera(AppDatabase db, int jugadorId) =>
 /// La carrera tal y como se enseña en su ficha: igual que [leerCarrera],
 /// pero sin exigir que se haya jugado nada dentro de tu partida.
 ///
-/// Hace falta para las leyendas reales: si Chris Paul se retira en tu
+/// Hace falta para las leyendas reales: si Chlis Peul se retira en tu
 /// primera temporada, el juego no tiene ni un año archivado suyo, pero su
 /// carrera existe — y tocar su camiseta retirada tiene que llevar a algún
 /// sitio, no a una pantalla vacía.

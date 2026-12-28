@@ -5975,6 +5975,54 @@ Franquicia y siempre activos.
 - De paso: los partidos de una serie se leían por fecha, que guarda
   segundos; simulando deprisa podían salir desordenados. Ahora van por id.
 
+## Pantallas: traspasos, draft, momentos y premios
+
+- **Traspasos.** En móvil, el nombre va entero (dos líneas si hace falta), con
+  la media en su placa y el sueldo en su propia línea. Cerrar uno se
+  pregunta siempre y con las piezas delante, venga de la mesa, del buscador
+  o de una oferta (`confirmarTraspaso`); el aviso de plantilla corta va
+  dentro de esa misma pregunta.
+- **Draft.** Un toque ya no gasta la elección: pregunta, y al confirmar la
+  anuncia.
+- **Momentos** (`mostrarMomento`). Pasar de ronda o caer en los playoffs
+  (`momentoDePlayoffs`), tu elección del draft y, en el Modo Carrera, que te
+  drafteen. Simulando de un tirón solo sale dónde has acabado. El anillo
+  sigue con su celebración.
+- **Premios.** Un trofeo por premio, dibujado en código (`IconoDePremio`).
+
+## Por qué ganas o pierdes
+
+- El motor reparte la diferencia del marcador entre plantilla, bajas,
+  puestos, cansancio, entrenador, estilo, pista, acierto de cada uno y
+  prórroga (`PorQue` en `sim_engine`). Los puntos suman exactamente la
+  diferencia, porque salen de las mismas cuentas con las que se juega, y
+  calcularlo no gasta azar: con la misma semilla, el mismo marcador.
+- Las bajas son una estimación: se supone que el lesionado jugaría 30
+  minutos en lugar de los peores.
+- `PanelPorQue` sale en la ficha de tus partidos, tras simular y al final de
+  una serie. Con varios partidos enseña la media. Da un solo consejo, sobre
+  lo peor que se puede arreglar.
+- Va dentro del JSON del boxscore, sin tocar la base de datos. En los
+  partidos guardados de antes no sale.
+
+## Nombre nuevo y sin nombres reales de jugadores en activo
+
+- El juego se llama **American Basket Manager** ("Basket Manager" en el
+  icono). En pantalla ya no se dice NBA: es la liga, las Finales y la Copa.
+  La dirección web y los nombres internos del código no cambian: moverlos
+  dejaría a la gente sin su partida.
+- Los que están en activo no llevan su nombre real en ningún fichero del
+  juego, sino un código que se calcula de él (`codigoDe`). La columna y el
+  campo se siguen llamando `nombre_real`. Las partidas de antes se
+  convierten al abrirlas (esquema 35).
+- **Cuando alguien cambia de equipo de verdad:**
+  `python3 tool/jugador.py "Nombre Apellido" --equipo MIA`. La lista de
+  códigos y nombres, los datos originales y los programas que los generaban
+  (`preparar_datos_nba_v27.py`, `anadir_jugadores_lesionados.py`) están en
+  un repositorio privado aparte, porque este es público.
+- Las leyendas (camisetas, Hall of Fame, líderes) siguen con su nombre, por
+  decisión del usuario.
+
 ## Ideas acordadas para más adelante
 
 - **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo
@@ -5986,8 +6034,3 @@ Franquicia y siempre activos.
   más bajo); empezar de cero (novatos y banquillo); se va la estrella (3
   años); todo o nada (veteranos, una temporada). Lo que solo mira cómo has
   ganado, sin cambiar las reglas, es un logro y ya está hecho.
-- **Pantallas a mejorar** (el siguiente paso, ya acordado): traspasos,
-  draft con confirmación y momentos clave con más emoción. Y en Premios, un
-  icono propio para cada uno (MVP, defensor, rookie, más mejorado,
-  quintetos), dibujado para el juego: los trofeos oficiales no se pueden
-  usar.

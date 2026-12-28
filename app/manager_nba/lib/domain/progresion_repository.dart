@@ -222,7 +222,7 @@ int progresionAnualDeMedia({
   // debajo de su media (se generó como "cuánto le queda por crecer", no
   // como techo absoluto), así que usarlo tal cual como límite superior no
   // frenaba el crecimiento: hundía al jugador de golpe hasta ese número.
-  // Isaac Jones —media 65, potencial 45, 25 años— perdía 20 puntos en un
+  // Izaac Jonez —media 65, potencial 45, 25 años— perdía 20 puntos en un
   // solo verano, y con él más de la mitad de la liga. Un jugador hecho no
   // se desploma a su potencial: como mucho deja de mejorar.
   final techo = max(potencial, media);

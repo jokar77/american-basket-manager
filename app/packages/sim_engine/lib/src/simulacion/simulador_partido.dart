@@ -2,8 +2,10 @@ import 'dart:math';
 
 import '../models/boxscore.dart';
 import '../models/equipo_partido.dart';
+import '../models/jugador.dart';
 import '../models/jugador_en_partido.dart';
 import '../reglas/pesos_atributos.dart';
+import 'por_que.dart';
 
 /// Simula un partido completo entre dos equipos.
 ///
@@ -43,10 +45,10 @@ Boxscore simularPartido({
 }) {
   final random = seed != null ? Random(seed) : Random();
 
-  final ratingOfensivoLocal = _ratingOfensivoEquipo(local);
-  final ratingDefensivoLocal = _ratingDefensivoEquipo(local);
-  final ratingOfensivoVisitante = _ratingOfensivoEquipo(visitante);
-  final ratingDefensivoVisitante = _ratingDefensivoEquipo(visitante);
+  final (ataque: ratingOfensivoLocal, defensa: ratingDefensivoLocal) =
+      _ratingsDe(local);
+  final (ataque: ratingOfensivoVisitante, defensa: ratingDefensivoVisitante) =
+      _ratingsDe(visitante);
 
   // Un único sorteo para los dos equipos: es lo que hace que un partido se
   // sienta de anotación baja, media o alta de verdad (ver PesosAtributos.
@@ -121,6 +123,15 @@ Boxscore simularPartido({
       ..._dividirEnCuartos(marcadorRegulacionVisitante, random),
       ...prorrogasVisitante,
     ],
+    porQue: _explicar(
+      local: local,
+      visitante: visitante,
+      factorRitmo: factorRitmo,
+      empuje: empujeLocal,
+      regulacionLocal: marcadorRegulacionLocal,
+      regulacionVisitante: marcadorRegulacionVisitante,
+      diferenciaFinal: marcadorLocal - marcadorVisitante,
+    ),
   );
 }
 
@@ -205,39 +216,139 @@ double aporteDelEntrenador(int? atributo) {
       PesosAtributos.maxAporteEntrenador;
 }
 
-double _ratingOfensivoEquipo(EquipoPartido equipo) {
-  final activos = equipo.jugadoresActivos;
-  double sumaPonderada = 0;
-  double sumaPesos = 0;
-  for (final jep in activos) {
-    final peso = _pesoJugador(jep, esRolAtaque: true);
-    sumaPonderada += jep.jugador.indiceOfensivo *
-        jep.rendimientoCon(equipo.estilo.minutosSinCansancio) *
-        peso;
-    sumaPesos += peso;
+/// Lo que se va teniendo en cuenta para el rating de un equipo, de lo más
+/// básico a lo más concreto. Cada capa incluye las anteriores; con la
+/// última es con la que se juega. Restar una capa de la siguiente dice
+/// cuánto ha pesado (ver [_explicar]).
+enum _Capa { plantillaSana, plantilla, puestos, cansancio, entrenador, estilo }
+
+typedef _Ratings = ({double ataque, double defensa});
+
+_Ratings _ratingsDe(EquipoPartido equipo, [_Capa hasta = _Capa.estilo]) {
+  final activos = hasta == _Capa.plantillaSana
+      ? _conLasBajas(equipo)
+      : equipo.jugadoresActivos;
+  bool cuenta(_Capa capa) => hasta.index >= capa.index;
+
+  double rating({required bool esRolAtaque}) {
+    double sumaPonderada = 0;
+    double sumaPesos = 0;
+    for (final jep in activos) {
+      final peso = _pesoJugador(jep, esRolAtaque: esRolAtaque);
+      final indice = esRolAtaque
+          ? jep.jugador.indiceOfensivo
+          : jep.jugador.indiceDefensivo;
+      final rendimiento = switch (hasta) {
+        _Capa.plantillaSana || _Capa.plantilla => jep.factorForma,
+        _Capa.puestos => jep.penalizacionFueraDePosicion * jep.factorForma,
+        _ => jep.rendimientoCon(equipo.estilo.minutosSinCansancio),
+      };
+      sumaPonderada += indice * rendimiento * peso;
+      sumaPesos += peso;
+    }
+    if (sumaPesos == 0) return PesosAtributos.ratingLigaMedio;
+
+    var total = sumaPonderada / sumaPesos;
+    if (cuenta(_Capa.entrenador)) {
+      total += aporteDelEntrenador(esRolAtaque
+          ? equipo.entrenador?.ataque
+          : equipo.entrenador?.defensa);
+    }
+    if (cuenta(_Capa.estilo)) {
+      total += esRolAtaque
+          ? equipo.estilo.aporteOfensivo(activos)
+          : equipo.estilo.aporteDefensivo(activos);
+    }
+    return total;
   }
-  if (sumaPesos == 0) return PesosAtributos.ratingLigaMedio;
-  return sumaPonderada / sumaPesos +
-      aporteDelEntrenador(equipo.entrenador?.ataque) +
-      equipo.estilo.aporteOfensivo(activos);
+
+  return (
+    ataque: rating(esRolAtaque: true),
+    defensa: rating(esRolAtaque: false),
+  );
 }
 
-double _ratingDefensivoEquipo(EquipoPartido equipo) {
-  final activos = equipo.jugadoresActivos;
-  double sumaPonderada = 0;
-  double sumaPesos = 0;
-  for (final jep in activos) {
-    final peso = _pesoJugador(jep, esRolAtaque: false);
-    sumaPonderada += jep.jugador.indiceDefensivo *
-        jep.rendimientoCon(equipo.estilo.minutosSinCansancio) *
-        peso;
-    sumaPesos += peso;
+/// Los que juegan, si los lesionados hubieran podido: cada baja recupera
+/// sus minutos quitándoselos a los que son peores que él, empezando por el
+/// peor. Es una estimación: nadie sabe cómo se habría alineado.
+List<JugadorEnPartido> _conLasBajas(EquipoPartido equipo) {
+  if (equipo.bajas.isEmpty) return equipo.jugadoresActivos;
+  double nivel(Jugador j) => j.indiceOfensivo + j.indiceDefensivo;
+
+  final juegan = [...equipo.jugadoresActivos];
+  final bajas = [...equipo.bajas]
+    ..sort((a, b) => nivel(b).compareTo(nivel(a)));
+  for (final baja in bajas) {
+    juegan.sort((a, b) => nivel(a.jugador).compareTo(nivel(b.jugador)));
+    var minutos = 0;
+    for (var i = 0; i < juegan.length; i++) {
+      final jep = juegan[i];
+      final faltan = PesosAtributos.minutosDeUnaBaja - minutos;
+      if (faltan == 0 || nivel(jep.jugador) >= nivel(baja)) break;
+      final cede = min(faltan, jep.minutos);
+      minutos += cede;
+      juegan[i] = JugadorEnPartido(
+        jugador: jep.jugador,
+        minutos: jep.minutos - cede,
+        esEstrellaAtaque: jep.esEstrellaAtaque,
+        esEstrellaDefensa: jep.esEstrellaDefensa,
+        factorForma: jep.factorForma,
+      );
+    }
+    if (minutos > 0) {
+      juegan.add(JugadorEnPartido(jugador: baja, minutos: minutos));
+    }
   }
-  if (sumaPesos == 0) return PesosAtributos.ratingLigaMedio;
-  return sumaPonderada / sumaPesos +
-      aporteDelEntrenador(equipo.entrenador?.defensa) +
-      equipo.estilo.aporteDefensivo(activos);
+  return juegan.where((j) => j.juega).toList();
 }
+
+/// Reparte la diferencia del marcador entre lo que la ha causado, vista
+/// desde el local.
+PorQue _explicar({
+  required EquipoPartido local,
+  required EquipoPartido visitante,
+  required double factorRitmo,
+  required double empuje,
+  required int regulacionLocal,
+  required int regulacionVisitante,
+  required int diferenciaFinal,
+}) {
+  final puntos = <FactorDePartido, double>{};
+  var esperadoLocal = 0.0, esperadoVisitante = 0.0, anterior = 0.0;
+
+  // Dos equipos idénticos empatan: la primera capa cuenta desde cero.
+  for (final (capa, factor) in const [
+    (_Capa.plantillaSana, FactorDePartido.plantilla),
+    (_Capa.plantilla, FactorDePartido.bajas),
+    (_Capa.puestos, FactorDePartido.puestos),
+    (_Capa.cansancio, FactorDePartido.cansancio),
+    (_Capa.entrenador, FactorDePartido.entrenador),
+    (_Capa.estilo, FactorDePartido.estilo),
+  ]) {
+    final l = _ratingsDe(local, capa);
+    final v = _ratingsDe(visitante, capa);
+    esperadoLocal = _puntosEsperados(l.ataque, v.defensa) * factorRitmo;
+    esperadoVisitante = _puntosEsperados(v.ataque, l.defensa) * factorRitmo;
+    final diferencia = esperadoLocal - esperadoVisitante;
+    puntos[factor] = diferencia - anterior;
+    anterior = diferencia;
+  }
+
+  puntos[FactorDePartido.campo] = empuje * 2;
+  puntos[FactorDePartido.aciertoPropio] =
+      regulacionLocal - (esperadoLocal + empuje);
+  puntos[FactorDePartido.aciertoRival] =
+      esperadoVisitante - empuje - regulacionVisitante;
+  puntos[FactorDePartido.prorroga] =
+      (diferenciaFinal - (regulacionLocal - regulacionVisitante)).toDouble();
+  return PorQue(puntos);
+}
+
+/// Lo que mete en 48 minutos un ataque contra una defensa, sin ruido.
+double _puntosEsperados(double ataque, double defensaRival) =>
+    PesosAtributos.puntosLigaMedios *
+    _factorComprimido(ataque / PesosAtributos.ratingLigaMedio) *
+    _factorComprimido(PesosAtributos.ratingLigaMedio / defensaRival);
 
 int _marcadorEquipo({
   required double ratingOfensivoPropio,
@@ -246,15 +357,9 @@ int _marcadorEquipo({
   required double empuje,
   required Random random,
 }) {
-  final factorAtaque = _factorComprimido(
-      ratingOfensivoPropio / PesosAtributos.ratingLigaMedio);
-  final factorDefensaRival = _factorComprimido(
-      PesosAtributos.ratingLigaMedio / ratingDefensivoRival);
-
-  final esperado = PesosAtributos.puntosLigaMedios *
-      factorAtaque *
-      factorDefensaRival *
-      factorRitmo;
+  final esperado =
+      _puntosEsperados(ratingOfensivoPropio, ratingDefensivoRival) *
+          factorRitmo;
   final ruido = _ruidoGaussiano(random) * PesosAtributos.sigmaRuidoMarcador;
 
   final marcador = (esperado + empuje + ruido).round();

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/textos.dart';
+import '../../shared/confirmar_traspaso.dart';
+import '../../shared/ficha_jugador.dart';
 import '../../shared/barra_de_club.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/calendario_repository.dart';
@@ -311,27 +313,36 @@ class _TraspasosScreenState extends State<TraspasosScreen> {
 
   Future<void> _ejecutar() async {
     if (_cerrada) return;
-    final aviso = _respuesta?.aviso;
-    if (aviso != null) {
-      final seguir = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(t(context).teVasAQuedarCorto),
-          content: Text(t(context).avisoLoCierras(aviso)),
-          actions: [
-            BotonDialogoSecundario(
-              texto: t(context).mejorNo,
-              onPressed: () => Navigator.of(context).pop(false),
-            ),
-            BotonDialogoPrincipal(
-              texto: t(context).cerrarloIgual,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-          ],
-        ),
-      );
-      if (seguir != true || !mounted) return;
+    final tuyo = widget.equipoUsuario;
+    final piezas = _movimientos.entries.toList();
+    final entran = piezas.where((p) => p.value.destino == tuyo);
+    final salen = piezas.where((p) => _origenes[p.key] == tuyo);
+    List<Jugador> jugadores(Iterable<MapEntry<String, MovimientoDeTraspaso>> l) =>
+        [
+          for (final p in l)
+            if (!p.value.esPick) ?_jugador(p.value.jugadorId!),
+        ];
+    List<PickDraft> picks(Iterable<MapEntry<String, MovimientoDeTraspaso>> l) {
+      final ids = {
+        for (final p in l)
+          if (p.value.esPick) p.value.pickId!,
+      };
+      return [
+        for (final lado in _lados.values)
+          for (final p in lado.picks)
+            if (ids.contains(p.id)) p,
+      ];
     }
+
+    final seguir = await confirmarTraspaso(
+      context,
+      recibes: jugadores(entran),
+      recibesPicks: picks(entran),
+      entregas: jugadores(salen),
+      entregasPicks: picks(salen),
+      aviso: _respuesta?.aviso,
+    );
+    if (!seguir || !mounted) return;
 
     final hecho = await ejecutarTraspasoMultiple(
         widget.db, _movimientos.values.toList(),
@@ -728,8 +739,8 @@ class _SelectorEquipo extends StatelessWidget {
                           EquipoLogo(codigoEquipo: eq, tamano: 18),
                           const SizedBox(width: 6),
                           Flexible(
-                              child: Text(infoDe(eq).nombreCompleto,
-                                  style: rotulo(e, tamano: 12, color: e.texto),
+                              child: Text(_nombreQueCabe(context, eq),
+                                  style: titular(e, tamano: 16),
                                   overflow: TextOverflow.ellipsis)),
                         ],
                       ),
@@ -829,27 +840,31 @@ class _ColumnaEquipo extends StatelessWidget {
                   controller: scrollController,
                   children: [
                     for (final j in libres)
-                      ListTile(
-                        dense: true,
-                        title: Text(j.nombreFicticio,
-                            style: rotulo(e, tamano: 12, color: e.texto)),
-                        subtitle: Text(
-                            '${etiquetaPosicion(j)} · ${j.media} · '
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                        child: FilaDeJugador(
+                          media: j.media,
+                          nombre: j.nombreFicticio,
+                          detalle: '${etiquetaPosicion(j)} · '
+                              '${t(context).edadJugador(j.edad)}',
+                          bajoElNombre: Text(
                             '${formatearSalario(j.salario)} · '
                             '${_aniosDeContrato(context, j)}',
-                            style: rotulo(e, tamano: 10, color: e.textoTenue)),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.search, size: 18),
-                          tooltip: tooltipBuscador,
-                          onPressed: () {
+                            style: titular(e, tamano: 15),
+                          ),
+                          accesorio: IconButton(
+                            icon: const Icon(Icons.search),
+                            tooltip: tooltipBuscador,
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                              onBuscar(j);
+                            },
+                          ),
+                          onTap: () {
+                            onAlternarJugador(j);
                             Navigator.of(context).pop();
-                            onBuscar(j);
                           },
                         ),
-                        onTap: () {
-                          onAlternarJugador(j);
-                          Navigator.of(context).pop();
-                        },
                       ),
                     if (picksLibres.isNotEmpty) ...[
                       Padding(
@@ -859,9 +874,8 @@ class _ColumnaEquipo extends StatelessWidget {
                       ),
                       for (final p in picksLibres)
                         ListTile(
-                          dense: true,
                           title: Text(etiquetaDePick(p),
-                              style: rotulo(e, tamano: 12, color: e.texto)),
+                              style: titular(e, tamano: 15)),
                           onTap: () {
                             onAlternarPick(p);
                             Navigator.of(context).pop();
@@ -915,8 +929,8 @@ class _ColumnaEquipo extends StatelessWidget {
                         EquipoLogo(codigoEquipo: lado.equipo, tamano: 18),
                         const SizedBox(width: 6),
                         Flexible(
-                            child: Text(infoDe(lado.equipo).nombreCompleto,
-                                style: titular(e, tamano: 13),
+                            child: Text(_nombreQueCabe(context, lado.equipo),
+                                style: titular(e, tamano: 16),
                                 overflow: TextOverflow.ellipsis)),
                       ],
                     ),
@@ -937,15 +951,16 @@ class _ColumnaEquipo extends StatelessWidget {
                 _Fila(
                   clave: 'j${j.id}',
                   titulo: j.nombreFicticio,
-                  subtitulo: '${etiquetaPosicion(j)} · ${j.media} · '
-                      '${formatearSalario(j.salario)} · '
+                  media: j.media,
+                  salario: formatearSalario(j.salario),
+                  detalle: '${etiquetaPosicion(j)} · '
                       '${_aniosDeContrato(context, j)}',
                   movimientos: movimientos,
                   variosDestinos: variosDestinos,
                   onAlternar: () => onAlternarJugador(j),
                   onCambiarDestino: onCambiarDestino,
                   accesorio: IconButton(
-                    icon: const Icon(Icons.search, size: 18),
+                    icon: const Icon(Icons.search, size: 20),
                     tooltip: tooltipBuscador,
                     onPressed: () => onBuscar(j),
                   ),
@@ -954,7 +969,6 @@ class _ColumnaEquipo extends StatelessWidget {
                 _Fila(
                   clave: 'p${p.id}',
                   titulo: etiquetaDePick(p),
-                  subtitulo: null,
                   movimientos: movimientos,
                   variosDestinos: variosDestinos,
                   onAlternar: () => onAlternarPick(p),
@@ -1084,15 +1098,14 @@ class _Masa extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.payments, size: 13, color: color),
+              Icon(Icons.payments, size: 15, color: color),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   cambia
                       ? '${formatearSalario(previa)} → ${formatearSalario(ahora)}'
                       : formatearSalario(previa),
-                  style: rotulo(e, tamano: 10, color: color)
-                      .copyWith(fontWeight: cambia ? FontWeight.w800 : null),
+                  style: titular(e, tamano: 14, color: color),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -1107,13 +1120,15 @@ class _Masa extends StatelessWidget {
   }
 }
 
-/// Una pieza negociable. Marcada, enseña a qué equipo va: con dos equipos no
-/// hay duda y no se pinta; con tres, la flecha rota entre los dos destinos
-/// posibles.
+/// Una pieza puesta sobre la mesa. En un móvil la columna mide menos de 200:
+/// el nombre va en dos líneas si hace falta, y el sueldo, en la suya. Con
+/// tres equipos enseña además a cuál va, y tocarlo lo cambia.
 class _Fila extends StatelessWidget {
   final String clave;
   final String titulo;
-  final String? subtitulo;
+  final int? media;
+  final String? salario;
+  final String? detalle;
   final Map<String, MovimientoDeTraspaso> movimientos;
   final bool variosDestinos;
   final VoidCallback onAlternar;
@@ -1123,7 +1138,9 @@ class _Fila extends StatelessWidget {
   const _Fila({
     required this.clave,
     required this.titulo,
-    required this.subtitulo,
+    this.media,
+    this.salario,
+    this.detalle,
     required this.movimientos,
     required this.variosDestinos,
     required this.onAlternar,
@@ -1134,52 +1151,79 @@ class _Fila extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = Estilo.de(context);
-    final movimiento = movimientos[clave];
-    final destino = movimiento?.destino;
+    final destino = movimientos[clave]?.destino;
+    final media = this.media;
+    final salario = this.salario;
+    final detalle = this.detalle;
 
-    return CheckboxListTile(
-      dense: true,
-      controlAffinity: ListTileControlAffinity.leading,
-      value: movimiento != null,
-      onChanged: (_) => onAlternar(),
-      title: Text(titulo,
-          style: rotulo(e, tamano: 12, color: e.texto),
-          overflow: TextOverflow.ellipsis),
-      subtitle: subtitulo == null && destino == null
-          ? null
-          : Row(
-              children: [
-                if (subtitulo != null)
-                  Flexible(
-                      child: Text(subtitulo!,
-                          style: rotulo(e, tamano: 10, color: e.textoTenue),
-                          overflow: TextOverflow.ellipsis)),
-                if (destino != null && variosDestinos) ...[
-                  if (subtitulo != null) const SizedBox(width: 6),
-                  InkWell(
-                    onTap: () => onCambiarDestino(clave),
-                    borderRadius: BorderRadius.circular(4),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 4, vertical: 1),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+      child: PanelCortado(
+        fondo: e.panelSuave,
+        borde: Border.all(color: e.linea),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 4, 2, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  if (media != null) ...[
+                    PlacaMedia(media: media, tamano: 34),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(titulo,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: titular(e, tamano: 16)),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    tooltip: t(context).sacarDeLaOperacion,
+                    onPressed: onAlternar,
+                  ),
+                ],
+              ),
+              if (salario != null || detalle != null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.arrow_forward, size: 12, color: e.marca),
-                          const SizedBox(width: 2),
-                          Text(destino, style: rotulo(e, tamano: 10, color: e.marca)),
+                          if (salario != null)
+                            Text(salario, style: titular(e, tamano: 17)),
+                          if (detalle != null)
+                            Text(detalle,
+                                style: TextStyle(
+                                    fontSize: 12, color: e.textoTenue)),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ],
-            ),
-      secondary: accesorio,
+                    ?accesorio,
+                  ],
+                ),
+              if (destino != null && variosDestinos)
+                TextButton.icon(
+                  onPressed: () => onCambiarDestino(clave),
+                  icon: Icon(Icons.arrow_forward, size: 16, color: e.marca),
+                  label: Text(destino,
+                      style: titular(e, tamano: 15, color: e.marca)),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
+/// En una columna de móvil el nombre entero de la franquicia no entra.
+String _nombreQueCabe(BuildContext context, String equipo) =>
+    tamanoDe(context).esCompacto
+        ? infoDe(equipo).apodo
+        : infoDe(equipo).nombreCompleto;
 
 /// Los años que le quedan de contrato, para la línea de cada jugador.
 ///

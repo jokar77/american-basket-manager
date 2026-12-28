@@ -88,5 +88,21 @@ sim.EquipoPartido generarAlineacionAutomatica(
     entrenador: entrenador,
     // Cada rival juega a lo que mejor le va a sus jugadores.
     estilo: sim.EstiloDeJuego.recomendadoPara(jugadoresEnPartido),
+    bajas: bajasDe(plantilla, lesionadosIds, jugadoresEnPartido),
   );
+}
+
+/// Los lesionados de [plantilla] que de verdad se quedan fuera: si no hay
+/// gente para cubrir la rotación, alguno juega igualmente.
+List<sim.Jugador> bajasDe(
+  List<Jugador> plantilla,
+  Set<int> lesionadosIds,
+  List<sim.JugadorEnPartido> juegan,
+) {
+  final enPista = {for (final j in juegan) j.jugador.id};
+  return [
+    for (final j in plantilla)
+      if (lesionadosIds.contains(j.id) && !enPista.contains('${j.id}'))
+        j.toSimJugador(),
+  ];
 }

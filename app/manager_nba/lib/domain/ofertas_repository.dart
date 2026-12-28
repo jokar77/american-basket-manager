@@ -49,13 +49,6 @@ class OfertaEntrante {
     required this.teOfrecen,
     required this.teOfrecenPicks,
   });
-
-  String get resumenQuePiden => tePiden.map((j) => j.nombreFicticio).join(', ');
-
-  String get resumenQueOfrecen => [
-        ...teOfrecen.map((j) => j.nombreFicticio),
-        ...teOfrecenPicks.map(etiquetaDePick),
-      ].join(', ');
 }
 
 /// Mientras simulas, los otros equipos también trabajan: de vez en cuando

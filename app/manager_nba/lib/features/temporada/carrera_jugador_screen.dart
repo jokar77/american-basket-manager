@@ -45,6 +45,10 @@ class CarreraJugadorScreen extends StatefulWidget {
   final AppDatabase db;
   final CarreraJugador? carrera;
   final String nombreSiNoHayCarrera;
+
+  /// Con qué buscar su carrera real si no es con [nombreSiNoHayCarrera]:
+  /// los que juegan en tu liga la tienen por código.
+  final String? claveDeCarreraReal;
   final String? equipoDestacado;
   final bool preguntarPorCamiseta;
   final bool esHistoriaReal;
@@ -55,6 +59,7 @@ class CarreraJugadorScreen extends StatefulWidget {
     required this.db,
     required this.carrera,
     required this.nombreSiNoHayCarrera,
+    this.claveDeCarreraReal,
     this.equipoDestacado,
     this.preguntarPorCamiseta = false,
     this.esHistoriaReal = false,
@@ -125,7 +130,9 @@ class _CarreraJugadorScreenState extends State<CarreraJugadorScreen> {
                     ),
                   ),
                 _CarreraRealBloque(
-                  nombreReal: widget.nombreSiNoHayCarrera,
+                  nombreReal: widget.claveDeCarreraReal ??
+                      widget.nombreSiNoHayCarrera,
+                  nombre: widget.nombreSiNoHayCarrera,
                   soloEsteEquipo: widget.equipoDeLaCamiseta,
                 ),
               ],
@@ -605,9 +612,16 @@ class _AntesDeTuPartida extends StatelessWidget {
 /// retiradas y cada una habla de sus años allí.
 class _CarreraRealBloque extends StatefulWidget {
   final String nombreReal;
+
+  /// Cómo se le llama en pantalla.
+  final String nombre;
   final String? soloEsteEquipo;
 
-  const _CarreraRealBloque({required this.nombreReal, this.soloEsteEquipo});
+  const _CarreraRealBloque({
+    required this.nombreReal,
+    required this.nombre,
+    this.soloEsteEquipo,
+  });
 
   @override
   State<_CarreraRealBloque> createState() => _CarreraRealBloqueState();
@@ -645,7 +659,7 @@ class _CarreraRealBloqueState extends State<_CarreraRealBloque> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                t(context).sinEstadisticasDeCarreraAviso(widget.nombreReal),
+                t(context).sinEstadisticasDeCarreraAviso(widget.nombre),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Theme.of(context).colorScheme.outline),
               ),

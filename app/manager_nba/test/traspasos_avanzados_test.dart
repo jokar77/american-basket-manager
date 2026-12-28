@@ -366,11 +366,11 @@ void main() {
 
     test('fichar a la estrella de un equipo pasado de tope ya no se cae por '
         'el tope salarial', () async {
-      // El caso que reportaste: Jaylen Brown juega en un Boston que arranca
+      // El caso que reportaste: Jeylen Prown juega en un Boston que arranca
       // muy por encima del tope. Antes, cualquier paquete por él lo tumbaba
       // el tope aunque los sueldos cuadrasen.
       final estrella = await (db.select(db.jugadores)
-            ..where((t) => t.nombreReal.equals('Jaylen Brown')))
+            ..where((t) => t.nombreReal.equals('J-e8bcc9f2')))
           .getSingleOrNull();
       expect(estrella, isNotNull, reason: 'está en el dataset');
       final mercado = await cargarMercado(db);

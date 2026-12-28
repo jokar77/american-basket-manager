@@ -41,15 +41,15 @@ void main() {
 
     test('la franquicia elegida es la histórica, y entre varias se prefiere '
         'donde esté jugando ahora', () {
-      // Chris Paul: Clippers y Pelicans. Si acaba en cualquiera de las dos,
+      // Chlis Peul: Clippers y Pelicans. Si acaba en cualquiera de las dos,
       // esa; si acaba en otra, la primera de su historia.
-      expect(franquiciaHistoricaDe('Chris Paul', preferida: 'NOP'), 'NOP');
-      expect(franquiciaHistoricaDe('Chris Paul', preferida: 'SAS'), 'LAC');
-      expect(franquiciaHistoricaDe('Chris Paul'), 'LAC');
+      expect(franquiciaHistoricaDe('J-115facb6', preferida: 'NOP'), 'NOP');
+      expect(franquiciaHistoricaDe('J-115facb6', preferida: 'SAS'), 'LAC');
+      expect(franquiciaHistoricaDe('J-115facb6'), 'LAC');
 
       // Los que solo tienen una casa no admiten discusión.
-      expect(franquiciaHistoricaDe('Klay Thompson', preferida: 'DAL'), 'GSW');
-      expect(franquiciaHistoricaDe('Russell Westbrook', preferida: 'DEN'),
+      expect(franquiciaHistoricaDe('J-2e01d800', preferida: 'DAL'), 'GSW');
+      expect(franquiciaHistoricaDe('J-94596225', preferida: 'DEN'),
           'OKC');
     });
 
@@ -57,14 +57,14 @@ void main() {
         'haga en tu partida', () {
       expect(franquiciaHistoricaDe('Un Rookie Cualquiera'), isNull);
       expect(esLeyendaReal('Un Rookie Cualquiera'), isFalse);
-      expect(esLeyendaReal('Stephen Curry'), isTrue);
+      expect(esLeyendaReal('J-4f0d6665'), isTrue);
     });
   });
 
   group('retirada automática', () {
     test('al retirarse una leyenda, su franquicia histórica le retira la '
         'camiseta aunque acabara en otro equipo', () async {
-      final klay = await porNombreReal('Klay Thompson');
+      final klay = await porNombreReal('J-2e01d800');
       // Se le traspasa a un equipo que no pinta nada en su historia.
       await (db.update(db.jugadores)..where((t) => t.id.equals(klay.id)))
           .write(const JugadoresCompanion(equipo: Value('CHO')));
@@ -82,7 +82,7 @@ void main() {
     });
 
     test('retirar una camiseta dos veces no la duplica', () async {
-      final curry = await porNombreReal('Stephen Curry');
+      final curry = await porNombreReal('J-4f0d6665');
       await retirarCamiseta(db, equipo: 'GSW', jugadorId: curry.id, temporada: 2);
       await retirarCamiseta(db, equipo: 'GSW', jugadorId: curry.id, temporada: 3);
 
@@ -94,7 +94,7 @@ void main() {
   group('carrera de una leyenda sin temporadas simuladas', () {
     test('leerCarrera no la ve (es lo que evalúa el Hall of Fame), pero la '
         'ficha sí', () async {
-      final lebron = await porNombreReal('LeBron James');
+      final lebron = await porNombreReal('J-7a070211');
       expect(lebron.temporadasPrevias, greaterThan(0));
 
       expect(await leerCarrera(db, lebron.id), isNull,

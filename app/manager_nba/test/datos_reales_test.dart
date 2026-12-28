@@ -32,18 +32,18 @@ void main() {
   test(
     'los dorsales, salarios y equipos reales llegan a la base tal cual',
     () async {
-      final curry = await porNombreReal('Stephen Curry');
+      final curry = await porNombreReal('J-4f0d6665');
       expect(curry.dorsal, 30);
       expect(curry.salario, 62587158);
       expect(curry.equipo, 'GSW');
 
-      final jokic = await porNombreReal('Nikola Jokić');
+      final jokic = await porNombreReal('J-0ca90777');
       expect(jokic.dorsal, 15);
       expect(jokic.salario, 59033114);
       expect(jokic.aniosContrato, 2);
 
       // Traspaso recogido de la fuente: en el dataset original estaba en MIL.
-      final giannis = await porNombreReal('Giannis Antetokounmpo');
+      final giannis = await porNombreReal('J-ff613e5e');
       expect(giannis.equipo, 'MIA');
       expect(giannis.dorsal, 7);
     },
@@ -101,7 +101,7 @@ void main() {
     // Bug real de la lista 15: al importar, quien no tiene `draft_year` en
     // el dataset cae al cálculo por edad (`edad - 20`, ver
     // `_temporadasPrevias` en jugadores_importer.dart), y eso confunde
-    // "acabo de debutar" con "soy joven". Cooper Flagg fue el caso que lo
+    // "acabo de debutar" con "soy joven". Couper Flegg fue el caso que lo
     // delató: novato real de 2025, pero con `draft_year: null` en el
     // dataset (el cruce con el histórico de Kaggle no llega a las clases
     // más recientes) su edad de 19 lo dejaba en 0 temporadas previas — o
@@ -113,14 +113,14 @@ void main() {
     // entero, solo a quien esto afectaba de verdad — jóvenes cuya edad por
     // sí sola los dejaba en 0 o 1).
     //
-    // Sin contraejemplo con un novato real de la clase de 2026 —Aday Mara,
+    // Sin contraejemplo con un novato real de la clase de 2026 —Adey Nara,
     // el que pedía la lista— porque ni siquiera se importa: es un
     // prospecto que aún no ha jugado un partido de la NBA, así que el
     // dataset no tiene medias que darle y la importación lo descarta por
     // no tener los campos obligatorios (ver `_camposObligatorios` en
     // jugadores_importer.dart). Los novatos de verdad de la próxima clase
     // entran por el draft simulado del juego, no por este dataset.
-    final flagg = await porNombreReal('Cooper Flagg');
+    final flagg = await porNombreReal('J-7d7b6302');
     expect(
       flagg.temporadasPrevias,
       greaterThanOrEqualTo(1),

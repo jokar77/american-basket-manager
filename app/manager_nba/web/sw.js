@@ -1,4 +1,4 @@
-// Service worker de Manager NBA.
+// Service worker de American Basket Manager.
 //
 // Está escrito a mano y no generado por Flutter a propósito: en la versión
 // que usa el proyecto, `flutter build web` deja un `flutter_service_worker.js`
@@ -21,7 +21,7 @@
 //
 // Al subirla, el `activate` borra las cachés viejas y la nueva se llena de
 // cero, así que no quedan mezclados ficheros de dos compilaciones.
-const CACHE = 'manager-nba-v18';
+const CACHE = 'manager-nba-v19';
 
 // Lo imprescindible para arrancar y jugar. Se descarga entero al instalar,
 // de una vez, para que baste con abrir el juego UNA vez con conexión.

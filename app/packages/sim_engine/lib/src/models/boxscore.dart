@@ -1,3 +1,5 @@
+import '../simulacion/por_que.dart';
+
 /// Línea de estadísticas de un jugador en un partido simulado.
 class EstadisticasJugador {
   final String jugadorId;
@@ -33,6 +35,10 @@ class Boxscore {
   final List<int> parcialesLocal;
   final List<int> parcialesVisitante;
 
+  /// Por qué ha acabado así, visto desde el local. Nulo en los partidos
+  /// guardados antes de que esto existiera. Ver [porQuePara].
+  final PorQue? porQue;
+
   const Boxscore({
     required this.equipoLocal,
     required this.equipoVisitante,
@@ -42,8 +48,16 @@ class Boxscore {
     required this.statsVisitante,
     required this.parcialesLocal,
     required this.parcialesVisitante,
+    this.porQue,
   });
 
   String get ganador =>
       marcadorLocal >= marcadorVisitante ? equipoLocal : equipoVisitante;
+
+  /// [porQue] visto desde [equipo], o nulo si no jugaba o no se sabe.
+  PorQue? porQuePara(String equipo) => switch (equipo) {
+        _ when equipo == equipoLocal => porQue,
+        _ when equipo == equipoVisitante => porQue?.delOtroLado,
+        _ => null,
+      };
 }

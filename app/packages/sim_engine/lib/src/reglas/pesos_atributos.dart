@@ -118,6 +118,10 @@ class PesosAtributos {
   /// escalar pts_pg/ast_pg/trb_pg reales según los minutos asignados.
   static const double minutosReferencia = 36;
 
+  /// Los minutos que se da por hecho que jugaría un lesionado, para
+  /// calcular cuánto se le echa de menos.
+  static const int minutosDeUnaBaja = 30;
+
   /// Parte del escalado por minutos que NO depende de los minutos: el
   /// factor real es `pesoFijoDeMinutos + (1 - pesoFijoDeMinutos) *
   /// minutos/minutosReferencia`.

@@ -1,5 +1,6 @@
 import 'entrenador_en_partido.dart';
 import 'estilo_de_juego.dart';
+import 'jugador.dart';
 import 'jugador_en_partido.dart';
 
 /// Una plantilla de 5 titulares + banquillo, lista para simular un partido.
@@ -16,11 +17,16 @@ class EquipoPartido {
   /// Cómo juega. El de por defecto no cambia nada.
   final EstiloDeJuego estilo;
 
+  /// Los que no pueden jugar por lesión. No cambian el partido: sirven para
+  /// saber cuánto se les ha echado de menos.
+  final List<Jugador> bajas;
+
   EquipoPartido({
     required this.nombre,
     required this.jugadores,
     this.entrenador,
     this.estilo = const EstiloDeJuego(),
+    this.bajas = const [],
   }) {
     final sumaMinutos =
         jugadores.fold<int>(0, (acc, j) => acc + j.minutos);

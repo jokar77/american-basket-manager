@@ -1,4 +1,4 @@
-# Manager NBA
+# American Basket Manager
 
 Un manager de baloncesto: diriges una franquicia temporada tras temporada.
 Alineaciones, traspasos, agencia libre, draft, playoffs, Hall of Fame y
