@@ -23,6 +23,7 @@ const _puntosPorPremio = {
   TipoPremio.rookieDelAno: 3.0,
   TipoPremio.masMejorado: 2.0,
   TipoPremio.allStar: 4.0,
+  TipoPremio.mvpFinales: 10.0,
 };
 const _puntosPorAnillo = 8.0;
 const _puntosPorCopa = 2.0;
@@ -75,6 +76,7 @@ Future<List<MiembroHallDeLaFama>> evaluarIngresosHallDeLaFama(
   AppDatabase db, {
   required List<int> jugadorIdsRetirados,
   required int temporada,
+  double umbral = umbralHallDeLaFama,
 }) async {
   final yaDentro = (await db.select(db.hallDeLaFama).get())
       .map((m) => m.jugadorId)
@@ -89,7 +91,7 @@ Future<List<MiembroHallDeLaFama>> evaluarIngresosHallDeLaFama(
     final carrera = await leerCarrera(db, id);
 
     final puntuacion = carrera == null ? 0.0 : puntuacionDeCarrera(carrera);
-    final porSimulado = puntuacion >= umbralHallDeLaFama;
+    final porSimulado = puntuacion >= umbral;
     final porCarreraReal =
         jugador != null && await entraEnHofReal(jugador.nombreReal);
     if (!porSimulado && !porCarreraReal) continue;

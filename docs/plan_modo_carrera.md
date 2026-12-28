@@ -25,23 +25,23 @@ naranja de Franquicia).
 2. Fase juvenil (16 → 19 años) — eliges organización de tu país
    (`rutas_juveniles.dart`), y cada temporada un evento de decisión
    (`eventos_de_carrera.dart`) te empuja la media un poco.
-3. Draft — lotería de un solo jugador con la misma fórmula de valoración
-   que usa la CPU en el draft real, no las 60 elecciones completas.
-4. Temporadas NBA — se simulan tus partidos con el motor real
-   (`simularPartido`) contra un rival sintético; evento de decisión cada
-   año; MVP/Mejor Defensor/Rookie del Año/selección al All-Star por umbral
-   de tu nivel con algo de azar (sin liga completa que simular, no hay 450
-   candidatos reales con los que comparar). Al cerrar cada temporada, un
-   aviso estilo Copero (no una tirada de dados): te quedas donde estás o
-   fichas por una de dos ofertas de traspaso, cada una con su salario y
-   años de contrato calculados con las fórmulas reales de mercado
-   (`OfertaDeEquipo`, `elegirEquipoTemporada`). La ficha enseña tu vitrina
-   de trofeos en vivo, temporada a temporada, y el escudo de tu equipo
-   (`EquipoLogo`, el mismo de Franquicia) aparece en la ficha, la línea de
-   tiempo, el diálogo de fin de temporada y los avisos de draft/traspaso.
-5. Retiro — Salón de la Fama y camiseta retirada evaluados con las mismas
-   funciones que usa cualquier jugador de franquicia; resumen final con
-   PTS/AST/REB de carrera, camisetas retiradas y medallero completo.
+3. Draft — un puesto del 1 al 60 según lo que se ve a los 19 años (no
+   según tu techo). Siempre te elige alguien.
+4. Temporadas NBA — tus 82 partidos y los playoffs con el motor real; el
+   resto de la liga se resuelve con un nivel por equipo que cambia cada
+   verano (`liga_de_carrera.dart`). Hay clasificación, playoffs, anillos,
+   lesiones, premios y, en verano, la selección (Mundial, Juegos y
+   continental con el calendario real; decides si vas). Al cerrar el año
+   te quedas o fichas: un equipo mejor que paga menos o uno peor que paga
+   más.
+5. Retiro — desde los 33 cuando quieras (`retirarsePorDecision`), o
+   cuando el cuerpo o la liga digan basta. Resumen con veredicto, Salón de
+   la Fama, camisetas, medallas, dinero ganado y vitrina.
+
+**El techo es SECRETO** (decisión del usuario): `potencial` no se enseña
+ni se insinúa en ninguna pantalla de este modo. Se sortea al crear la
+carrera junto con la edad de plenitud, la precocidad y la fragilidad
+(`progresion_de_carrera.dart`).
 
 **Piezas clave** (todas en `app/manager_nba/`):
 `lib/domain/modo_carrera_repository.dart` (el motor entero),
@@ -56,16 +56,16 @@ naranja de Franquicia).
 `HistorialPremios`/`TipoPremio` (con un valor nuevo, `allStar`, que
 Franquicia nunca concede).
 
-**Fuera de alcance, a propósito** (se puede añadir después sin rediseñar
-lo que ya hay): el draft completo de 60 elecciones, premios calculados
-contra una liga real de 450 jugadores en vez de por umbral, simular las
-30 franquicias de fondo, más de 12 nacionalidades, las dificultades
-Intensa/Normal/Exprés de Copero (hoy: un evento por temporada, siempre).
+**Fuera de alcance, a propósito**: el draft completo de 60 elecciones,
+premios contra una liga real de 450 jugadores en vez de por umbral, y
+simular las 30 plantillas de fondo (los jugadores reales no envejecen en
+este modo; lo que se mueve es el nivel de cada equipo). El catálogo de
+eventos sigue solo en español.
 
 **Verificación de siempre antes de subir**: `dart analyze` limpio (o
 `dart analyze` si `flutter analyze` falla por un problema de sesión del
 propio analizador, no del código — ver nota más abajo) y `flutter test`
-completo en verde — 708 tests a fecha de la última sesión.
+completo en verde — 740 tests a fecha de la última sesión.
 
 **Lección de testing que costó cara dos veces**: una pantalla más
 alta/rica puede dejar widgets fuera del viewport por defecto de un test
@@ -751,3 +751,34 @@ que en el hub. `crear_jugador_screen.dart` ya estaba bien (nunca tuvo
 `conVolver: false`).
 
 Verificado: `dart analyze` limpio, `flutter test` completo.
+
+## Sesión del 28 de diciembre de 2026 — el modo, terminado
+
+El usuario pidió completarlo: "tiene que ser aleatorio, que en una partida
+puedas llegar a noventa y pico de media y que en otra solo llegues a
+setenta y algo". Medido antes de tocar nada: eligiendo siempre la mejor
+opción, el 60% de las carreras llegaba a 90+ y una de cada cuatro a 99.
+
+**Lo que eligió el usuario**: reparto difícil y variado, pasar de 97
+rarísimo, techo totalmente oculto, siempre en la NBA, lesiones
+equilibradas, retirada a decisión propia desde los 33, selección con
+torneos continentales y una pista de riesgo sin números en cada opción.
+
+**Cómo queda** (40.000 carreras simuladas por estrategia; da casi igual
+elegir siempre lo seguro o siempre lo arriesgado, que es lo que se buscaba):
+pico por debajo de 80 en el 17-20%, 90+ en torno al 14%, más de 97 en
+torno al 0,1%. `test/progresion_de_carrera_test.dart` vigila ese reparto.
+Con carreras completas (unas 470): anillo en torno al 40%, algún MVP el 6%,
+Salón de la Fama el 23%.
+
+- Eventos: 31, con condiciones de edad, nivel y lesión previa, sin repetir
+  los siete últimos, y con varios desenlaces por opción.
+- El Salón de la Fama usa aquí un umbral más alto (75 en vez de 55): con el
+  de Franquicia entraba la mitad de las carreras.
+- Base de datos: versión 32, aditiva. De paso se arregló una migración rota:
+  pasar de la 29 o anterior a la 31 fallaba, porque `createTable` ya crea la
+  tabla con la columna que el paso siguiente volvía a añadir. Hay tests
+  desde la 29, la 30 y la 31.
+- La línea de tiempo enseñaba un año de más en toda la etapa NBA.
+- Comprobado jugando una carrera entera en el navegador (Chromium con
+  Playwright, activando la semántica de Flutter para poder pulsar botones).

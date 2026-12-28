@@ -36,6 +36,9 @@ part 'app_database.g.dart';
   PatrociniosActivos,
   PartidaCarrera,
   HistorialTemporadaJuvenil,
+  HistorialTemporadaCarrera,
+  HistorialSeleccion,
+  NivelEquipoCarrera,
 ])
 class AppDatabase extends _$AppDatabase {
   /// Abre la partida guardada con el nombre [nombre]. Cada partida vive por
@@ -48,7 +51,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 31;
+  int get schemaVersion => 32;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -161,6 +164,10 @@ class AppDatabase extends _$AppDatabase {
 
           // 30: el Modo Carrera. Dos tablas nuevas y nada más — una partida
           // de franquicia en curso no se entera de que existen.
+          //
+          // `createTable` crea la tabla como es HOY, con todas las columnas
+          // que se le añadieron después: por eso los pasos 31 y 32 solo
+          // añaden columnas a quien ya la tenía.
           if (from < 30) {
             await m.createTable(partidaCarrera);
             await m.createTable(historialTemporadaJuvenil);
@@ -169,8 +176,31 @@ class AppDatabase extends _$AppDatabase {
           // 31: la cadencia de decisión de Modo Carrera (cada 1, 2 o 3
           // años). Columna nueva con valor por defecto — una carrera en
           // curso sigue preguntando cada año, como hacía hasta ahora.
-          if (from < 31) {
+          if (from == 30) {
             await m.addColumn(partidaCarrera, partidaCarrera.cadenciaAnios);
+          }
+
+          // 32: el Modo Carrera gana playoffs, lesiones, selección y un
+          // talento oculto. Tablas nuevas y columnas con valor por defecto:
+          // una carrera en curso sigue donde estaba, y lo que ya se jugó
+          // simplemente no tiene esos datos.
+          if (from < 32) {
+            await m.createTable(historialTemporadaCarrera);
+            await m.createTable(historialSeleccion);
+            await m.createTable(nivelEquipoCarrera);
+          }
+          if (from == 30 || from == 31) {
+            for (final columna in [
+              partidaCarrera.edadPlenitud,
+              partidaCarrera.precocidad,
+              partidaCarrera.fragilidad,
+              partidaCarrera.puestoDraft,
+              partidaCarrera.eventosVistos,
+              partidaCarrera.vieneDeLesion,
+              partidaCarrera.riesgoDelVerano,
+            ]) {
+              await m.addColumn(partidaCarrera, columna);
+            }
           }
         },
       );

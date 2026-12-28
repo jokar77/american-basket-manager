@@ -1,47 +1,49 @@
 import 'dart:math';
 
 import 'package:drift/drift.dart';
-import 'package:sim_engine/sim_engine.dart' as sim;
 
 import '../data/database/app_database.dart';
 import 'camisetas_repository.dart';
 import 'carrera_repository.dart';
 import 'curva_estadisticas.dart';
 import 'dorsales_repository.dart';
-import 'equipos_especiales.dart';
-import 'equipos_info.dart';
+import 'eventos_de_carrera.dart';
 import 'hall_fama_repository.dart';
-import 'jugador_mapping.dart';
+import 'liga_de_carrera.dart';
 import 'posiciones.dart';
+import 'progresion_de_carrera.dart';
 import 'progresion_repository.dart';
 import 'rutas_juveniles.dart';
 import 'salarios.dart';
+import 'seleccion_nacional.dart';
 import 'tipo_premio.dart';
 
 export 'eventos_de_carrera.dart'
     show
+        Desenlace,
         EventoDeCarrera,
         OpcionDeEventoDeCarrera,
-        eventoDeCarreraAleatorio;
+        RiesgoOpcion;
+export 'liga_de_carrera.dart' show SituacionEquipo, partidosPorTemporadaNba;
+export 'progresion_de_carrera.dart' show GravedadLesion, LesionDeCarrera;
 export 'rutas_juveniles.dart'
     show rutasJuveniles, ofertasJuvenilesIniciales, TipoOrganizacionJuvenil;
+export 'seleccion_nacional.dart'
+    show PuestoSeleccion, TorneoSeleccion, medallas;
 export 'tipo_premio.dart' show TipoPremio;
 
 /// El Modo Carrera: controlas a un único jugador desde los 16 años hasta el
 /// retiro, en vez de una franquicia entera. Ver `docs/plan.md` (sesión de
 /// creación) para el porqué de cada decisión de alcance.
 ///
-/// Versión mínima (confirmada con el usuario): la fase NBA NO simula las 30
-/// franquicias completas —eso exigiría llevar también tu equipo en piloto
-/// automático, algo que hoy solo hace un humano—, así que solo se simulan
-/// los partidos de TU jugador (con el motor real, `simularPartido`) contra
-/// un rival sintético de nivel medio. Al acabar cada temporada eliges tú
-/// —como en Copero— si te quedas o fichas por una de dos ofertas de
-/// traspaso, calculadas con las fórmulas reales de mercado en vez de una
-/// negociación CPU a CPU (ver [OfertaDeEquipo] y [elegirEquipoTemporada]).
-/// Premios de liga (MVP/DPOY/ROY) y el draft completo de 30 equipos quedan
-/// fuera de esta entrega: los dos necesitan que TODA la liga haya jugado
-/// una temporada.
+/// La fase NBA no simula las 30 plantillas: se juegan TUS partidos con el
+/// motor real, y el resto de la liga se resuelve con un nivel por equipo
+/// (`liga_de_carrera.dart`), que basta para que haya clasificación, playoffs
+/// y campeón. Al acabar cada temporada eliges tú si te quedas o fichas por
+/// una de dos ofertas (ver [OfertaDeEquipo] y [elegirEquipoTemporada]).
+///
+/// El techo del jugador (`potencial`) es SECRETO: ninguna pantalla de este
+/// modo debe enseñarlo ni dar pistas de él.
 
 /// Edad a la que se crea una carrera nueva.
 const edadInicialCarrera = 16;
@@ -50,8 +52,8 @@ const edadInicialCarrera = 16;
 /// generados por el draft real (`draft_repository.dart`: 19 + 0..2 años).
 const edadDeDraft = 19;
 
-/// Partidos por temporada NBA, como en la liga real.
-const partidosPorTemporadaNba = 82;
+/// Desde esta edad puedes retirarte cuando quieras.
+const edadParaRetirarse = 33;
 
 /// En qué punto de la carrera está la partida.
 enum FaseCarrera { juvenil, predraft, nba, retirado }
@@ -108,6 +110,12 @@ class EstadoCarrera {
   /// `IdentidadCarrera.cadenciaAnios`.
   final int cadenciaAnios;
 
+  /// Puesto en el draft (1-60), o null si todavía no ha pasado por él.
+  final int? puestoDraft;
+
+  bool get puedeRetirarse =>
+      fase == FaseCarrera.nba && edad >= edadParaRetirarse;
+
   const EstadoCarrera({
     required this.apellido,
     required this.dorsal,
@@ -124,6 +132,7 @@ class EstadoCarrera {
     required this.cadenciaAnios,
     this.salario,
     this.aniosContrato,
+    this.puestoDraft,
   });
 }
 
@@ -156,6 +165,7 @@ Future<EstadoCarrera?> leerPartidaCarrera(AppDatabase db) async {
         cadenciaAnios: fila.cadenciaAnios,
         salario: jugador.salario,
         aniosContrato: jugador.aniosContrato,
+        puestoDraft: fila.puestoDraft,
       );
     }
   }
@@ -191,6 +201,18 @@ class FilaLineaDeTiempo {
   final double trbPg;
   final int partidos;
 
+  /// Lo destacado de esa temporada, solo en la NBA.
+  final int rondaPlayoffs;
+  final GravedadLesion? lesion;
+  final List<TipoPremio> premios;
+
+  /// El torneo con la selección del verano siguiente, si lo hubo.
+  final TorneoSeleccion? torneo;
+  final PuestoSeleccion? puestoSeleccion;
+
+  bool get esNba => partidos > 0;
+  bool get campeon => rondaPlayoffs == 5;
+
   const FilaLineaDeTiempo({
     required this.edad,
     required this.lugar,
@@ -199,6 +221,11 @@ class FilaLineaDeTiempo {
     required this.astPg,
     required this.trbPg,
     required this.partidos,
+    this.rondaPlayoffs = 0,
+    this.lesion,
+    this.premios = const [],
+    this.torneo,
+    this.puestoSeleccion,
   });
 }
 
@@ -225,9 +252,39 @@ Future<List<FilaLineaDeTiempo>> leerLineaDeTiempo(AppDatabase db) async {
     final temporadas = await (db.select(db.historialEstadisticasJugador)
           ..where((t) => t.jugadorId.equals(estado!.jugadorId!)))
         .get();
+    final extras = {
+      for (final x in await db.select(db.historialTemporadaCarrera).get())
+        x.temporada: x,
+    };
+    final premios = <int, List<TipoPremio>>{};
+    for (final p in await (db.select(db.historialPremios)
+          ..where((t) => t.jugadorId.equals(estado!.jugadorId!)))
+        .get()) {
+      premios
+          .putIfAbsent(p.temporada, () => [])
+          .add(TipoPremio.desdeNombre(p.tipo));
+    }
+    final torneos = {
+      for (final x in await db.select(db.historialSeleccion).get()) x.edad: x,
+    };
     for (final t in temporadas) {
+      // La temporada 1 se juega con la edad del draft.
+      final edad = edadDeDraft + t.temporada - 1;
+      final extra = extras[t.temporada];
+      final torneo = torneos[edad + 1];
       filas.add(FilaLineaDeTiempo(
-        edad: edadDeDraft + t.temporada,
+        edad: edad,
+        rondaPlayoffs: extra?.rondaPlayoffs ?? 0,
+        lesion: extra?.lesion == null
+            ? null
+            : GravedadLesion.values.byName(extra!.lesion!),
+        premios: premios[t.temporada] ?? const [],
+        torneo: torneo == null
+            ? null
+            : TorneoSeleccion.values.byName(torneo.torneo),
+        puestoSeleccion: torneo == null
+            ? null
+            : PuestoSeleccion.values.byName(torneo.puesto),
         lugar: t.equipo,
         media: t.media,
         ptsPg: t.partidosJugados == 0 ? 0 : t.puntosTotales / t.partidosJugados,
@@ -271,11 +328,10 @@ Future<void> crearPartidaCarrera(
   }
   final rng = random ?? Random();
 
-  // Un chaval de 16 años recién empezando: muy por debajo de nivel NBA, con
-  // un potencial bastante por delante (se sabrá si da la talla según cómo
-  // progrese en la fase juvenil).
+  // Un chaval de 16 años: muy por debajo de nivel NBA. Hasta dónde puede
+  // llegar se sortea aquí y no se le dice a nadie.
   final media = 38 + rng.nextInt(8);
-  final potencial = (media + 25 + rng.nextInt(30)).clamp(media, 99);
+  final talento = sortearTalento(rng);
 
   await db.into(db.partidaCarrera).insertOnConflictUpdate(
         PartidaCarreraCompanion.insert(
@@ -287,7 +343,10 @@ Future<void> crearPartidaCarrera(
           edad: const Value(edadInicialCarrera),
           fase: const Value('juvenil'),
           media: Value(media),
-          potencial: Value(potencial),
+          potencial: Value(talento.techo),
+          edadPlenitud: Value(talento.edadPlenitud),
+          precocidad: Value(talento.precocidad),
+          fragilidad: Value(talento.fragilidad),
           atrTiro3: Value(_atributoInicial(media, rng)),
           atrAtaque: Value(_atributoInicial(media, rng)),
           atrDefensa: Value(_atributoInicial(media, rng)),
@@ -315,8 +374,40 @@ Future<void> elegirOrganizacionJuvenil(
   );
 }
 
+bool _esSeria(LesionDeCarrera? lesion) =>
+    lesion != null && lesion.gravedad != GravedadLesion.leve;
+
 int _escalarAtributo(int valor, double factor) =>
     (valor * factor).round().clamp(1, 99);
+
+/// Cuántos eventos se recuerdan para no repetirlos.
+const _memoriaDeEventos = 7;
+
+/// El evento de la temporada que empieza, según el momento de la carrera, y
+/// lo apunta como visto.
+Future<EventoDeCarrera> siguienteEvento(AppDatabase db,
+    {Random? random}) async {
+  final fila = await (db.select(db.partidaCarrera)
+        ..where((t) => t.id.equals(0)))
+      .getSingle();
+  final estado = (await leerPartidaCarrera(db))!;
+  final vistos = fila.eventosVistos.split(',').where((c) => c.isNotEmpty);
+  final evento = elegirEventoDeCarrera(
+    random ?? Random(),
+    MomentoDeCarrera(
+      enLaNba: estado.fase == FaseCarrera.nba,
+      edad: estado.edad,
+      media: estado.media,
+      vieneDeLesion: fila.vieneDeLesion,
+    ),
+    recientes: vistos,
+  );
+  final memoria = [evento.clave, ...vistos.where((c) => c != evento.clave)]
+      .take(_memoriaDeEventos);
+  await (db.update(db.partidaCarrera)..where((t) => t.id.equals(0)))
+      .write(PartidaCarreraCompanion(eventosVistos: Value(memoria.join(','))));
+  return evento;
+}
 
 /// Lo que ha pasado en una temporada juvenil, para poder contarlo.
 class ResumenTemporadaJuvenil {
@@ -327,6 +418,7 @@ class ResumenTemporadaJuvenil {
   final double astPg;
   final double trbPg;
   final bool pasaAPredraft;
+  final LesionDeCarrera? lesion;
 
   const ResumenTemporadaJuvenil({
     required this.edad,
@@ -336,11 +428,12 @@ class ResumenTemporadaJuvenil {
     required this.astPg,
     required this.trbPg,
     required this.pasaAPredraft,
+    this.lesion,
   });
 }
 
-/// Avanza un año de la fase juvenil: progresión (misma cuenta que usa toda
-/// la liga, ver `progresionAnualDeMedia`) y una temporada de referencia
+/// Avanza un año de la fase juvenil: progresión (ver
+/// `mediaTrasUnAnoDeCarrera`) y una temporada de referencia
 /// archivada en `HistorialTemporadaJuvenil`. Al llegar a [edadDeDraft] pasa
 /// a fase `predraft`.
 ///
@@ -348,10 +441,14 @@ class ResumenTemporadaJuvenil {
 /// de carrera que el jugador haya elegido para esta temporada — ver
 /// `eventos_de_carrera.dart`. Se suma DESPUÉS de la progresión normal, así
 /// que nunca sustituye el crecimiento natural, solo lo empuja un poco.
+/// [efectoTecho] mueve el techo secreto y [riesgoLesion] es la probabilidad
+/// añadida de hacerte daño de verdad.
 Future<ResumenTemporadaJuvenil> avanzarTemporadaJuvenil(
   AppDatabase db, {
   Random? random,
   int efectoMedia = 0,
+  int efectoTecho = 0,
+  double riesgoLesion = 0,
 }) async {
   final fila = await (db.select(db.partidaCarrera)
         ..where((t) => t.id.equals(0)))
@@ -365,15 +462,25 @@ Future<ResumenTemporadaJuvenil> avanzarTemporadaJuvenil(
   final rng = random ?? Random();
 
   final nuevaEdad = fila.edad + 1;
-  final nuevaMedia = (progresionAnualDeMedia(
-            media: fila.media,
-            potencial: fila.potencial,
-            nuevaEdad: nuevaEdad,
-            factorLongevidad: 1.0,
-            rng: rng,
-          ) +
-          efectoMedia)
-      .clamp(1, 99);
+  final lesion = sortearLesion(
+    rng: rng,
+    edad: fila.edad,
+    fragilidad: fila.fragilidad,
+    riesgoExtra: riesgoLesion,
+  );
+  final techo = techoTrasEfecto(fila.potencial, efectoTecho, rng) -
+      (lesion?.perdidaTecho ?? 0);
+  final nuevaMedia = mediaTrasUnAnoDeCarrera(
+        media: fila.media,
+        techo: techo,
+        nuevaEdad: nuevaEdad,
+        edadPlenitud: fila.edadPlenitud,
+        precocidad: fila.precocidad,
+        factorLongevidad: 1.0,
+        rng: rng,
+        efectoMedia: efectoMedia,
+      ) -
+      (lesion?.perdidaMedia ?? 0);
   final factor = fila.media == 0 ? 1.0 : nuevaMedia / fila.media;
 
   final ptsPg = puntosTipicos(nuevaMedia);
@@ -396,7 +503,8 @@ Future<ResumenTemporadaJuvenil> avanzarTemporadaJuvenil(
     PartidaCarreraCompanion(
       edad: Value(nuevaEdad),
       media: Value(nuevaMedia),
-      potencial: Value(max(fila.potencial, nuevaMedia)),
+      potencial: Value(max(techo, nuevaMedia)),
+      vieneDeLesion: Value(_esSeria(lesion)),
       atrAtaque: Value(_escalarAtributo(fila.atrAtaque, factor)),
       atrDefensa: Value(_escalarAtributo(fila.atrDefensa, factor)),
       atrTiro3: Value(_escalarAtributo(fila.atrTiro3, factor)),
@@ -412,59 +520,34 @@ Future<ResumenTemporadaJuvenil> avanzarTemporadaJuvenil(
     astPg: astPg,
     trbPg: trbPg,
     pasaAPredraft: pasaAPredraft,
+    lesion: lesion,
   );
 }
 
-/// El equipo de los 30 que mejor encaja con un jugador de [posicion],
-/// [media] y [potencial]: misma fórmula que usa la CPU en el draft real
-/// (`elegirPorLaCpu`, `draft_repository.dart`) — potencial pesa más que
-/// media, y cubrir un hueco de plantilla suma puntos — con algo de ruido
-/// para que la lotería no la gane siempre el mismo equipo.
-Future<String> _mejorEquipoPara(
-  AppDatabase db, {
-  required String posicion,
-  required int media,
-  required int potencial,
-  Set<String> excluir = const {},
-  required Random rng,
-}) async {
-  var mejorEquipo = equiposInfo.keys.firstWhere(esFranquicia);
-  var mejorValor = double.negativeInfinity;
-
-  for (final equipo in equiposInfo.keys) {
-    // `equiposInfo` también tiene las selecciones del All-Star (Este,
-    // Oeste, Novatos, Sophomores) para poder reusar sus mismos widgets —
-    // no son franquicias de verdad, nadie puede caer ahí.
-    if (!esFranquicia(equipo) || excluir.contains(equipo)) continue;
-    final plantilla = await (db.select(db.jugadores)
-          ..where((t) => t.equipo.equals(equipo) & t.retirado.equals(false)))
-        .get();
-    final puestosCortos = {
-      for (final puesto in posicionesEquipo)
-        if (plantilla.where((j) => juegaComodoDe(j, puesto)).length < 2)
-          puesto,
-    };
-    final base = potencial * 0.6 + media * 0.4;
-    final valor =
-        (puestosCortos.contains(posicion) ? base + 6 : base) + rng.nextDouble() * 10;
-    if (valor > mejorValor) {
-      mejorValor = valor;
-      mejorEquipo = equipo;
-    }
-  }
-  return mejorEquipo;
+/// En qué puesto te eligen: manda lo que se ve a los 19 años, no tu techo,
+/// así que un número 1 puede quedarse en nada y un segunda ronda explotar.
+/// Siempre te elige alguien.
+int _puestoDeDraft(int media, Random rng) {
+  final visto = media + (rng.nextDouble() + rng.nextDouble() - 1) * 4;
+  final caida = ((79 - visto) / 17).clamp(0.0, 1.0);
+  return (1 + pow(caida, 1.3) * 59).round();
 }
 
 /// El resultado de entrar al draft.
 class ResultadoDraft {
   final String equipo;
   final int jugadorId;
+  final int puesto;
 
-  const ResultadoDraft({required this.equipo, required this.jugadorId});
+  const ResultadoDraft({
+    required this.equipo,
+    required this.jugadorId,
+    required this.puesto,
+  });
 }
 
-/// Entra al draft: lotería de un solo jugador (no las 60 elecciones del
-/// draft real, ver la nota de alcance al principio del fichero). El equipo
+/// Entra al draft: sale tu puesto (1-60) y, con él, el equipo — cuanto
+/// antes te eligen, peor suele ser, como en el draft real. El equipo
 /// que "te draftea" crea tu fila real en `Jugadores` — a partir de aquí el
 /// resto del juego (progresión, Hall of Fama, camiseta retirada...) te trata
 /// exactamente igual que a cualquier otro jugador.
@@ -477,13 +560,16 @@ Future<ResultadoDraft> entrarAlDraft(AppDatabase db, {Random? random}) async {
   }
   final rng = random ?? Random();
 
-  final equipo = await _mejorEquipoPara(
-    db,
-    posicion: fila.posicion,
-    media: fila.media,
-    potencial: fila.potencial,
-    rng: rng,
-  );
+  final puesto = _puestoDeDraft(fila.media, rng);
+  final niveles = await leerNivelesDeEquipos(db);
+  // Orden del draft: de peor a mejor, con algo de lotería.
+  final sorteo = {
+    for (final n in niveles.entries) n.key: n.value + rng.nextDouble() * 2.5,
+  };
+  final orden = sorteo.keys.toList()
+    ..sort((a, b) => sorteo[a]!.compareTo(sorteo[b]!));
+  final equipo = orden[(puesto - 1) % orden.length];
+  final primeraRonda = puesto <= orden.length;
 
   final jugadorId = await db.into(db.jugadores).insert(
         JugadoresCompanion.insert(
@@ -501,11 +587,12 @@ Future<ResultadoDraft> entrarAlDraft(AppDatabase db, {Random? random}) async {
           astPg: asistenciasTipicas(fila.media, fila.posicion),
           trbPg: rebotesTipicos(fila.media, fila.posicion),
           factorLongevidad: 0.9 + rng.nextDouble() * 0.25,
-          edadRetiro: fila.edad + 10 + rng.nextInt(11),
+          edadRetiro: 35 + rng.nextInt(6),
           dorsal: Value(fila.dorsal),
-          salario: Value(salarioEstimado(media: fila.media, edad: fila.edad)),
-          aniosContrato:
-              Value(aniosContratoEstimados(edad: fila.edad)),
+          salario: Value(primeraRonda
+              ? salarioDeRookiePrimeraRonda((puesto - 1) / (orden.length - 1))
+              : salarioMinimo),
+          aniosContrato: Value(primeraRonda ? 4 : 2),
         ),
       );
   // El dorsal elegido en la creación del personaje puede coincidir con el
@@ -520,95 +607,12 @@ Future<ResultadoDraft> entrarAlDraft(AppDatabase db, {Random? random}) async {
     PartidaCarreraCompanion(
       fase: const Value('nba'),
       jugadorId: Value(jugadorId),
+      puestoDraft: Value(puesto),
     ),
   );
 
-  return ResultadoDraft(equipo: equipo, jugadorId: jugadorId);
-}
-
-/// Minutos del protagonista en el partido sintético: cuanto mejor es, más
-/// juega — de 16 (banquillo corto) a 40 (estrella indiscutible).
-int _minutosProtagonista(int media) =>
-    (16 + media * 0.24).round().clamp(16, 40);
-
-/// Reparte [total] minutos entre [n] jugadores lo más igualado posible, sin
-/// perder ni sobrar ninguno (para que la suma de un `EquipoPartido` cuadre
-/// exactamente en 240).
-List<int> _repartirMinutos(int total, int n) {
-  final base = total ~/ n;
-  final resto = total - base * n;
-  return List.generate(n, (i) => base + (i < resto ? 1 : 0));
-}
-
-sim.Jugador _companeroSintetico(String posicion, int media, Random rng) =>
-    sim.Jugador(
-      id: 'cpu_${posicion}_${rng.nextInt(1 << 31)}',
-      nombreFicticio: 'Compañero',
-      posicion: posicion,
-      equipo: 'CPU',
-      edad: 27,
-      atrAtaque: media,
-      atrDefensa: media,
-      atrTiro3: media,
-      media: media,
-      potencial: media,
-      ptsPg: puntosTipicos(media),
-      astPg: asistenciasTipicas(media, posicion),
-      trbPg: rebotesTipicos(media, posicion),
-      factorLongevidad: 1.0,
-    );
-
-/// Tu equipo: el jugador real (media/atributos de su fila en `Jugadores`,
-/// siempre la estrella de ataque) más DOS compañeros sintéticos de nivel de
-/// rotación NBA en cada uno de los otros cuatro puestos (titular y
-/// suplente, ocho en total) — no sale de una plantilla de verdad, ver la
-/// nota de alcance al principio del fichero. Van dos por puesto y no uno
-/// para que ningún compañero pase de los 48 minutos que exige
-/// `JugadorEnPartido` ni cuando el protagonista juega pocos minutos (a los
-/// 16 años de la primera temporada, con solo cuatro compañeros a uno cada
-/// uno le tocarían 56).
-sim.EquipoPartido _miEquipo(Jugador protagonista, Random rng) {
-  final minutosMios = _minutosProtagonista(protagonista.media);
-  final otrasPosiciones =
-      posicionesEquipo.where((p) => p != protagonista.posicion).toList();
-  final huecosDeCompanero = [
-    for (final posicion in otrasPosiciones) ...[posicion, posicion],
-  ];
-  final minutosCompaneros =
-      _repartirMinutos(240 - minutosMios, huecosDeCompanero.length);
-
-  final jugadores = <sim.JugadorEnPartido>[
-    sim.JugadorEnPartido(
-      jugador: protagonista.toSimJugador(),
-      minutos: minutosMios,
-      esEstrellaAtaque: true,
-    ),
-  ];
-  for (var i = 0; i < huecosDeCompanero.length; i++) {
-    jugadores.add(sim.JugadorEnPartido(
-      jugador: _companeroSintetico(
-          huecosDeCompanero[i], 65 + rng.nextInt(15), rng),
-      minutos: minutosCompaneros[i],
-    ));
-  }
-  return sim.EquipoPartido(nombre: 'Mi equipo', jugadores: jugadores);
-}
-
-/// Un rival sintético de nivel medio-alto de liga, con los 5 puestos
-/// cubiertos. Representa al conjunto de la competición, no a un rival real
-/// concreto — mismo motivo de alcance que [_miEquipo].
-sim.EquipoPartido _equipoRival(Random rng) {
-  final minutos = _repartirMinutos(240, posicionesEquipo.length);
-  final jugadores = <sim.JugadorEnPartido>[
-    for (var i = 0; i < posicionesEquipo.length; i++)
-      sim.JugadorEnPartido(
-        jugador: _companeroSintetico(
-            posicionesEquipo[i], 68 + rng.nextInt(12), rng),
-        minutos: minutos[i],
-        esEstrellaAtaque: i == 0,
-      ),
-  ];
-  return sim.EquipoPartido(nombre: 'Rival', jugadores: jugadores);
+  return ResultadoDraft(
+      equipo: equipo, jugadorId: jugadorId, puesto: puesto);
 }
 
 /// Una oferta de equipo de fin de temporada: quedarte donde estás o fichar
@@ -618,10 +622,14 @@ class OfertaDeEquipo {
   final int salario;
   final int aniosContrato;
 
+  /// Qué puedes esperar de ese equipo la temporada que viene.
+  final SituacionEquipo situacion;
+
   const OfertaDeEquipo({
     required this.equipo,
     required this.salario,
     required this.aniosContrato,
+    required this.situacion,
   });
 }
 
@@ -651,6 +659,14 @@ class ResumenTemporadaNba {
   /// sobre cómo se deciden en [avanzarTemporadaNba].
   final List<TipoPremio> premiosGanados;
 
+  /// Puesto en tu conferencia, y hasta dónde llegó el equipo: 0 sin
+  /// playoffs, 1-3 eliminado en esa ronda, 4 finalista, 5 campeón.
+  final int puesto;
+  final int rondaPlayoffs;
+  final String campeon;
+  final double ptsPgPlayoffs;
+  final LesionDeCarrera? lesion;
+
   const ResumenTemporadaNba({
     required this.temporada,
     required this.edad,
@@ -667,6 +683,11 @@ class ResumenTemporadaNba {
     required this.ofertaQuedarse,
     this.ofertasDeTraspaso = const [],
     this.premiosGanados = const [],
+    required this.puesto,
+    required this.rondaPlayoffs,
+    required this.campeon,
+    required this.ptsPgPlayoffs,
+    this.lesion,
   });
 
   double get ptsPg => partidosJugados == 0 ? 0 : puntosTotales / partidosJugados;
@@ -675,25 +696,41 @@ class ResumenTemporadaNba {
   double get trbPg => partidosJugados == 0 ? 0 : rebotesTotales / partidosJugados;
 }
 
-/// Avanza una temporada NBA completa: simula [partidosPorTemporadaNba]
-/// partidos con el motor real (ver [_miEquipo]/[_equipoRival] para el porqué
-/// de no simular las 30 franquicias), progresa/declina con la misma cuenta
-/// que el resto de la liga, y comprueba el retiro. Si te retiras, evalúa
-/// Hall of Fama y camiseta retirada en el mismo paso.
+/// Avanza una temporada NBA completa: lesiones, los
+/// [partidosPorTemporadaNba] partidos, playoffs, premios, progresión y
+/// comprobación del retiro. Si te retiras, evalúa Hall of Fame y camiseta
+/// retirada en el mismo paso.
 ///
-/// Si sigues activo, NO decide equipo/contrato por su cuenta: calcula la
-/// oferta de quedarte y dos ofertas de traspaso (mismas fórmulas reales de
-/// mercado que el resto del juego) y las deja en el resumen para que la
-/// pantalla se las enseñe al jugador — como en Copero, la decisión de fin
-/// de temporada es del jugador, no de una tirada de dados. Hay que llamar a
-/// [elegirEquipoTemporada] con la oferta elegida para que se aplique.
+/// Si sigues activo, NO decide equipo/contrato por su cuenta: deja en el
+/// resumen la oferta de quedarte y dos de traspaso, y hay que llamar a
+/// [elegirEquipoTemporada] con la elegida para que se aplique.
 ///
-/// [efectoMedia] es el bonus (o penalización) del evento de carrera que el
-/// jugador haya elegido para esta temporada — ver `eventos_de_carrera.dart`.
+/// [efectoMedia], [efectoTecho] y [riesgoLesion] salen del desenlace del
+/// evento de esta temporada — ver `eventos_de_carrera.dart`.
+///
+/// Va entera en una transacción: cerrar el juego a media temporada no puede
+/// dejar los partidos archivados y al jugador sin envejecer.
 Future<ResumenTemporadaNba> avanzarTemporadaNba(
   AppDatabase db, {
   Random? random,
   int efectoMedia = 0,
+  int efectoTecho = 0,
+  double riesgoLesion = 0,
+}) =>
+    db.transaction(() => _avanzarTemporadaNba(
+          db,
+          rng: random ?? Random(),
+          efectoMedia: efectoMedia,
+          efectoTecho: efectoTecho,
+          riesgoLesion: riesgoLesion,
+        ));
+
+Future<ResumenTemporadaNba> _avanzarTemporadaNba(
+  AppDatabase db, {
+  required Random rng,
+  required int efectoMedia,
+  required int efectoTecho,
+  required double riesgoLesion,
 }) async {
   final fila = await (db.select(db.partidaCarrera)
         ..where((t) => t.id.equals(0)))
@@ -701,115 +738,79 @@ Future<ResumenTemporadaNba> avanzarTemporadaNba(
   if (_faseDesde(fila.fase) != FaseCarrera.nba || fila.jugadorId == null) {
     throw StateError('La carrera no está en fase NBA');
   }
-  final rng = random ?? Random();
   final jugador = await (db.select(db.jugadores)
         ..where((t) => t.id.equals(fila.jugadorId!)))
       .getSingle();
-
-  // 1) Se simulan los partidos de la temporada.
-  final miEquipo = _miEquipo(jugador, rng);
-  final rival = _equipoRival(rng);
-  var partidosJugados = 0;
-  var puntos = 0, asistencias = 0, rebotes = 0, victorias = 0;
-  final miId = jugador.id.toString();
-
-  for (var partido = 0; partido < partidosPorTemporadaNba; partido++) {
-    final esLocal = partido.isEven;
-    final boxscore = sim.simularPartido(
-      local: esLocal ? miEquipo : rival,
-      visitante: esLocal ? rival : miEquipo,
-      seed: rng.nextInt(1 << 31),
-    );
-    final misStats = (esLocal ? boxscore.statsLocal : boxscore.statsVisitante)
-        .firstWhere((e) => e.jugadorId == miId);
-    partidosJugados++;
-    puntos += misStats.puntos;
-    asistencias += misStats.asistencias;
-    rebotes += misStats.rebotes;
-
-    final miMarcador = esLocal ? boxscore.marcadorLocal : boxscore.marcadorVisitante;
-    final rivalMarcador =
-        esLocal ? boxscore.marcadorVisitante : boxscore.marcadorLocal;
-    if (miMarcador > rivalMarcador) victorias++;
-  }
-
   final temporada = fila.temporadaNba + 1;
+
+  // 1) ¿Te lesionas? Y la temporada del equipo, contigo o sin ti.
+  final lesion = sortearLesion(
+    rng: rng,
+    edad: jugador.edad,
+    fragilidad: fila.fragilidad * fila.riesgoDelVerano,
+    riesgoExtra: riesgoLesion,
+  );
+  final niveles = await leerNivelesDeEquipos(db);
+  final equipo = jugarTemporadaDeLiga(
+    protagonista: jugador,
+    niveles: niveles,
+    rng: rng,
+    partidosBaja: lesion?.partidosBaja ?? 0,
+    bajaEnPlayoffs: lesion?.gravedad == GravedadLesion.grave,
+  );
+  final numeros = equipo.regular;
+
+  final anteriores = await (db.select(db.historialEstadisticasJugador)
+        ..where((t) => t.jugadorId.equals(jugador.id))
+        ..orderBy([(t) => OrderingTerm.desc(t.temporada)])
+        ..limit(1))
+      .get();
   await db.into(db.historialEstadisticasJugador).insert(
         HistorialEstadisticasJugadorCompanion.insert(
           temporada: temporada,
           jugadorId: jugador.id,
           equipo: jugador.equipo,
           media: jugador.media,
-          partidosJugados: partidosJugados,
-          puntosTotales: puntos,
-          asistenciasTotales: asistencias,
-          rebotesTotales: rebotes,
+          partidosJugados: numeros.partidos,
+          puntosTotales: numeros.puntos,
+          asistenciasTotales: numeros.asistencias,
+          rebotesTotales: numeros.rebotes,
         ),
       );
-
-  // 2) Progresión de fin de temporada — misma cuenta que toda la liga, más
-  // el efecto del evento de esta temporada (si lo hay).
-  final nuevaEdad = jugador.edad + 1;
-  final nuevaMedia = (progresionAnualDeMedia(
-            media: jugador.media,
-            potencial: jugador.potencial,
-            nuevaEdad: nuevaEdad,
-            factorLongevidad: jugador.factorLongevidad,
-            rng: rng,
-          ) +
-          efectoMedia)
-      .clamp(1, 99);
-  // Cuánto cambia la media este año, para escalar atrAtaque/atrDefensa/
-  // atrTiro3 proporcionalmente más abajo — igual que ya hace la fase
-  // juvenil con `_escalarAtributo`.
-  final factor = jugador.media == 0 ? 1.0 : nuevaMedia / jugador.media;
-
-  // Las estadísticas se mueven POR LA CURVA de la media nueva conservando
-  // el "estilo": mismo cálculo que ya usa `envejecerLiga` en
-  // `progresion_repository.dart` para el resto de la liga —
-  // `puntosTipicos(nuevaMedia)` a secas borraría la personalidad (un
-  // anotador nato dejaría de destacar sobre lo típico de su nivel en
-  // cuanto subiera de media).
-  double porLaCurva(double valor, double antes, double despues) =>
-      despues * estiloRespectoASuNivel(valor, antes);
-  final nuevoPtsPg = porLaCurva(jugador.ptsPg, puntosTipicos(jugador.media),
-          puntosTipicos(nuevaMedia))
-      .clamp(0.0, maxPuntosPorPartido);
-  final nuevoAstPg = porLaCurva(
-      jugador.astPg,
-      asistenciasTipicas(jugador.media, jugador.posicion),
-      asistenciasTipicas(nuevaMedia, jugador.posicion));
-  final nuevoTrbPg = porLaCurva(
-      jugador.trbPg,
-      rebotesTipicos(jugador.media, jugador.posicion),
-      rebotesTipicos(nuevaMedia, jugador.posicion));
-
-  // 2.5) Premios de la temporada. Sin una liga completa que simular no hay
-  // con qué comparar a los otros 450 candidatos de verdad (ver la nota de
-  // alcance al principio del fichero) — así que en vez del cálculo real de
-  // `premios_repository.dart`, cada premio es un umbral de tu propio nivel
-  // con algo de azar, calibrado para que sean algo que se persigue, no un
-  // regalo automático por llegar a cierta media. Se basan en `jugador.media`
-  // (con la que jugaste ESTA temporada), no en `nuevaMedia` (la del año que
-  // viene). Se guardan en `HistorialPremios`, la misma tabla que usa el
-  // resto del juego, así que cuentan solos para el Salón de la Fama
-  // (`hall_fama_repository.dart`) y para el resumen de retiro
-  // (`carrera_repository.dart` ya los lee de ahí).
-  final premiosGanados = <TipoPremio>[];
-  final probabilidadAllStar = ((jugador.media - 78) / 14).clamp(0.0, 0.92);
-  final esAllStar = rng.nextDouble() < probabilidadAllStar;
-  if (esAllStar) premiosGanados.add(TipoPremio.allStar);
-
-  if (esAllStar && jugador.media >= 90 && rng.nextDouble() < 0.22) {
-    premiosGanados.add(TipoPremio.mvp);
-  }
-  if (jugador.atrDefensa >= 88 && rng.nextDouble() < 0.15) {
-    premiosGanados.add(TipoPremio.mejorDefensor);
-  }
-  if (temporada == 1 && jugador.media >= 66 && rng.nextDouble() < 0.3) {
-    premiosGanados.add(TipoPremio.rookieDelAno);
+  await db.into(db.historialTemporadaCarrera).insert(
+        HistorialTemporadaCarreraCompanion.insert(
+          temporada: Value(temporada),
+          victorias: equipo.victorias,
+          derrotas: partidosPorTemporadaNba - equipo.victorias,
+          puesto: equipo.puesto,
+          rondaPlayoffs: equipo.rondaPlayoffs,
+          lesion: Value(lesion?.gravedad.name),
+          partidosBaja: Value(lesion?.partidosBaja ?? 0),
+          salario: jugador.salario,
+        ),
+      );
+  if (equipo.esCampeon) {
+    // Solo en la base de esta ranura: el registro compartido alimenta los
+    // trofeos del selector de Franquicia, y este anillo no es de ese modo.
+    await db.into(db.historialCampeones).insert(
+          HistorialCampeonesCompanion.insert(
+            equipo: jugador.equipo,
+            tipo: 'nba',
+            fecha: DateTime.now(),
+            temporada: Value(temporada),
+            logradoPorUsuario: const Value(true),
+          ),
+        );
   }
 
+  // 2) Premios.
+  final premiosGanados = _premiosDeLaTemporada(
+    jugador: jugador,
+    temporada: temporada,
+    equipo: equipo,
+    mediaAnterior: anteriores.firstOrNull?.media,
+    rng: rng,
+  );
   for (final premio in premiosGanados) {
     await db.into(db.historialPremios).insert(
           HistorialPremiosCompanion.insert(
@@ -822,156 +823,231 @@ Future<ResumenTemporadaNba> avanzarTemporadaNba(
         );
   }
 
-  // 3) ¿Toca retiro? Mismo umbral que `envejecerLiga`: por edad, salvo que
-  // sigas siendo de los mejores, con un tope duro.
-  final leTocaPorEdad = nuevaEdad > jugador.edadRetiro;
-  final sigueSiendoDeLosMejores = nuevaMedia >= mediaQueAguantaElRetiro;
-  final seRetira = (leTocaPorEdad && !sigueSiendoDeLosMejores) ||
-      nuevaEdad > edadMaximaEnActivo;
+  // 3) Progresión, y lo que se haya llevado la lesión.
+  final nuevaEdad = jugador.edad + 1;
+  final techo = techoTrasEfecto(jugador.potencial, efectoTecho, rng) -
+      (lesion?.perdidaTecho ?? 0);
+  final nuevaMedia = mediaTrasUnAnoDeCarrera(
+        media: jugador.media,
+        techo: techo,
+        nuevaEdad: nuevaEdad,
+        edadPlenitud: fila.edadPlenitud,
+        precocidad: fila.precocidad,
+        factorLongevidad: jugador.factorLongevidad,
+        rng: rng,
+        efectoMedia: efectoMedia,
+      ) -
+      (lesion?.perdidaMedia ?? 0);
 
-  if (seRetira) {
-    await (db.update(db.jugadores)..where((t) => t.id.equals(jugador.id)))
-        .write(JugadoresCompanion(
-      edad: Value(nuevaEdad),
-      media: Value(nuevaMedia),
-      retirado: const Value(true),
-      equipo: const Value(equipoRetirados),
-      ptsPg: Value(nuevoPtsPg),
-      astPg: Value(nuevoAstPg),
-      trbPg: Value(nuevoTrbPg),
-      atrAtaque: Value(_escalarAtributo(jugador.atrAtaque, factor)),
-      atrDefensa: Value(_escalarAtributo(jugador.atrDefensa, factor)),
-      atrTiro3: Value(_escalarAtributo(jugador.atrTiro3, factor)),
-    ));
-    await (db.update(db.partidaCarrera)..where((t) => t.id.equals(0))).write(
-      PartidaCarreraCompanion(
-        edad: Value(nuevaEdad),
-        temporadaNba: Value(temporada),
-        fase: const Value('retirado'),
-      ),
-    );
-    await _cerrarCarreraAlRetirarse(db, jugadorId: jugador.id, temporada: temporada);
-
-    return ResumenTemporadaNba(
-      temporada: temporada,
-      edad: nuevaEdad,
-      partidosJugados: partidosJugados,
-      puntosTotales: puntos,
-      asistenciasTotales: asistencias,
-      rebotesTotales: rebotes,
-      victorias: victorias,
-      derrotas: partidosJugados - victorias,
-      mediaAntes: jugador.media,
-      mediaDespues: nuevaMedia,
-      equipo: jugador.equipo,
-      seRetira: true,
-      ofertaQuedarse: OfertaDeEquipo(
-        equipo: jugador.equipo,
-        salario: jugador.salario,
-        aniosContrato: 0,
-      ),
-      premiosGanados: premiosGanados,
-    );
-  }
-
-  // 4) Edad/media/potencial se escriben ya — no dependen de qué equipo se
-  // elija. El equipo/salario/años de contrato se quedan como están hasta
-  // que la pantalla llame a [elegirEquipoTemporada] con la oferta que haya
-  // tomado el jugador.
-  //
-  // ptsPg/astPg/trbPg y atrAtaque/atrDefensa/atrTiro3 también se
-  // recalculan aquí: son lo que lee el motor de simulación
-  // (`_miEquipo`, vía `toSimJugador()`) para decidir tus números en cada
-  // partido — sin este recálculo se quedaban congelados en lo que tocaba
-  // al draftear, así que un veterano de media 95 seguía metiendo los
-  // mismos partidos que de novato de media 60 (ver `porLaCurva` arriba
-  // para el cálculo, idéntico al de `envejecerLiga`).
-  await (db.update(db.jugadores)..where((t) => t.id.equals(jugador.id))).write(
-    JugadoresCompanion(
-      edad: Value(nuevaEdad),
-      media: Value(nuevaMedia),
-      potencial: Value(max(jugador.potencial, nuevaMedia)),
-      ptsPg: Value(nuevoPtsPg),
-      astPg: Value(nuevoAstPg),
-      trbPg: Value(nuevoTrbPg),
-      atrAtaque: Value(_escalarAtributo(jugador.atrAtaque, factor)),
-      atrDefensa: Value(_escalarAtributo(jugador.atrDefensa, factor)),
-      atrTiro3: Value(_escalarAtributo(jugador.atrTiro3, factor)),
-    ),
+  // Las estadísticas y los atributos siguen a la media: son lo que lee el
+  // motor para decidir tus números en cada partido. Los puntos, asistencias
+  // y rebotes van POR LA CURVA conservando el "estilo", igual que en
+  // `envejecerLiga`.
+  final factor = jugador.media == 0 ? 1.0 : nuevaMedia / jugador.media;
+  double porLaCurva(double valor, double antes, double despues) =>
+      despues * estiloRespectoASuNivel(valor, antes);
+  final evolucion = JugadoresCompanion(
+    edad: Value(nuevaEdad),
+    media: Value(nuevaMedia),
+    potencial: Value(max(techo, nuevaMedia)),
+    ptsPg: Value(porLaCurva(jugador.ptsPg, puntosTipicos(jugador.media),
+            puntosTipicos(nuevaMedia))
+        .clamp(0.0, maxPuntosPorPartido)),
+    astPg: Value(porLaCurva(
+        jugador.astPg,
+        asistenciasTipicas(jugador.media, jugador.posicion),
+        asistenciasTipicas(nuevaMedia, jugador.posicion))),
+    trbPg: Value(porLaCurva(
+        jugador.trbPg,
+        rebotesTipicos(jugador.media, jugador.posicion),
+        rebotesTipicos(nuevaMedia, jugador.posicion))),
+    atrAtaque: Value(_escalarAtributo(jugador.atrAtaque, factor)),
+    atrDefensa: Value(_escalarAtributo(jugador.atrDefensa, factor)),
+    atrTiro3: Value(_escalarAtributo(jugador.atrTiro3, factor)),
   );
+  await (db.update(db.jugadores)..where((t) => t.id.equals(jugador.id)))
+      .write(evolucion);
   await (db.update(db.partidaCarrera)..where((t) => t.id.equals(0))).write(
     PartidaCarreraCompanion(
       edad: Value(nuevaEdad),
       temporadaNba: Value(temporada),
+      vieneDeLesion: Value(_esSeria(lesion)),
+      riesgoDelVerano: const Value(1.0),
     ),
   );
 
-  // 5) Las tres ofertas de fin de temporada: quedarte (mismo contrato si le
-  // quedan años, o uno nuevo estimado si toca renovar) y dos equipos
-  // distintos con un contrato nuevo — mismas fórmulas reales de mercado que
-  // el resto del juego (`salarios.dart`), en vez de decidir la CPU por ti.
-  final aniosRestantes = jugador.aniosContrato - 1;
-  final int salarioSiQuedo;
-  final int aniosSiQuedo;
-  if (aniosRestantes <= 0) {
-    salarioSiQuedo = salarioEstimado(media: nuevaMedia, edad: nuevaEdad);
-    aniosSiQuedo = aniosContratoEstimados(edad: nuevaEdad);
-  } else {
-    salarioSiQuedo = jugador.salario;
-    aniosSiQuedo = aniosRestantes;
-  }
+  // 4) ¿Se acabó? O te lo dice el cuerpo, o la liga ya no tiene sitio para
+  // tu nivel, o llegas al tope de edad.
+  final porEdad = nuevaEdad > jugador.edadRetiro &&
+      nuevaMedia < mediaQueAguantaElRetiro;
+  final sinSitio = nuevaEdad > edadParaRetirarse && nuevaMedia < 66;
+  final seRetira = porEdad || sinSitio || nuevaEdad > edadMaximaEnActivo;
 
-  final equipoOferta1 = await _mejorEquipoPara(
-    db,
-    posicion: jugador.posicion,
-    media: nuevaMedia,
-    potencial: jugador.potencial,
-    excluir: {jugador.equipo},
-    rng: rng,
+  // 5) El verano: la liga se mueve y llegan las ofertas.
+  final nivelesNuevos = await moverNivelesDeEquipos(db, niveles, rng);
+  final aniosRestantes = jugador.aniosContrato - 1;
+  final renueva = aniosRestantes <= 0;
+  final valorDeMercado = salarioEstimado(media: nuevaMedia, edad: nuevaEdad);
+  final ofertaQuedarse = OfertaDeEquipo(
+    equipo: jugador.equipo,
+    salario: renueva ? valorDeMercado : jugador.salario,
+    aniosContrato:
+        renueva ? aniosContratoEstimados(edad: nuevaEdad) : aniosRestantes,
+    situacion: situacionDe(jugador.equipo, nivelesNuevos),
   );
-  final equipoOferta2 = await _mejorEquipoPara(
-    db,
-    posicion: jugador.posicion,
-    media: nuevaMedia,
-    potencial: jugador.potencial,
-    excluir: {jugador.equipo, equipoOferta1},
-    rng: rng,
-  );
-  final salarioTraspaso = salarioEstimado(media: nuevaMedia, edad: nuevaEdad);
-  final aniosTraspaso = aniosContratoEstimados(edad: nuevaEdad);
+
+  if (seRetira) {
+    await _retirar(db, jugadorId: jugador.id, temporada: temporada);
+  }
 
   return ResumenTemporadaNba(
     temporada: temporada,
     edad: nuevaEdad,
-    partidosJugados: partidosJugados,
-    puntosTotales: puntos,
-    asistenciasTotales: asistencias,
-    rebotesTotales: rebotes,
-    victorias: victorias,
-    derrotas: partidosJugados - victorias,
+    partidosJugados: numeros.partidos,
+    puntosTotales: numeros.puntos,
+    asistenciasTotales: numeros.asistencias,
+    rebotesTotales: numeros.rebotes,
+    victorias: equipo.victorias,
+    derrotas: partidosPorTemporadaNba - equipo.victorias,
     mediaAntes: jugador.media,
     mediaDespues: nuevaMedia,
     equipo: jugador.equipo,
-    seRetira: false,
-    ofertaQuedarse: OfertaDeEquipo(
-      equipo: jugador.equipo,
-      salario: salarioSiQuedo,
-      aniosContrato: aniosSiQuedo,
-    ),
-    ofertasDeTraspaso: [
-      OfertaDeEquipo(
-        equipo: equipoOferta1,
-        salario: salarioTraspaso,
-        aniosContrato: aniosTraspaso,
-      ),
-      OfertaDeEquipo(
-        equipo: equipoOferta2,
-        salario: salarioTraspaso,
-        aniosContrato: aniosTraspaso,
-      ),
-    ],
+    seRetira: seRetira,
+    ofertaQuedarse: ofertaQuedarse,
+    ofertasDeTraspaso: seRetira
+        ? const []
+        : _ofertasDeTraspaso(
+            miEquipo: jugador.equipo,
+            niveles: nivelesNuevos,
+            media: nuevaMedia,
+            edad: nuevaEdad,
+            valorDeMercado: valorDeMercado,
+            rng: rng,
+          ),
     premiosGanados: premiosGanados,
+    puesto: equipo.puesto,
+    rondaPlayoffs: equipo.rondaPlayoffs,
+    campeon: equipo.campeon,
+    ptsPgPlayoffs: equipo.playoffs.ptsPg,
+    lesion: lesion,
   );
+}
+
+/// Dos ofertas que obligan a elegir: un equipo de la mitad alta que paga
+/// algo menos, y uno de la mitad baja que paga algo más. Cuanto mejor eres,
+/// mejores son los que llaman de arriba.
+List<OfertaDeEquipo> _ofertasDeTraspaso({
+  required String miEquipo,
+  required Map<String, double> niveles,
+  required int media,
+  required int edad,
+  required int valorDeMercado,
+  required Random rng,
+}) {
+  final orden = equiposPorNivel(niveles)..remove(miEquipo);
+  final corte = orden.length ~/ 2;
+  final arriba = orden.sublist(0, media >= 85 ? 8 : corte);
+  final abajo = orden.sublist(corte);
+
+  OfertaDeEquipo oferta(List<String> donde, double factor) {
+    final equipo = donde[rng.nextInt(donde.length)];
+    final bruto = (valorDeMercado * factor).round();
+    return OfertaDeEquipo(
+      equipo: equipo,
+      salario: (bruto ~/ 100000 * 100000).clamp(salarioMinimo, salarioMaximo),
+      aniosContrato: aniosContratoEstimados(edad: edad),
+      situacion: situacionDe(equipo, niveles),
+    );
+  }
+
+  return [
+    oferta(arriba, 0.75 + rng.nextDouble() * 0.2),
+    oferta(abajo, 1.05 + rng.nextDouble() * 0.2),
+  ];
+}
+
+/// Más alto que el de Franquicia. Allí el listón mide a cientos de jugadores
+/// que casi nunca llegan a quince temporadas enteras de titular; tú sí, y
+/// solo por acumular años entraba una de cada tres carreras.
+const _umbralHallDeCarrera = 75.0;
+
+/// Los premios de la temporada. Sin 450 rivales de verdad con los que
+/// comparar, cada uno es un umbral de tu nivel con algo de azar, puesto
+/// donde lo pondría la liga del dataset: hay 24 plazas de All-Star y 21
+/// jugadores de 90 o más, y solo 7 pasan de 94. Para los
+/// grandes hace falta además haber jugado casi todo el curso, y para el MVP
+/// que el equipo gane.
+List<TipoPremio> _premiosDeLaTemporada({
+  required Jugador jugador,
+  required int temporada,
+  required TemporadaDeEquipo equipo,
+  required int? mediaAnterior,
+  required Random rng,
+}) {
+  bool cae(double probabilidad) => rng.nextDouble() < probabilidad;
+  final media = jugador.media;
+  final jugoBastante = equipo.regular.partidos >= 58;
+  final premios = <TipoPremio>[];
+
+  if (equipo.regular.partidos >= 45 &&
+      cae(((media - 84) / 7).clamp(0.0, 0.95))) {
+    premios.add(TipoPremio.allStar);
+  }
+  if (jugoBastante) {
+    if (cae(((media - 90) / 7).clamp(0.0, 0.9))) {
+      premios.add(TipoPremio.primerQuinteto);
+    } else if (cae(((media - 88) / 7).clamp(0.0, 0.7))) {
+      premios.add(TipoPremio.segundoQuinteto);
+    }
+    if (equipo.victorias >= 44 &&
+        cae(((media - 90) / 16).clamp(0.0, 0.45))) {
+      premios.add(TipoPremio.mvp);
+    }
+    if (jugador.atrDefensa >= 92 && cae(0.15)) {
+      premios.add(TipoPremio.mejorDefensor);
+    }
+    if (temporada == 1 && cae(((media - 66) / 14).clamp(0.0, 0.8))) {
+      premios.add(TipoPremio.rookieDelAno);
+    }
+    if (mediaAnterior != null &&
+        media >= 76 &&
+        media - mediaAnterior >= 5 &&
+        cae(0.35)) {
+      premios.add(TipoPremio.masMejorado);
+    }
+  }
+  if (equipo.esCampeon &&
+      equipo.playoffs.partidos > 0 &&
+      cae(((media - 82) / 13).clamp(0.02, 0.9))) {
+    premios.add(TipoPremio.mvpFinales);
+  }
+  return premios;
+}
+
+/// Cuelgas las botas porque quieres. Solo desde [edadParaRetirarse].
+Future<void> retirarsePorDecision(AppDatabase db) => db.transaction(() async {
+      final estado = await leerPartidaCarrera(db);
+      if (estado == null || !estado.puedeRetirarse) {
+        throw StateError('Todavía no te puedes retirar');
+      }
+      await _retirar(db,
+          jugadorId: estado.jugadorId!, temporada: estado.temporadaNba);
+    });
+
+Future<void> _retirar(
+  AppDatabase db, {
+  required int jugadorId,
+  required int temporada,
+}) async {
+  await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
+      .write(const JugadoresCompanion(
+    retirado: Value(true),
+    equipo: Value(equipoRetirados),
+  ));
+  await (db.update(db.partidaCarrera)..where((t) => t.id.equals(0)))
+      .write(const PartidaCarreraCompanion(fase: Value('retirado')));
+  await _cerrarCarreraAlRetirarse(db,
+      jugadorId: jugadorId, temporada: temporada);
 }
 
 /// Aplica la oferta de fin de temporada que ha elegido el jugador (quedarse
@@ -1008,6 +1084,7 @@ Future<void> _cerrarCarreraAlRetirarse(
     db,
     jugadorIdsRetirados: [jugadorId],
     temporada: temporada,
+    umbral: _umbralHallDeCarrera,
   );
   if (nuevosEnElHall.isEmpty) return;
 
@@ -1021,5 +1098,118 @@ Future<void> _cerrarCarreraAlRetirarse(
     equipo: etapaMasLarga.equipo,
     jugadorId: jugadorId,
     temporada: temporada,
+  );
+}
+
+/// Una llamada de la selección para el verano que empieza.
+class Convocatoria {
+  final TorneoSeleccion torneo;
+  final int anio;
+
+  const Convocatoria({required this.torneo, required this.anio});
+}
+
+/// ¿Te llama tu selección este verano? Se pregunta tras cada temporada NBA.
+/// Null si no hay torneo, no das el nivel o vienes de una lesión seria.
+Future<Convocatoria?> convocatoriaDelVerano(AppDatabase db,
+    {Random? random}) async {
+  final estado = await leerPartidaCarrera(db);
+  if (estado == null || estado.fase != FaseCarrera.nba) return null;
+  final fila = await (db.select(db.partidaCarrera)
+        ..where((t) => t.id.equals(0)))
+      .getSingle();
+  if (fila.vieneDeLesion) return null;
+
+  final anio = anioDeVerano(estado.edad);
+  final torneo = torneoDelVerano(anio, estado.nacionalidad);
+  if (torneo == null) return null;
+  final teLlaman = teConvocan(
+    pais: estado.nacionalidad,
+    media: estado.media,
+    torneo: torneo,
+    rng: random ?? Random(),
+  );
+  return teLlaman ? Convocatoria(torneo: torneo, anio: anio) : null;
+}
+
+/// Vas con la selección: se juega el torneo y se guarda. A cambio llegas
+/// más cargado a la temporada siguiente.
+Future<PuestoSeleccion> irConLaSeleccion(
+    AppDatabase db, Convocatoria convocatoria,
+    {Random? random}) async {
+  final estado = (await leerPartidaCarrera(db))!;
+  final puesto = jugarTorneoDeSeleccion(
+    pais: estado.nacionalidad,
+    media: estado.media,
+    torneo: convocatoria.torneo,
+    rng: random ?? Random(),
+  );
+  await db.into(db.historialSeleccion).insertOnConflictUpdate(
+        HistorialSeleccionCompanion.insert(
+          anio: Value(convocatoria.anio),
+          edad: estado.edad,
+          torneo: convocatoria.torneo.name,
+          puesto: puesto.name,
+        ),
+      );
+  await _guardarRiesgoDelVerano(db, 1.3);
+  return puesto;
+}
+
+/// Renuncias y descansas: menos riesgo de lesión la temporada que viene.
+Future<void> descansarElVerano(AppDatabase db) =>
+    _guardarRiesgoDelVerano(db, 0.7);
+
+Future<void> _guardarRiesgoDelVerano(AppDatabase db, double riesgo) =>
+    (db.update(db.partidaCarrera)..where((t) => t.id.equals(0)))
+        .write(PartidaCarreraCompanion(riesgoDelVerano: Value(riesgo)));
+
+/// En qué quedó tu carrera, en una palabra.
+enum VeredictoDeCarrera { leyenda, estrella, titular, rotacion, fondoDeArmario }
+
+VeredictoDeCarrera veredictoDe(CarreraJugador c, {required bool enElHall}) {
+  final mvps = c.vecesGano(TipoPremio.mvp);
+  if (enElHall && (mvps > 0 || c.anillos.length >= 3 || c.mejorMedia >= 95)) {
+    return VeredictoDeCarrera.leyenda;
+  }
+  if (enElHall || c.mejorMedia >= 88 || c.vecesGano(TipoPremio.allStar) >= 3) {
+    return VeredictoDeCarrera.estrella;
+  }
+  if (c.mejorMedia >= 82) return VeredictoDeCarrera.titular;
+  if (c.mejorMedia >= 76) return VeredictoDeCarrera.rotacion;
+  return VeredictoDeCarrera.fondoDeArmario;
+}
+
+/// Lo del palmarés que no cabe en `CarreraJugador`.
+class ExtrasDeCarrera {
+  final int gananciasTotales;
+  final List<({TorneoSeleccion torneo, PuestoSeleccion puesto, int anio})>
+      torneos;
+
+  const ExtrasDeCarrera({
+    required this.gananciasTotales,
+    required this.torneos,
+  });
+
+  /// Solo oro, plata y bronce.
+  Iterable<({TorneoSeleccion torneo, PuestoSeleccion puesto, int anio})>
+      get medallero => torneos.where((t) => medallas.contains(t.puesto));
+}
+
+Future<ExtrasDeCarrera> leerExtrasDeCarrera(AppDatabase db) async {
+  final temporadas = await db.select(db.historialTemporadaCarrera).get();
+  final torneos = await (db.select(db.historialSeleccion)
+        ..orderBy([(t) => OrderingTerm.asc(t.anio)]))
+      .get();
+  return ExtrasDeCarrera(
+    gananciasTotales: temporadas.fold(0, (a, t) => a + t.salario),
+    torneos: [
+      for (final x in torneos)
+        (
+          torneo: TorneoSeleccion.values.byName(x.torneo),
+          puesto: PuestoSeleccion.values.byName(x.puesto),
+          anio: x.anio,
+        ),
+    ],
   );
 }
