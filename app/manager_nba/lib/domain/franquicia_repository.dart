@@ -142,6 +142,7 @@ Future<void> nuevaFranquicia(AppDatabase db) async {
           ..where((t) => t.jugadorId.isBiggerOrEqualValue(0)))
         .go();
     await db.delete(db.draftEnCurso).go();
+    await db.delete(db.jugadoresDrafteados).go();
     await db.delete(db.picksDraft).go();
     await db.delete(db.ofertasTraspaso).go();
     await db.delete(db.veranoEnCurso).go();
@@ -203,6 +204,7 @@ Future<void> crearFranquicia(AppDatabase db, String equipo) async {
             // Lo que hubiera elegido con otro equipo antes de volver atrás.
             estilo: const Value(null),
             tutorial: const Value(null),
+            traspasos: const Value(0),
           ),
         );
 

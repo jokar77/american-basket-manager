@@ -1636,4 +1636,159 @@ class TextosZh extends Textos {
             texto: '这就是你新赛季的球队。教程到此结束，从现在起全靠你了。祝你好运！'
           ),
       };
+
+  @override
+  String get logros => '成就';
+  @override
+  String get logrosDetalle => '在任何存档中达成目标都能获得奖牌';
+  @override
+  String logroConseguido(int n) =>
+      n == 1 ? '达成成就！' : '达成多项成就！';
+  @override
+  String nDeTotal(int llevas, int total) => '$llevas/$total';
+  @override
+  String medalla(Medalla medalla) => switch (medalla) {
+        Medalla.bronce => '铜牌',
+        Medalla.plata => '银牌',
+        Medalla.oro => '金牌',
+      };
+  @override
+  ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
+        Logro.copero => (
+            titulo: '杯赛专家',
+            texto: '赢得NBA Cup'
+          ),
+        Logro.primerAnillo => (
+            titulo: '首枚戒指',
+            texto: '赢得NBA总冠军'
+          ),
+        Logro.bicampeon => (
+            titulo: '两连冠',
+            texto: '连续赢得两枚戒指'
+          ),
+        Logro.doblete => (
+            titulo: '双冠王',
+            texto: '同一年赢得NBA总冠军和NBA Cup'
+          ),
+        Logro.dinastia => (
+            titulo: '王朝',
+            texto: '连续赢得三枚戒指'
+          ),
+        Logro.leyenda => (
+            titulo: '传奇',
+            texto: '在同一存档中赢得十枚戒指'
+          ),
+        Logro.apisonadora => (
+            titulo: '压路机',
+            texto: '常规赛赢下65场'
+          ),
+        Logro.imparable => (
+            titulo: '势不可挡',
+            texto: '连胜15场'
+          ),
+        Logro.paliza => (
+            titulo: '大胜',
+            texto: '单场赢40分或以上'
+          ),
+        Logro.historico => (
+            titulo: '创造历史',
+            texto: '赢下74场：真实NBA中无人做到'
+          ),
+        Logro.escoba => (
+            titulo: '横扫',
+            texto: '以4-0赢得总决赛'
+          ),
+        Logro.alLimite => (
+            titulo: '极限',
+            texto: '在第七场赢得总决赛'
+          ),
+        Logro.remontada => (
+            titulo: '逆转',
+            texto: '在1-3落后时赢下系列赛，就像2016年的克利夫兰'
+          ),
+        Logro.milagro => (
+            titulo: '奇迹',
+            texto: '在0-3落后时赢下系列赛：真实NBA中无人做到'
+          ),
+        Logro.desdeElBarro => (
+            titulo: '绝地而起',
+            texto: '从附加赛一路赢得戒指'
+          ),
+        Logro.numeroUno => (
+            titulo: '状元签',
+            texto: '用状元签选人'
+          ),
+        Logro.fabricaDeMvp => (
+            titulo: 'MVP工厂',
+            texto: '让赛季MVP出自你的球队'
+          ),
+        Logro.alTecho => (
+            titulo: '高悬球馆',
+            texto: '退役你队中一名球员的球衣'
+          ),
+        Logro.hechoEnCasa => (
+            titulo: '自家培养',
+            texto: '带着自己选中的球星赢得戒指'
+          ),
+        Logro.roboDelDraft => (
+            titulo: '选秀抢断',
+            texto: '你的一名二轮秀综合评分达到85'
+          ),
+        Logro.llenoDePremios => (
+            titulo: '奖杯满柜',
+            texto: '同一年赢得三项个人奖项'
+          ),
+        Logro.ojoDeLeyenda => (
+            titulo: '慧眼识传奇',
+            texto: '你选中的球员入选Hall of Fame'
+          ),
+        Logro.delFondoALaCima => (
+            titulo: '从谷底到巅峰',
+            texto: '排名倒数前五后的三年内赢得戒指'
+          ),
+        Logro.todaUnaVida => (
+            titulo: '一生一队',
+            texto: '与同一支球队完成20个赛季'
+          ),
+        Logro.sinTraspasos => (
+            titulo: '零交易',
+            texto: '整个存档不做任何交易并赢得戒指'
+          ),
+        Logro.ultimaBala => (
+            titulo: '最后一搏',
+            texto: '以五名32岁以上的首发赢得戒指'
+          ),
+        Logro.sinEstrellas => (
+            titulo: '没有球星',
+            texto: '全队无人综合评分超过88并赢得戒指'
+          ),
+        Logro.guarderia => (
+            titulo: '幼儿园',
+            texto: '轮换阵容无人超过25岁并赢得戒指'
+          ),
+        Logro.ahorrador => (
+            titulo: '精打细算',
+            texto: '不超过工资帽并赢得戒指'
+          ),
+        Logro.soloCantera => (
+            titulo: '全是自家人',
+            texto: '以五名自己选中的首发赢得戒指'
+          ),
+        Logro.maestroTactico => (
+            titulo: '战术大师',
+            texto: '用每种进攻风格各赢得一枚戒指'
+          ),
+        Logro.reyDelEste => (
+            titulo: '称霸东部',
+            texto: '用东部全部15支球队各赢得戒指'
+          ),
+        Logro.reyDelOeste => (
+            titulo: '称霸西部',
+            texto: '用西部全部15支球队各赢得戒指'
+          ),
+        Logro.losTreinta => (
+            titulo: '全部30队',
+            texto: '用全部30支球队赢得NBA总冠军和NBA Cup'
+          ),
+      };
 }

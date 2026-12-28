@@ -548,6 +548,10 @@ void main() {
           .customStatement('ALTER TABLE franquicia DROP COLUMN estilo');
       await vieja
           .customStatement('ALTER TABLE franquicia DROP COLUMN tutorial');
+      await vieja
+          .customStatement('ALTER TABLE franquicia DROP COLUMN traspasos');
+      await vieja.customStatement('DROP TABLE jugadores_drafteados');
+      await vieja.customStatement('DROP TABLE logros_conseguidos');
       await vieja.customStatement('PRAGMA user_version = $version');
       await vieja.close();
 

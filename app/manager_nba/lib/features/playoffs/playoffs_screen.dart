@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/aviso_de_logros.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/equipos_info.dart';
 import '../../i18n/textos.dart';
@@ -81,6 +82,7 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
       _campeonYaVisto = true;
       await _anunciarCampeon(campeon);
     }
+    if (mounted) await celebrarLogros(context, widget.db);
   }
 
   Future<void> _anunciarCampeon(String campeon) async {

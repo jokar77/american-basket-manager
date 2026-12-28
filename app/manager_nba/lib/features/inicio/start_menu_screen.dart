@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/logros_screen.dart';
 import '../../domain/tutorial_repository.dart';
 import '../tutorial/consejo_tutorial.dart';
 import '../../data/database/app_database.dart';
@@ -672,6 +673,15 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
             ? null
             : () => _elegirModoNuevaPartida(_ModoPartida.franquicia,
                 conTutorial: true),
+      ),
+      const SizedBox(height: 12),
+      BotonPerfilado(
+        texto: textos.logros,
+        icono: Icons.workspace_premium,
+        color: e.texto,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (context) => const LogrosScreen(),
+        )),
       ),
       const SizedBox(height: 12),
       BotonPerfilado(

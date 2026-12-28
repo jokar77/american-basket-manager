@@ -260,8 +260,35 @@ class Franquicia extends Table {
   /// `tutorial_repository.dart`.
   TextColumn get tutorial => text().nullable()();
 
+  /// Cuántos traspasos has hecho en esta partida. Null si empezó antes de
+  /// que se contaran: no se sabe.
+  IntColumn get traspasos => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// A quién has elegido tú en el draft, y con qué número. En `Jugadores` no
+/// queda rastro: de ahí solo se sabe el año.
+class JugadoresDrafteados extends Table {
+  IntColumn get jugadorId => integer()();
+  IntColumn get numero => integer()();
+
+  @override
+  Set<Column> get primaryKey => {jugadorId};
+}
+
+/// Los logros conseguidos (ver logros_repository.dart), con el equipo y la
+/// temporada en que cayeron. Solo se usa en el registro compartido entre
+/// partidas: son tuyos, no de la ranura.
+class LogrosConseguidos extends Table {
+  TextColumn get clave => text()();
+  DateTimeColumn get fecha => dateTime()();
+  TextColumn get equipo => text()();
+  IntColumn get temporada => integer()();
+
+  @override
+  Set<Column> get primaryKey => {clave};
 }
 
 /// Tu rotación actual: 5 puestos (PG/SG/SF/PF/C) x 2 huecos (titular y

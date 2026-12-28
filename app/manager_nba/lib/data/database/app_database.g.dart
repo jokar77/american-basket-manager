@@ -1483,8 +1483,25 @@ class $FranquiciaTable extends Franquicia
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _traspasosMeta = const VerificationMeta(
+    'traspasos',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, equipo, estilo, tutorial];
+  late final GeneratedColumn<int> traspasos = GeneratedColumn<int>(
+    'traspasos',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    equipo,
+    estilo,
+    tutorial,
+    traspasos,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1520,6 +1537,12 @@ class $FranquiciaTable extends Franquicia
         tutorial.isAcceptableOrUnknown(data['tutorial']!, _tutorialMeta),
       );
     }
+    if (data.containsKey('traspasos')) {
+      context.handle(
+        _traspasosMeta,
+        traspasos.isAcceptableOrUnknown(data['traspasos']!, _traspasosMeta),
+      );
+    }
     return context;
   }
 
@@ -1545,6 +1568,10 @@ class $FranquiciaTable extends Franquicia
         DriftSqlType.string,
         data['${effectivePrefix}tutorial'],
       ),
+      traspasos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}traspasos'],
+      ),
     );
   }
 
@@ -1566,11 +1593,16 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
   /// esta partida no lleva tutorial (o ya lo terminaste). Ver
   /// `tutorial_repository.dart`.
   final String? tutorial;
+
+  /// Cuántos traspasos has hecho en esta partida. Null si empezó antes de
+  /// que se contaran: no se sabe.
+  final int? traspasos;
   const FranquiciaData({
     required this.id,
     required this.equipo,
     this.estilo,
     this.tutorial,
+    this.traspasos,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1582,6 +1614,9 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
     }
     if (!nullToAbsent || tutorial != null) {
       map['tutorial'] = Variable<String>(tutorial);
+    }
+    if (!nullToAbsent || traspasos != null) {
+      map['traspasos'] = Variable<int>(traspasos);
     }
     return map;
   }
@@ -1596,6 +1631,9 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
       tutorial: tutorial == null && nullToAbsent
           ? const Value.absent()
           : Value(tutorial),
+      traspasos: traspasos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(traspasos),
     );
   }
 
@@ -1609,6 +1647,7 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
       equipo: serializer.fromJson<String>(json['equipo']),
       estilo: serializer.fromJson<String?>(json['estilo']),
       tutorial: serializer.fromJson<String?>(json['tutorial']),
+      traspasos: serializer.fromJson<int?>(json['traspasos']),
     );
   }
   @override
@@ -1619,6 +1658,7 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
       'equipo': serializer.toJson<String>(equipo),
       'estilo': serializer.toJson<String?>(estilo),
       'tutorial': serializer.toJson<String?>(tutorial),
+      'traspasos': serializer.toJson<int?>(traspasos),
     };
   }
 
@@ -1627,11 +1667,13 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
     String? equipo,
     Value<String?> estilo = const Value.absent(),
     Value<String?> tutorial = const Value.absent(),
+    Value<int?> traspasos = const Value.absent(),
   }) => FranquiciaData(
     id: id ?? this.id,
     equipo: equipo ?? this.equipo,
     estilo: estilo.present ? estilo.value : this.estilo,
     tutorial: tutorial.present ? tutorial.value : this.tutorial,
+    traspasos: traspasos.present ? traspasos.value : this.traspasos,
   );
   FranquiciaData copyWithCompanion(FranquiciaCompanion data) {
     return FranquiciaData(
@@ -1639,6 +1681,7 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
       equipo: data.equipo.present ? data.equipo.value : this.equipo,
       estilo: data.estilo.present ? data.estilo.value : this.estilo,
       tutorial: data.tutorial.present ? data.tutorial.value : this.tutorial,
+      traspasos: data.traspasos.present ? data.traspasos.value : this.traspasos,
     );
   }
 
@@ -1648,13 +1691,14 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
           ..write('id: $id, ')
           ..write('equipo: $equipo, ')
           ..write('estilo: $estilo, ')
-          ..write('tutorial: $tutorial')
+          ..write('tutorial: $tutorial, ')
+          ..write('traspasos: $traspasos')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, equipo, estilo, tutorial);
+  int get hashCode => Object.hash(id, equipo, estilo, tutorial, traspasos);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1662,7 +1706,8 @@ class FranquiciaData extends DataClass implements Insertable<FranquiciaData> {
           other.id == this.id &&
           other.equipo == this.equipo &&
           other.estilo == this.estilo &&
-          other.tutorial == this.tutorial);
+          other.tutorial == this.tutorial &&
+          other.traspasos == this.traspasos);
 }
 
 class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
@@ -1670,29 +1715,34 @@ class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
   final Value<String> equipo;
   final Value<String?> estilo;
   final Value<String?> tutorial;
+  final Value<int?> traspasos;
   const FranquiciaCompanion({
     this.id = const Value.absent(),
     this.equipo = const Value.absent(),
     this.estilo = const Value.absent(),
     this.tutorial = const Value.absent(),
+    this.traspasos = const Value.absent(),
   });
   FranquiciaCompanion.insert({
     this.id = const Value.absent(),
     required String equipo,
     this.estilo = const Value.absent(),
     this.tutorial = const Value.absent(),
+    this.traspasos = const Value.absent(),
   }) : equipo = Value(equipo);
   static Insertable<FranquiciaData> custom({
     Expression<int>? id,
     Expression<String>? equipo,
     Expression<String>? estilo,
     Expression<String>? tutorial,
+    Expression<int>? traspasos,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (equipo != null) 'equipo': equipo,
       if (estilo != null) 'estilo': estilo,
       if (tutorial != null) 'tutorial': tutorial,
+      if (traspasos != null) 'traspasos': traspasos,
     });
   }
 
@@ -1701,12 +1751,14 @@ class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
     Value<String>? equipo,
     Value<String?>? estilo,
     Value<String?>? tutorial,
+    Value<int?>? traspasos,
   }) {
     return FranquiciaCompanion(
       id: id ?? this.id,
       equipo: equipo ?? this.equipo,
       estilo: estilo ?? this.estilo,
       tutorial: tutorial ?? this.tutorial,
+      traspasos: traspasos ?? this.traspasos,
     );
   }
 
@@ -1725,6 +1777,9 @@ class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
     if (tutorial.present) {
       map['tutorial'] = Variable<String>(tutorial.value);
     }
+    if (traspasos.present) {
+      map['traspasos'] = Variable<int>(traspasos.value);
+    }
     return map;
   }
 
@@ -1734,7 +1789,521 @@ class FranquiciaCompanion extends UpdateCompanion<FranquiciaData> {
           ..write('id: $id, ')
           ..write('equipo: $equipo, ')
           ..write('estilo: $estilo, ')
-          ..write('tutorial: $tutorial')
+          ..write('tutorial: $tutorial, ')
+          ..write('traspasos: $traspasos')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $JugadoresDrafteadosTable extends JugadoresDrafteados
+    with TableInfo<$JugadoresDrafteadosTable, JugadoresDrafteado> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $JugadoresDrafteadosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _jugadorIdMeta = const VerificationMeta(
+    'jugadorId',
+  );
+  @override
+  late final GeneratedColumn<int> jugadorId = GeneratedColumn<int>(
+    'jugador_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
+  @override
+  late final GeneratedColumn<int> numero = GeneratedColumn<int>(
+    'numero',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [jugadorId, numero];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'jugadores_drafteados';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<JugadoresDrafteado> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('jugador_id')) {
+      context.handle(
+        _jugadorIdMeta,
+        jugadorId.isAcceptableOrUnknown(data['jugador_id']!, _jugadorIdMeta),
+      );
+    }
+    if (data.containsKey('numero')) {
+      context.handle(
+        _numeroMeta,
+        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numeroMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {jugadorId};
+  @override
+  JugadoresDrafteado map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return JugadoresDrafteado(
+      jugadorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}jugador_id'],
+      )!,
+      numero: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}numero'],
+      )!,
+    );
+  }
+
+  @override
+  $JugadoresDrafteadosTable createAlias(String alias) {
+    return $JugadoresDrafteadosTable(attachedDatabase, alias);
+  }
+}
+
+class JugadoresDrafteado extends DataClass
+    implements Insertable<JugadoresDrafteado> {
+  final int jugadorId;
+  final int numero;
+  const JugadoresDrafteado({required this.jugadorId, required this.numero});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['jugador_id'] = Variable<int>(jugadorId);
+    map['numero'] = Variable<int>(numero);
+    return map;
+  }
+
+  JugadoresDrafteadosCompanion toCompanion(bool nullToAbsent) {
+    return JugadoresDrafteadosCompanion(
+      jugadorId: Value(jugadorId),
+      numero: Value(numero),
+    );
+  }
+
+  factory JugadoresDrafteado.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return JugadoresDrafteado(
+      jugadorId: serializer.fromJson<int>(json['jugadorId']),
+      numero: serializer.fromJson<int>(json['numero']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'jugadorId': serializer.toJson<int>(jugadorId),
+      'numero': serializer.toJson<int>(numero),
+    };
+  }
+
+  JugadoresDrafteado copyWith({int? jugadorId, int? numero}) =>
+      JugadoresDrafteado(
+        jugadorId: jugadorId ?? this.jugadorId,
+        numero: numero ?? this.numero,
+      );
+  JugadoresDrafteado copyWithCompanion(JugadoresDrafteadosCompanion data) {
+    return JugadoresDrafteado(
+      jugadorId: data.jugadorId.present ? data.jugadorId.value : this.jugadorId,
+      numero: data.numero.present ? data.numero.value : this.numero,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JugadoresDrafteado(')
+          ..write('jugadorId: $jugadorId, ')
+          ..write('numero: $numero')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(jugadorId, numero);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is JugadoresDrafteado &&
+          other.jugadorId == this.jugadorId &&
+          other.numero == this.numero);
+}
+
+class JugadoresDrafteadosCompanion extends UpdateCompanion<JugadoresDrafteado> {
+  final Value<int> jugadorId;
+  final Value<int> numero;
+  const JugadoresDrafteadosCompanion({
+    this.jugadorId = const Value.absent(),
+    this.numero = const Value.absent(),
+  });
+  JugadoresDrafteadosCompanion.insert({
+    this.jugadorId = const Value.absent(),
+    required int numero,
+  }) : numero = Value(numero);
+  static Insertable<JugadoresDrafteado> custom({
+    Expression<int>? jugadorId,
+    Expression<int>? numero,
+  }) {
+    return RawValuesInsertable({
+      if (jugadorId != null) 'jugador_id': jugadorId,
+      if (numero != null) 'numero': numero,
+    });
+  }
+
+  JugadoresDrafteadosCompanion copyWith({
+    Value<int>? jugadorId,
+    Value<int>? numero,
+  }) {
+    return JugadoresDrafteadosCompanion(
+      jugadorId: jugadorId ?? this.jugadorId,
+      numero: numero ?? this.numero,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (jugadorId.present) {
+      map['jugador_id'] = Variable<int>(jugadorId.value);
+    }
+    if (numero.present) {
+      map['numero'] = Variable<int>(numero.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JugadoresDrafteadosCompanion(')
+          ..write('jugadorId: $jugadorId, ')
+          ..write('numero: $numero')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LogrosConseguidosTable extends LogrosConseguidos
+    with TableInfo<$LogrosConseguidosTable, LogrosConseguido> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LogrosConseguidosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _claveMeta = const VerificationMeta('clave');
+  @override
+  late final GeneratedColumn<String> clave = GeneratedColumn<String>(
+    'clave',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
+  @override
+  late final GeneratedColumn<DateTime> fecha = GeneratedColumn<DateTime>(
+    'fecha',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _equipoMeta = const VerificationMeta('equipo');
+  @override
+  late final GeneratedColumn<String> equipo = GeneratedColumn<String>(
+    'equipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _temporadaMeta = const VerificationMeta(
+    'temporada',
+  );
+  @override
+  late final GeneratedColumn<int> temporada = GeneratedColumn<int>(
+    'temporada',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [clave, fecha, equipo, temporada];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'logros_conseguidos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LogrosConseguido> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('clave')) {
+      context.handle(
+        _claveMeta,
+        clave.isAcceptableOrUnknown(data['clave']!, _claveMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_claveMeta);
+    }
+    if (data.containsKey('fecha')) {
+      context.handle(
+        _fechaMeta,
+        fecha.isAcceptableOrUnknown(data['fecha']!, _fechaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fechaMeta);
+    }
+    if (data.containsKey('equipo')) {
+      context.handle(
+        _equipoMeta,
+        equipo.isAcceptableOrUnknown(data['equipo']!, _equipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_equipoMeta);
+    }
+    if (data.containsKey('temporada')) {
+      context.handle(
+        _temporadaMeta,
+        temporada.isAcceptableOrUnknown(data['temporada']!, _temporadaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_temporadaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {clave};
+  @override
+  LogrosConseguido map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LogrosConseguido(
+      clave: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}clave'],
+      )!,
+      fecha: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fecha'],
+      )!,
+      equipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}equipo'],
+      )!,
+      temporada: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}temporada'],
+      )!,
+    );
+  }
+
+  @override
+  $LogrosConseguidosTable createAlias(String alias) {
+    return $LogrosConseguidosTable(attachedDatabase, alias);
+  }
+}
+
+class LogrosConseguido extends DataClass
+    implements Insertable<LogrosConseguido> {
+  final String clave;
+  final DateTime fecha;
+  final String equipo;
+  final int temporada;
+  const LogrosConseguido({
+    required this.clave,
+    required this.fecha,
+    required this.equipo,
+    required this.temporada,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['clave'] = Variable<String>(clave);
+    map['fecha'] = Variable<DateTime>(fecha);
+    map['equipo'] = Variable<String>(equipo);
+    map['temporada'] = Variable<int>(temporada);
+    return map;
+  }
+
+  LogrosConseguidosCompanion toCompanion(bool nullToAbsent) {
+    return LogrosConseguidosCompanion(
+      clave: Value(clave),
+      fecha: Value(fecha),
+      equipo: Value(equipo),
+      temporada: Value(temporada),
+    );
+  }
+
+  factory LogrosConseguido.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LogrosConseguido(
+      clave: serializer.fromJson<String>(json['clave']),
+      fecha: serializer.fromJson<DateTime>(json['fecha']),
+      equipo: serializer.fromJson<String>(json['equipo']),
+      temporada: serializer.fromJson<int>(json['temporada']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'clave': serializer.toJson<String>(clave),
+      'fecha': serializer.toJson<DateTime>(fecha),
+      'equipo': serializer.toJson<String>(equipo),
+      'temporada': serializer.toJson<int>(temporada),
+    };
+  }
+
+  LogrosConseguido copyWith({
+    String? clave,
+    DateTime? fecha,
+    String? equipo,
+    int? temporada,
+  }) => LogrosConseguido(
+    clave: clave ?? this.clave,
+    fecha: fecha ?? this.fecha,
+    equipo: equipo ?? this.equipo,
+    temporada: temporada ?? this.temporada,
+  );
+  LogrosConseguido copyWithCompanion(LogrosConseguidosCompanion data) {
+    return LogrosConseguido(
+      clave: data.clave.present ? data.clave.value : this.clave,
+      fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      equipo: data.equipo.present ? data.equipo.value : this.equipo,
+      temporada: data.temporada.present ? data.temporada.value : this.temporada,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LogrosConseguido(')
+          ..write('clave: $clave, ')
+          ..write('fecha: $fecha, ')
+          ..write('equipo: $equipo, ')
+          ..write('temporada: $temporada')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(clave, fecha, equipo, temporada);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LogrosConseguido &&
+          other.clave == this.clave &&
+          other.fecha == this.fecha &&
+          other.equipo == this.equipo &&
+          other.temporada == this.temporada);
+}
+
+class LogrosConseguidosCompanion extends UpdateCompanion<LogrosConseguido> {
+  final Value<String> clave;
+  final Value<DateTime> fecha;
+  final Value<String> equipo;
+  final Value<int> temporada;
+  final Value<int> rowid;
+  const LogrosConseguidosCompanion({
+    this.clave = const Value.absent(),
+    this.fecha = const Value.absent(),
+    this.equipo = const Value.absent(),
+    this.temporada = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LogrosConseguidosCompanion.insert({
+    required String clave,
+    required DateTime fecha,
+    required String equipo,
+    required int temporada,
+    this.rowid = const Value.absent(),
+  }) : clave = Value(clave),
+       fecha = Value(fecha),
+       equipo = Value(equipo),
+       temporada = Value(temporada);
+  static Insertable<LogrosConseguido> custom({
+    Expression<String>? clave,
+    Expression<DateTime>? fecha,
+    Expression<String>? equipo,
+    Expression<int>? temporada,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (clave != null) 'clave': clave,
+      if (fecha != null) 'fecha': fecha,
+      if (equipo != null) 'equipo': equipo,
+      if (temporada != null) 'temporada': temporada,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LogrosConseguidosCompanion copyWith({
+    Value<String>? clave,
+    Value<DateTime>? fecha,
+    Value<String>? equipo,
+    Value<int>? temporada,
+    Value<int>? rowid,
+  }) {
+    return LogrosConseguidosCompanion(
+      clave: clave ?? this.clave,
+      fecha: fecha ?? this.fecha,
+      equipo: equipo ?? this.equipo,
+      temporada: temporada ?? this.temporada,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (clave.present) {
+      map['clave'] = Variable<String>(clave.value);
+    }
+    if (fecha.present) {
+      map['fecha'] = Variable<DateTime>(fecha.value);
+    }
+    if (equipo.present) {
+      map['equipo'] = Variable<String>(equipo.value);
+    }
+    if (temporada.present) {
+      map['temporada'] = Variable<int>(temporada.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LogrosConseguidosCompanion(')
+          ..write('clave: $clave, ')
+          ..write('fecha: $fecha, ')
+          ..write('equipo: $equipo, ')
+          ..write('temporada: $temporada, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -15842,6 +16411,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $JugadoresTable jugadores = $JugadoresTable(this);
   late final $FranquiciaTable franquicia = $FranquiciaTable(this);
+  late final $JugadoresDrafteadosTable jugadoresDrafteados =
+      $JugadoresDrafteadosTable(this);
+  late final $LogrosConseguidosTable logrosConseguidos =
+      $LogrosConseguidosTable(this);
   late final $RotacionJugadorTable rotacionJugador = $RotacionJugadorTable(
     this,
   );
@@ -15906,6 +16479,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     jugadores,
     franquicia,
+    jugadoresDrafteados,
+    logrosConseguidos,
     rotacionJugador,
     partidosCalendario,
     eventosTemporada,
@@ -16565,6 +17140,7 @@ typedef $$FranquiciaTableCreateCompanionBuilder =
       required String equipo,
       Value<String?> estilo,
       Value<String?> tutorial,
+      Value<int?> traspasos,
     });
 typedef $$FranquiciaTableUpdateCompanionBuilder =
     FranquiciaCompanion Function({
@@ -16572,6 +17148,7 @@ typedef $$FranquiciaTableUpdateCompanionBuilder =
       Value<String> equipo,
       Value<String?> estilo,
       Value<String?> tutorial,
+      Value<int?> traspasos,
     });
 
 class $$FranquiciaTableFilterComposer
@@ -16600,6 +17177,11 @@ class $$FranquiciaTableFilterComposer
 
   ColumnFilters<String> get tutorial => $composableBuilder(
     column: $table.tutorial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get traspasos => $composableBuilder(
+    column: $table.traspasos,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -16632,6 +17214,11 @@ class $$FranquiciaTableOrderingComposer
     column: $table.tutorial,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get traspasos => $composableBuilder(
+    column: $table.traspasos,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FranquiciaTableAnnotationComposer
@@ -16654,6 +17241,9 @@ class $$FranquiciaTableAnnotationComposer
 
   GeneratedColumn<String> get tutorial =>
       $composableBuilder(column: $table.tutorial, builder: (column) => column);
+
+  GeneratedColumn<int> get traspasos =>
+      $composableBuilder(column: $table.traspasos, builder: (column) => column);
 }
 
 class $$FranquiciaTableTableManager
@@ -16691,11 +17281,13 @@ class $$FranquiciaTableTableManager
                 Value<String> equipo = const Value.absent(),
                 Value<String?> estilo = const Value.absent(),
                 Value<String?> tutorial = const Value.absent(),
+                Value<int?> traspasos = const Value.absent(),
               }) => FranquiciaCompanion(
                 id: id,
                 equipo: equipo,
                 estilo: estilo,
                 tutorial: tutorial,
+                traspasos: traspasos,
               ),
           createCompanionCallback:
               ({
@@ -16703,11 +17295,13 @@ class $$FranquiciaTableTableManager
                 required String equipo,
                 Value<String?> estilo = const Value.absent(),
                 Value<String?> tutorial = const Value.absent(),
+                Value<int?> traspasos = const Value.absent(),
               }) => FranquiciaCompanion.insert(
                 id: id,
                 equipo: equipo,
                 estilo: estilo,
                 tutorial: tutorial,
+                traspasos: traspasos,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -16741,6 +17335,373 @@ typedef $$FranquiciaTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $FranquiciaTable, FranquiciaData>,
       ),
       FranquiciaData,
+      PrefetchHooks Function()
+    >;
+typedef $$JugadoresDrafteadosTableCreateCompanionBuilder =
+    JugadoresDrafteadosCompanion Function({
+      Value<int> jugadorId,
+      required int numero,
+    });
+typedef $$JugadoresDrafteadosTableUpdateCompanionBuilder =
+    JugadoresDrafteadosCompanion Function({
+      Value<int> jugadorId,
+      Value<int> numero,
+    });
+
+class $$JugadoresDrafteadosTableFilterComposer
+    extends Composer<_$AppDatabase, $JugadoresDrafteadosTable> {
+  $$JugadoresDrafteadosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get jugadorId => $composableBuilder(
+    column: $table.jugadorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get numero => $composableBuilder(
+    column: $table.numero,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$JugadoresDrafteadosTableOrderingComposer
+    extends Composer<_$AppDatabase, $JugadoresDrafteadosTable> {
+  $$JugadoresDrafteadosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get jugadorId => $composableBuilder(
+    column: $table.jugadorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get numero => $composableBuilder(
+    column: $table.numero,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$JugadoresDrafteadosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $JugadoresDrafteadosTable> {
+  $$JugadoresDrafteadosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get jugadorId =>
+      $composableBuilder(column: $table.jugadorId, builder: (column) => column);
+
+  GeneratedColumn<int> get numero =>
+      $composableBuilder(column: $table.numero, builder: (column) => column);
+}
+
+class $$JugadoresDrafteadosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $JugadoresDrafteadosTable,
+          JugadoresDrafteado,
+          $$JugadoresDrafteadosTableFilterComposer,
+          $$JugadoresDrafteadosTableOrderingComposer,
+          $$JugadoresDrafteadosTableAnnotationComposer,
+          $$JugadoresDrafteadosTableCreateCompanionBuilder,
+          $$JugadoresDrafteadosTableUpdateCompanionBuilder,
+          (
+            JugadoresDrafteado,
+            BaseReferences<
+              _$AppDatabase,
+              $JugadoresDrafteadosTable,
+              JugadoresDrafteado
+            >,
+          ),
+          JugadoresDrafteado,
+          PrefetchHooks Function()
+        > {
+  $$JugadoresDrafteadosTableTableManager(
+    _$AppDatabase db,
+    $JugadoresDrafteadosTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$JugadoresDrafteadosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$JugadoresDrafteadosTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$JugadoresDrafteadosTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> jugadorId = const Value.absent(),
+                Value<int> numero = const Value.absent(),
+              }) => JugadoresDrafteadosCompanion(
+                jugadorId: jugadorId,
+                numero: numero,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> jugadorId = const Value.absent(),
+                required int numero,
+              }) => JugadoresDrafteadosCompanion.insert(
+                jugadorId: jugadorId,
+                numero: numero,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$JugadoresDrafteadosTable, JugadoresDrafteado>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $JugadoresDrafteadosTable,
+                    JugadoresDrafteado
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$JugadoresDrafteadosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $JugadoresDrafteadosTable,
+      JugadoresDrafteado,
+      $$JugadoresDrafteadosTableFilterComposer,
+      $$JugadoresDrafteadosTableOrderingComposer,
+      $$JugadoresDrafteadosTableAnnotationComposer,
+      $$JugadoresDrafteadosTableCreateCompanionBuilder,
+      $$JugadoresDrafteadosTableUpdateCompanionBuilder,
+      (
+        JugadoresDrafteado,
+        BaseReferences<
+          _$AppDatabase,
+          $JugadoresDrafteadosTable,
+          JugadoresDrafteado
+        >,
+      ),
+      JugadoresDrafteado,
+      PrefetchHooks Function()
+    >;
+typedef $$LogrosConseguidosTableCreateCompanionBuilder =
+    LogrosConseguidosCompanion Function({
+      required String clave,
+      required DateTime fecha,
+      required String equipo,
+      required int temporada,
+      Value<int> rowid,
+    });
+typedef $$LogrosConseguidosTableUpdateCompanionBuilder =
+    LogrosConseguidosCompanion Function({
+      Value<String> clave,
+      Value<DateTime> fecha,
+      Value<String> equipo,
+      Value<int> temporada,
+      Value<int> rowid,
+    });
+
+class $$LogrosConseguidosTableFilterComposer
+    extends Composer<_$AppDatabase, $LogrosConseguidosTable> {
+  $$LogrosConseguidosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get clave => $composableBuilder(
+    column: $table.clave,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get equipo => $composableBuilder(
+    column: $table.equipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get temporada => $composableBuilder(
+    column: $table.temporada,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LogrosConseguidosTableOrderingComposer
+    extends Composer<_$AppDatabase, $LogrosConseguidosTable> {
+  $$LogrosConseguidosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get clave => $composableBuilder(
+    column: $table.clave,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get equipo => $composableBuilder(
+    column: $table.equipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get temporada => $composableBuilder(
+    column: $table.temporada,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LogrosConseguidosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LogrosConseguidosTable> {
+  $$LogrosConseguidosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get clave =>
+      $composableBuilder(column: $table.clave, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fecha =>
+      $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumn<String> get equipo =>
+      $composableBuilder(column: $table.equipo, builder: (column) => column);
+
+  GeneratedColumn<int> get temporada =>
+      $composableBuilder(column: $table.temporada, builder: (column) => column);
+}
+
+class $$LogrosConseguidosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LogrosConseguidosTable,
+          LogrosConseguido,
+          $$LogrosConseguidosTableFilterComposer,
+          $$LogrosConseguidosTableOrderingComposer,
+          $$LogrosConseguidosTableAnnotationComposer,
+          $$LogrosConseguidosTableCreateCompanionBuilder,
+          $$LogrosConseguidosTableUpdateCompanionBuilder,
+          (
+            LogrosConseguido,
+            BaseReferences<
+              _$AppDatabase,
+              $LogrosConseguidosTable,
+              LogrosConseguido
+            >,
+          ),
+          LogrosConseguido,
+          PrefetchHooks Function()
+        > {
+  $$LogrosConseguidosTableTableManager(
+    _$AppDatabase db,
+    $LogrosConseguidosTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LogrosConseguidosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LogrosConseguidosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LogrosConseguidosTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> clave = const Value.absent(),
+                Value<DateTime> fecha = const Value.absent(),
+                Value<String> equipo = const Value.absent(),
+                Value<int> temporada = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LogrosConseguidosCompanion(
+                clave: clave,
+                fecha: fecha,
+                equipo: equipo,
+                temporada: temporada,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String clave,
+                required DateTime fecha,
+                required String equipo,
+                required int temporada,
+                Value<int> rowid = const Value.absent(),
+              }) => LogrosConseguidosCompanion.insert(
+                clave: clave,
+                fecha: fecha,
+                equipo: equipo,
+                temporada: temporada,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LogrosConseguidosTable, LogrosConseguido>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LogrosConseguidosTable,
+                    LogrosConseguido
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LogrosConseguidosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LogrosConseguidosTable,
+      LogrosConseguido,
+      $$LogrosConseguidosTableFilterComposer,
+      $$LogrosConseguidosTableOrderingComposer,
+      $$LogrosConseguidosTableAnnotationComposer,
+      $$LogrosConseguidosTableCreateCompanionBuilder,
+      $$LogrosConseguidosTableUpdateCompanionBuilder,
+      (
+        LogrosConseguido,
+        BaseReferences<
+          _$AppDatabase,
+          $LogrosConseguidosTable,
+          LogrosConseguido
+        >,
+      ),
+      LogrosConseguido,
       PrefetchHooks Function()
     >;
 typedef $$RotacionJugadorTableCreateCompanionBuilder =
@@ -24617,6 +25578,10 @@ class $AppDatabaseManager {
       $$JugadoresTableTableManager(_db, _db.jugadores);
   $$FranquiciaTableTableManager get franquicia =>
       $$FranquiciaTableTableManager(_db, _db.franquicia);
+  $$JugadoresDrafteadosTableTableManager get jugadoresDrafteados =>
+      $$JugadoresDrafteadosTableTableManager(_db, _db.jugadoresDrafteados);
+  $$LogrosConseguidosTableTableManager get logrosConseguidos =>
+      $$LogrosConseguidosTableTableManager(_db, _db.logrosConseguidos);
   $$RotacionJugadorTableTableManager get rotacionJugador =>
       $$RotacionJugadorTableTableManager(_db, _db.rotacionJugador);
   $$PartidosCalendarioTableTableManager get partidosCalendario =>

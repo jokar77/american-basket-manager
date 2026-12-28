@@ -1725,4 +1725,159 @@ class TextosIt extends Textos {
             texto: 'Ecco la tua squadra per il nuovo anno. Il tutorial finisce qui: da adesso tocca a te. Buona fortuna!'
           ),
       };
+
+  @override
+  String get logros => 'Obiettivi';
+  @override
+  String get logrosDetalle => 'Medaglie per ciò che ottieni in qualsiasi partita';
+  @override
+  String logroConseguido(int n) =>
+      n == 1 ? 'Obiettivo raggiunto!' : 'Obiettivi raggiunti!';
+  @override
+  String nDeTotal(int llevas, int total) => '$llevas su $total';
+  @override
+  String medalla(Medalla medalla) => switch (medalla) {
+        Medalla.bronce => 'Bronzo',
+        Medalla.plata => 'Argento',
+        Medalla.oro => 'Oro',
+      };
+  @override
+  ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
+        Logro.copero => (
+            titulo: 'Specialista di coppe',
+            texto: 'Vinci la NBA Cup'
+          ),
+        Logro.primerAnillo => (
+            titulo: 'Primo anello',
+            texto: 'Vinci il titolo NBA'
+          ),
+        Logro.bicampeon => (
+            titulo: 'Due di fila',
+            texto: 'Vinci due anelli consecutivi'
+          ),
+        Logro.doblete => (
+            titulo: 'Doppietta',
+            texto: 'Vinci il titolo NBA e la NBA Cup nello stesso anno'
+          ),
+        Logro.dinastia => (
+            titulo: 'Dinastia',
+            texto: 'Vinci tre anelli consecutivi'
+          ),
+        Logro.leyenda => (
+            titulo: 'Leggenda',
+            texto: 'Vinci dieci anelli nella stessa partita'
+          ),
+        Logro.apisonadora => (
+            titulo: 'Rullo compressore',
+            texto: 'Vinci 65 gare di stagione regolare'
+          ),
+        Logro.imparable => (
+            titulo: 'Inarrestabile',
+            texto: 'Vinci 15 gare di fila'
+          ),
+        Logro.paliza => (
+            titulo: 'Batosta',
+            texto: 'Vinci una gara di 40 punti o più'
+          ),
+        Logro.historico => (
+            titulo: 'Storico',
+            texto: 'Vinci 74 gare: nella vera NBA non ci è riuscito nessuno'
+          ),
+        Logro.escoba => (
+            titulo: 'Cappotto',
+            texto: 'Vinci le Finals 4-0'
+          ),
+        Logro.alLimite => (
+            titulo: 'Al limite',
+            texto: 'Vinci le Finals in gara 7'
+          ),
+        Logro.remontada => (
+            titulo: 'Rimonta',
+            texto: 'Vinci una serie in cui eri sotto 3-1, come Cleveland nel 2016'
+          ),
+        Logro.milagro => (
+            titulo: 'Miracolo',
+            texto: 'Vinci una serie in cui eri sotto 3-0: nella vera NBA non ci è riuscito nessuno'
+          ),
+        Logro.desdeElBarro => (
+            titulo: 'Dal fango',
+            texto: 'Vinci l\'anello passando dal play-in'
+          ),
+        Logro.numeroUno => (
+            titulo: 'Numero 1',
+            texto: 'Fai la prima scelta del draft'
+          ),
+        Logro.fabricaDeMvp => (
+            titulo: 'Fabbrica di MVP',
+            texto: 'Abbi l\'MVP della stagione in squadra'
+          ),
+        Logro.alTecho => (
+            titulo: 'Sul soffitto',
+            texto: 'Ritira la maglia di un tuo giocatore'
+          ),
+        Logro.hechoEnCasa => (
+            titulo: 'Fatto in casa',
+            texto: 'Vinci l\'anello con una stella scelta da te al draft'
+          ),
+        Logro.roboDelDraft => (
+            titulo: 'Furto al draft',
+            texto: 'Una tua scelta di secondo giro arriva a 85 di valutazione'
+          ),
+        Logro.llenoDePremios => (
+            titulo: 'Bacheca piena',
+            texto: 'Vinci tre premi individuali nello stesso anno'
+          ),
+        Logro.ojoDeLeyenda => (
+            titulo: 'Occhio da leggenda',
+            texto: 'Qualcuno che hai scelto al draft entra nella Hall of Fame'
+          ),
+        Logro.delFondoALaCima => (
+            titulo: 'Dal fondo alla vetta',
+            texto: 'Vinci l\'anello al massimo tre anni dopo aver chiuso tra le cinque peggiori'
+          ),
+        Logro.todaUnaVida => (
+            titulo: 'Una vita intera',
+            texto: 'Completa 20 stagioni con la stessa squadra'
+          ),
+        Logro.sinTraspasos => (
+            titulo: 'Senza scambi',
+            texto: 'Vinci l\'anello senza aver fatto nemmeno uno scambio nella partita'
+          ),
+        Logro.ultimaBala => (
+            titulo: 'Ultima cartuccia',
+            texto: 'Vinci l\'anello con cinque titolari sopra i 32 anni'
+          ),
+        Logro.sinEstrellas => (
+            titulo: 'Senza stelle',
+            texto: 'Vinci l\'anello senza nessuno sopra 88 di valutazione'
+          ),
+        Logro.guarderia => (
+            titulo: 'Asilo nido',
+            texto: 'Vinci l\'anello senza nessuno sopra i 25 anni nella rotazione'
+          ),
+        Logro.ahorrador => (
+            titulo: 'Risparmio',
+            texto: 'Vinci l\'anello senza superare il tetto salariale'
+          ),
+        Logro.soloCantera => (
+            titulo: 'Solo vivaio',
+            texto: 'Vinci l\'anello con cinque titolari scelti da te al draft'
+          ),
+        Logro.maestroTactico => (
+            titulo: 'Genio tattico',
+            texto: 'Vinci un anello con ogni stile d\'attacco'
+          ),
+        Logro.reyDelEste => (
+            titulo: 'Dominio a Est',
+            texto: 'Vinci l\'anello con tutte le 15 squadre dell\'Est'
+          ),
+        Logro.reyDelOeste => (
+            titulo: 'Dominio a Ovest',
+            texto: 'Vinci l\'anello con tutte le 15 squadre dell\'Ovest'
+          ),
+        Logro.losTreinta => (
+            titulo: 'Tutte e 30',
+            texto: 'Vinci il titolo NBA e la NBA Cup con tutte le 30 squadre'
+          ),
+      };
 }

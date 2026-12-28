@@ -5950,27 +5950,42 @@ para comparar: con el mismo equipo salen entre 50 y 70.
   navegador no sabe compartir imágenes, la descarga (`share_plus`).
 - **Esquema 34:** `Franquicia.estilo` y `Franquicia.tutorial`.
 
+## Logros
+
+34 logros en tres metales (`lib/domain/logros_repository.dart`), solo en
+Franquicia y siempre activos.
+
+- **Dónde se guardan.** En el registro compartido (`abrirAjustes`), como los
+  trofeos del selector: sobreviven a borrar la partida. Cada uno sale una
+  vez.
+- **Cuándo se miran.** `celebrarLogros` se llama al acabar de simular, tras
+  los playoffs, al volver al menú y durante el verano. `revisarLogros` relee
+  la partida entera cada vez, así que no importa si se llama de más: un
+  punto de enganche olvidado solo retrasa el aviso.
+- **Lo de esta temporada, antes de cerrarla.** Con el verano en marcha la
+  plantilla ya es otra; por eso hay una última revisión justo antes de la
+  tarjeta.
+- **Partidas de antes.** Los títulos y premios que ya estaban guardados
+  cuentan. Los drafts anteriores no se saben, y "sin traspasos" solo vale en
+  partidas nuevas (`Franquicia.traspasos` es null en las viejas).
+- "Salvar al peor en cinco años" se ha fundido con "Del fondo a la cima",
+  que es lo mismo en tres.
+- **Esquema 34** (el mismo que el estilo, sin publicar): `Franquicia.traspasos`,
+  `JugadoresDrafteados` y `LogrosConseguidos`.
+- De paso: los partidos de una serie se leían por fecha, que guarda
+  segundos; simulando deprisa podían salir desordenados. Ahora van por id.
+
 ## Ideas acordadas para más adelante
 
 - **Modo entrenador.** En Franquicia eres el presidente: siempre el mismo
   equipo y nadie te echa. Los objetivos de la directiva, los despidos y las
   ofertas de otros clubes van en un modo aparte.
-- **Logros** (lista propuesta; las tres últimas las pidió el usuario).
-  Ganar: primer anillo, NBA Cup, doblete, dos anillos seguidos, tres
-  seguidos, diez en una partida. Temporada: 65 victorias, 74 victorias, 15
-  seguidas, ganar por 40. Playoffs: anillo desde el play-in, final 4-0,
-  final en el séptimo. Jugadores: campeón con una estrella drafteada por ti,
-  MVP propio, segunda ronda que llega a 85, tres premios el mismo año,
-  camiseta retirada. Despacho: del fondo al anillo en tres años, 20
-  temporadas. Y además: remontar un 3-1, y aparte un 3-0; draftear al
-  número 1; que alguien drafteado por ti entre en el Hall of Fame.
-- **Retos.** Con condiciones: salvar al peor equipo en cinco años, campeón
-  sin traspasos, sin pasar del tope, sin mayores de 25, con cinco titulares
-  de más de 32, sin nadie por encima de 88, con cinco titulares drafteados.
-  De colección: una conferencia, los 30 equipos, un anillo con cada estilo
-  de ataque. Propuesta pendiente de confirmar: que estén siempre activos,
-  como los logros, sin elegirlos al empezar, y poder fijar uno para ver el
-  progreso en el menú.
+- **Retos: partidas especiales.** Se eligen al empezar, con reglas que el
+  juego hace cumplir y un final. Van después de las pantallas. Ideas: salvar
+  al peor; mercado cerrado (sin traspasos, 6 años); sin un duro (tope mucho
+  más bajo); empezar de cero (novatos y banquillo); se va la estrella (3
+  años); todo o nada (veteranos, una temporada). Lo que solo mira cómo has
+  ganado, sin cambiar las reglas, es un logro y ya está hecho.
 - **Pantallas a mejorar** (el siguiente paso, ya acordado): traspasos,
   draft con confirmación y momentos clave con más emoción. Y en Premios, un
   icono propio para cada uno (MVP, defensor, rookie, más mejorado,

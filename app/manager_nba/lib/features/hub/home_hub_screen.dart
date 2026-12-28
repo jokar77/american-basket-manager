@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/aviso_de_logros.dart';
+import '../logros/logros_screen.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/campeones_repository.dart';
 import '../../domain/conferencias.dart';
@@ -308,6 +310,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   Future<void> _retomarVerano() async {
     final hecho =
         await retomarCambioDeTemporada(context, widget.db, widget.equipo);
+    if (mounted) await celebrarLogros(context, widget.db);
     if (!mounted || !hecho) return;
     setState(() {
       _estadoFuture = _cargarEstado();
@@ -523,6 +526,13 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         onTap: () =>
             _abrir((context) => LegadoScreen(db: db, equipoUsuario: equipo),
             paso: PasoTutorial.legado),
+      ),
+      _Destino(
+        icono: Icons.workspace_premium,
+        color: const Color(0xFFD4A017),
+        titulo: textos.logros,
+        subtitulo: textos.logrosDetalle,
+        onTap: () => _abrir((context) => const LogrosScreen()),
       ),
     ];
   }

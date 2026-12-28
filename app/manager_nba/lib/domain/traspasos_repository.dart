@@ -696,11 +696,19 @@ Future<bool> ejecutarTraspasoMultiple(
       ];
       await traspasarPicks(db, picks, destino);
     }
+    await _contarSiEsTuyo(db, movimientos.map((m) => m.destino));
   });
 
   await sanearTrasMovimientoDePlantilla(db);
   return true;
 }
+
+/// Suma uno a tus traspasos si tu equipo está entre los que mueven ficha:
+/// los de la CPU también pasan por aquí.
+Future<void> _contarSiEsTuyo(AppDatabase db, Iterable<String> equipos) =>
+    (db.update(db.franquicia)..where((t) => t.equipo.isIn(equipos))).write(
+        FranquiciaCompanion.custom(
+            traspasos: db.franquicia.traspasos + const Constant(1)));
 
 /// Ejecuta un traspaso ya aceptado: intercambia jugadores y picks.
 ///
@@ -747,6 +755,7 @@ Future<bool> ejecutarTraspaso(
     }
     await traspasarPicks(db, tusPicks, equipoRival);
     await traspasarPicks(db, susPicks, equipoUsuario);
+    await _contarSiEsTuyo(db, [equipoUsuario, equipoRival]);
   });
 
   await sanearTrasMovimientoDePlantilla(db);

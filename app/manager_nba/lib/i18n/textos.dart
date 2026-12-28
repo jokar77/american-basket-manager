@@ -17,6 +17,7 @@ import 'package:sim_engine/sim_engine.dart'
 import '../domain/modo_carrera_repository.dart'
     show GravedadLesion, PuestoSeleccion, TorneoSeleccion, VeredictoDeCarrera;
 import '../domain/tarjeta_temporada_repository.dart' show ResultadoEnPlayoffs;
+import '../domain/logros_repository.dart' show Logro, Medalla;
 import '../domain/tutorial_repository.dart' show PasoTutorial;
 import 'textos_eventos.dart';
 
@@ -923,4 +924,15 @@ abstract class Textos {
 
   /// El título y el texto de cada consejo del tutorial.
   ({String titulo, String texto}) consejo(PasoTutorial paso);
+
+  String get logros;
+  String get logrosDetalle;
+
+  /// El aviso al conseguir uno ([n] == 1) o varios de golpe.
+  String logroConseguido(int n);
+  String nDeTotal(int llevas, int total);
+  String medalla(Medalla medalla);
+
+  /// Cómo se llama cada logro y qué hay que hacer.
+  ({String titulo, String texto}) logro(Logro logro);
 }

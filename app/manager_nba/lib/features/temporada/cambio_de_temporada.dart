@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logros/aviso_de_logros.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/anuncios.dart';
 import '../../domain/draft_repository.dart';
@@ -130,6 +131,9 @@ Future<bool> _ejecutar(
   // lo juegas tú), y solo al final se genera la temporada nueva.
   var verano = await leerVeranoPendiente(db);
   if (verano == null) {
+    // Última ocasión de mirar los logros de este año: al cerrarlo, la
+    // plantilla y el cuadro ya son otros.
+    if (context.mounted) await celebrarLogros(context, db);
     // La tarjeta del año, antes de cerrarlo: después ya no quedan ni las
     // estadísticas ni el cuadro. Aquí "atrás" sí vale, que no se ha tocado
     // nada todavía.
@@ -189,6 +193,9 @@ Future<bool> _ejecutar(
       return false;
     }
     await avanzarVerano(db, PasoDelVerano.camisetas);
+    if (!context.mounted) return false;
+    // Una camiseta tuya colgada, o alguien de tu draft en el Hall of Fame.
+    await celebrarLogros(context, db);
     if (!context.mounted) return false;
   }
 
@@ -258,6 +265,8 @@ Future<bool> _ejecutar(
     );
     if (rookies == null || !context.mounted) return false;
     resumen = await finalizarPretemporada(db, cierre, rookies);
+    if (!context.mounted) return false;
+    await celebrarLogros(context, db);
     if (!context.mounted) return false;
   }
 

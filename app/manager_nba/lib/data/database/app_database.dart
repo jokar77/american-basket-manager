@@ -8,6 +8,8 @@ part 'app_database.g.dart';
 @DriftDatabase(tables: [
   Jugadores,
   Franquicia,
+  JugadoresDrafteados,
+  LogrosConseguidos,
   RotacionJugador,
   PartidosCalendario,
   EventosTemporada,
@@ -212,12 +214,15 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(draftEnCurso, draftEnCurso.elegidos);
           }
 
-          // 34: el estilo de juego y el tutorial. Las dos vacías: una
-          // partida en curso sigue jugando a lo que diga su entrenador y sin
-          // consejos.
+          // 34: el estilo de juego, el tutorial y los logros. Todo vacío:
+          // una partida en curso sigue jugando a lo que diga su entrenador,
+          // sin consejos y sin saber qué traspasos hizo.
           if (from < 34) {
             await m.addColumn(franquicia, franquicia.estilo);
             await m.addColumn(franquicia, franquicia.tutorial);
+            await m.addColumn(franquicia, franquicia.traspasos);
+            await m.createTable(jugadoresDrafteados);
+            await m.createTable(logrosConseguidos);
           }
         },
       );

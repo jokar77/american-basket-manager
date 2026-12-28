@@ -1713,4 +1713,159 @@ class TextosEn extends Textos {
             texto: 'This is your team for the new year. That\'s the end of the tutorial: from now on it\'s all yours. Good luck!'
           ),
       };
+
+  @override
+  String get logros => 'Achievements';
+  @override
+  String get logrosDetalle => 'Medals for what you do in any save';
+  @override
+  String logroConseguido(int n) =>
+      n == 1 ? 'Achievement unlocked!' : 'Achievements unlocked!';
+  @override
+  String nDeTotal(int llevas, int total) => '$llevas of $total';
+  @override
+  String medalla(Medalla medalla) => switch (medalla) {
+        Medalla.bronce => 'Bronze',
+        Medalla.plata => 'Silver',
+        Medalla.oro => 'Gold',
+      };
+  @override
+  ({String titulo, String texto}) logro(Logro logro) => switch (logro) {
+        Logro.copero => (
+            titulo: 'Cup specialist',
+            texto: 'Win the NBA Cup'
+          ),
+        Logro.primerAnillo => (
+            titulo: 'First ring',
+            texto: 'Win the NBA title'
+          ),
+        Logro.bicampeon => (
+            titulo: 'Back to back',
+            texto: 'Win two rings in a row'
+          ),
+        Logro.doblete => (
+            titulo: 'The double',
+            texto: 'Win the NBA title and the NBA Cup in the same year'
+          ),
+        Logro.dinastia => (
+            titulo: 'Dynasty',
+            texto: 'Win three rings in a row'
+          ),
+        Logro.leyenda => (
+            titulo: 'Legend',
+            texto: 'Win ten rings in the same save'
+          ),
+        Logro.apisonadora => (
+            titulo: 'Steamroller',
+            texto: 'Win 65 regular season games'
+          ),
+        Logro.imparable => (
+            titulo: 'Unstoppable',
+            texto: 'Win 15 games in a row'
+          ),
+        Logro.paliza => (
+            titulo: 'Blowout',
+            texto: 'Win a game by 40 points or more'
+          ),
+        Logro.historico => (
+            titulo: 'Historic',
+            texto: 'Win 74 games: nobody has done it in the real NBA'
+          ),
+        Logro.escoba => (
+            titulo: 'Sweep',
+            texto: 'Win the Finals 4-0'
+          ),
+        Logro.alLimite => (
+            titulo: 'To the limit',
+            texto: 'Win the Finals in Game 7'
+          ),
+        Logro.remontada => (
+            titulo: 'Comeback',
+            texto: 'Win a series you trailed 3-1, like Cleveland in 2016'
+          ),
+        Logro.milagro => (
+            titulo: 'Miracle',
+            texto: 'Win a series you trailed 3-0: nobody has done it in the real NBA'
+          ),
+        Logro.desdeElBarro => (
+            titulo: 'From the mud',
+            texto: 'Win the ring after coming through the play-in'
+          ),
+        Logro.numeroUno => (
+            titulo: 'Number 1',
+            texto: 'Make the No. 1 pick in the draft'
+          ),
+        Logro.fabricaDeMvp => (
+            titulo: 'MVP factory',
+            texto: 'Have the season MVP on your team'
+          ),
+        Logro.alTecho => (
+            titulo: 'To the rafters',
+            texto: 'Retire the jersey of one of your players'
+          ),
+        Logro.hechoEnCasa => (
+            titulo: 'Homegrown',
+            texto: 'Win the ring with a star you drafted'
+          ),
+        Logro.roboDelDraft => (
+            titulo: 'Draft steal',
+            texto: 'One of your second-round picks reaches 85 overall'
+          ),
+        Logro.llenoDePremios => (
+            titulo: 'Trophy cabinet',
+            texto: 'Win three individual awards in the same year'
+          ),
+        Logro.ojoDeLeyenda => (
+            titulo: 'Eye for a legend',
+            texto: 'Someone you drafted enters the Hall of Fame'
+          ),
+        Logro.delFondoALaCima => (
+            titulo: 'From worst to first',
+            texto: 'Win the ring within three years of finishing in the bottom five'
+          ),
+        Logro.todaUnaVida => (
+            titulo: 'A lifetime',
+            texto: 'Complete 20 seasons with the same team'
+          ),
+        Logro.sinTraspasos => (
+            titulo: 'No trades',
+            texto: 'Win the ring without making a single trade in the save'
+          ),
+        Logro.ultimaBala => (
+            titulo: 'Last shot',
+            texto: 'Win the ring with five starters over 32'
+          ),
+        Logro.sinEstrellas => (
+            titulo: 'No stars',
+            texto: 'Win the ring with nobody above 88 overall'
+          ),
+        Logro.guarderia => (
+            titulo: 'Kindergarten',
+            texto: 'Win the ring with nobody over 25 in your rotation'
+          ),
+        Logro.ahorrador => (
+            titulo: 'Penny pincher',
+            texto: 'Win the ring without going over the salary cap'
+          ),
+        Logro.soloCantera => (
+            titulo: 'All homegrown',
+            texto: 'Win the ring with five starters you drafted'
+          ),
+        Logro.maestroTactico => (
+            titulo: 'Tactical master',
+            texto: 'Win a ring with every attacking style'
+          ),
+        Logro.reyDelEste => (
+            titulo: 'Rule the East',
+            texto: 'Win the ring with all 15 Eastern teams'
+          ),
+        Logro.reyDelOeste => (
+            titulo: 'Rule the West',
+            texto: 'Win the ring with all 15 Western teams'
+          ),
+        Logro.losTreinta => (
+            titulo: 'All 30',
+            texto: 'Win the NBA title and the NBA Cup with all 30 teams'
+          ),
+      };
 }

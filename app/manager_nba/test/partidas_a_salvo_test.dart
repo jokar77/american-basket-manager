@@ -243,6 +243,10 @@ void main() {
     await db.customStatement('ALTER TABLE draft_en_curso DROP COLUMN elegidos');
     await db.customStatement('ALTER TABLE franquicia DROP COLUMN estilo');
     await db.customStatement('ALTER TABLE franquicia DROP COLUMN tutorial');
+    await db
+        .customStatement('ALTER TABLE franquicia DROP COLUMN traspasos');
+    await db.customStatement('DROP TABLE jugadores_drafteados');
+    await db.customStatement('DROP TABLE logros_conseguidos');
     await db.customStatement('PRAGMA user_version = 32');
 
     await cerrarYVolverAAbrir();
