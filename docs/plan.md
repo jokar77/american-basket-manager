@@ -36,7 +36,7 @@ https://jokar77.github.io/manager-nba/
   Se quita `sqlite3_flutter_libs`, que está descatalogado y ya no hace nada.
 - `web/sqlite3.wasm` y `web/drift_worker.js` bajados de las releases que
   corresponden a esas versiones. Hay que volver a hacerlo cada vez que se
-  suba drift o sqlite3. Caché del service worker: v15.
+  suba drift o sqlite3. Caché del service worker: v16.
 - **Android**: AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0 (los de la plantilla de
   Flutter 3.50). **Sin compilar**: no hay SDK de Android en la nube.
 - **Plantillas**: traspasos Clifford (OKC), Gordon/Nnaji ↔ Hachimura/Jones/
