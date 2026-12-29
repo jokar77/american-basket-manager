@@ -502,6 +502,12 @@ Future<RookieElegido?> elegirPorLaCpu(AppDatabase db) async {
 Future<List<RookieElegido>> avanzarDraftHastaElTurnoDe(
   AppDatabase db,
   String? pararEn,
+) =>
+    db.transaction(() => _avanzarDraftHastaElTurnoDe(db, pararEn));
+
+Future<List<RookieElegido>> _avanzarDraftHastaElTurnoDe(
+  AppDatabase db,
+  String? pararEn,
 ) async {
   final elegidos = <RookieElegido>[];
   while (true) {

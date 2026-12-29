@@ -10,6 +10,7 @@ import '../../domain/nueva_temporada_repository.dart';
 import '../../domain/entrenadores_repository.dart';
 import '../../domain/tutorial_repository.dart';
 import '../../domain/verano_repository.dart';
+import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 import '../mercado/agencia_libre_screen.dart';
 import '../mercado/entrenador_screen.dart';
@@ -83,7 +84,17 @@ Future<bool> _conTelonDeFondo(
       canPop: false,
       child: Scaffold(
         backgroundColor: Estilo.de(context).fondo,
-        body: const Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 18),
+              Text(t(context).laLigaSeMueve,
+                  style: TextStyle(color: Estilo.de(context).textoTenue)),
+            ],
+          ),
+        ),
       ),
     ),
   );

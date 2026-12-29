@@ -289,7 +289,20 @@ class TextosZh extends Textos {
   @override
   String get noClasificasteAPlayoffs => '本赛季你未能晋级季后赛。';
   @override
-  String get simularPlayoffsCompletos => '模拟完整季后赛';
+  String get simularRestoDePlayoffs =>
+      '模拟剩余季后赛';
+  @override
+  String get eliminadoDeLosPlayoffs =>
+      '你已被淘汰。可以模拟剩余比赛，看看谁能夺冠。';
+  @override
+  String get laLigaSeMueve =>
+      '联盟正在变动……';
+  @override
+  String get dineroDisponible =>
+      '可用资金';
+  @override
+  String elTopeSalarialEs(String tope) =>
+      '工资帽为$tope。';
   @override
   String get serieDecididaFaltaResto =>
       '你的系列赛已经结束——还需要等对阵图的其余部分揭晓，才能知道你的下一个对手。';
@@ -354,8 +367,6 @@ class TextosZh extends Textos {
   String get resolverPlayIn => '完成附加赛';
   @override
   String get simularRondaCompleta => '模拟整轮比赛';
-  @override
-  String get simularTodoBtn => '全部模拟';
   @override
   String get bracketTitulo => '对阵图';
   @override
@@ -591,8 +602,6 @@ class TextosZh extends Textos {
   @override
   String sinRecambioEn(String lista) => '以下位置无替补：$lista。';
   @override
-  String libresBajoElTope(String cantidad) => '工资帽下还有$cantidad空间。';
-  @override
   String get yaNoNegocia => '已停止谈判';
   @override
   String negociarConN(int n) => '谈判（$n）';
@@ -620,11 +629,6 @@ class TextosZh extends Textos {
   String get ningunContratoSeAcaba => '没有合同到期：你的阵容还会再锁定一年。';
   @override
   String continuarConNAgenciaLibre(int n) => '继续（$n人将进入自由市场）';
-  @override
-  String porEncimaDelTope(String cantidad) => '你已超出工资帽$cantidad：只能开出底薪合同。';
-  @override
-  String teQuedanBajoElTope(String espacio, String tope) =>
-      '在$tope的工资帽下，你还剩$espacio空间。';
   @override
   String get seAcaboLaNegociacion => '谈判\n已结束';
   @override

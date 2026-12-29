@@ -367,6 +367,18 @@ Future<int> colocarAgentesLibresDeNivel(
       .toList();
   final soloCpu = todos.where((e) => e != equipoUsuario).toList();
 
+  // Margen de cada equipo con hueco (null si está al tope). Se calcula una
+  // vez y solo se rehace el del equipo que se mueve: preguntárselo a los 30
+  // por cada agente libre era lo que más tardaba al cerrar el verano.
+  final margenes = <String, int?>{};
+  Future<void> medir(String equipo) async =>
+      margenes[equipo] = await tamanoDePlantilla(db, equipo) >= plantillaMaxima
+          ? null
+          : await espacioSalarial(db, equipo);
+  for (final equipo in todos) {
+    await medir(equipo);
+  }
+
   var colocados = 0;
   for (final jugador in await agentesLibres(db)) {
     if (jugador.media < _mediaQueNoSeQuedaLibre) break; // vienen ordenados
@@ -380,8 +392,8 @@ Future<int> colocarAgentesLibresDeNivel(
     // permitírselo y a quien más le pesa un hueco en la plantilla.
     final conSitio = <String, int>{};
     for (final equipo in equipos) {
-      if (await tamanoDePlantilla(db, equipo) >= plantillaMaxima) continue;
-      conSitio[equipo] = await espacioSalarial(db, equipo);
+      final margen = margenes[equipo];
+      if (margen != null) conSitio[equipo] = margen;
     }
     // Con las 30 plantillas al tope no hay hueco literal, pero eso no
     // significa que un jugador de este nivel se quede sin equipo: alguien
@@ -399,12 +411,12 @@ Future<int> colocarAgentesLibresDeNivel(
     final porMargen = conSitio.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    var colocado = false;
+    String? destino;
     for (final candidato in porMargen) {
       final firmado = await ficharAgenteLibre(db,
           jugadorId: jugador.id, equipo: candidato.key);
       if (firmado != null) {
-        colocado = true;
+        destino = candidato.key;
         break;
       }
     }
@@ -413,12 +425,12 @@ Future<int> colocarAgentesLibresDeNivel(
     // firmando por el mínimo con quien tenga más margen — que es justo lo
     // que hacen los veteranos buenos en la NBA real cuando se quedan sin
     // mercado. Lo que no puede ser es que se pase el año en su casa.
-    if (!colocado) {
+    if (destino == null) {
+      destino = porMargen.first.key;
       await ficharAgenteLibre(db,
-          jugadorId: jugador.id,
-          equipo: porMargen.first.key,
-          salario: salarioMinimo);
+          jugadorId: jugador.id, equipo: destino, salario: salarioMinimo);
     }
+    await medir(destino);
     colocados++;
   }
   return colocados;
@@ -454,11 +466,16 @@ Future<String?> _cortarParaHacerSitio(
 
   String? mejorEquipo;
   Jugador? aCortar;
+  // La liga de una vez, y no equipo a equipo: son 30 consultas menos por
+  // cada agente libre que hay que colocar.
+  final porEquipo = <String, List<Jugador>>{};
+  for (final j in await (db.select(db.jugadores)
+        ..where((t) => t.equipo.isIn(equipos) & t.retirado.equals(false)))
+      .get()) {
+    porEquipo.putIfAbsent(j.equipo, () => []).add(j);
+  }
   for (final equipo in equipos) {
-    final plantilla = await (db.select(db.jugadores)
-          ..where((t) => t.equipo.equals(equipo) & t.retirado.equals(false)))
-        .get()
-      ..sort(ordenDeCorte);
+    final plantilla = [...?porEquipo[equipo]]..sort(ordenDeCorte);
     if (plantilla.isEmpty) continue;
 
     // Por ese orden, el primero que se pueda soltar sin dejar un puesto

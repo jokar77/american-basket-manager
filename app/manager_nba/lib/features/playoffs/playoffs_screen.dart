@@ -133,10 +133,12 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
       () => avanzarPlayoffsUnPartido(widget.db, widget.equipoUsuario));
 
   Future<void> _simularTodo() =>
-      _simularYComprobarCampeon(() => simularPlayoffsCompletos(widget.db));
+      _simularYComprobarCampeon(() => simularPlayoffsCompletos(widget.db,
+              equipoUsuario: widget.equipoUsuario));
 
   Future<void> _simularRonda() =>
-      _simularYComprobarCampeon(() => simularRondaPlayoffsCompleta(widget.db));
+      _simularYComprobarCampeon(() => simularRondaPlayoffsCompleta(widget.db,
+              equipoUsuario: widget.equipoUsuario));
 
   @override
   Widget build(BuildContext context) {
@@ -170,12 +172,8 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
                 child: Text(t(context).playoffsSeSiembranAlTerminar));
           }
 
-          // "Implicado" = tu equipo sigue vivo en el play-in o el bracket
-          // (no solo clasificado directo a playoffs).
-          final implicado = series.any((s) =>
-              (s.equipoA == widget.equipoUsuario ||
-                  s.equipoB == widget.equipoUsuario) &&
-              (s.ganador == null || s.ganador == widget.equipoUsuario));
+          final vivo = situacionEnPlayoffs(series, widget.equipoUsuario) ==
+              SituacionEnPlayoffs.vivo;
           final finalNba =
               series.where((s) => s.conferencia == 'Final').firstOrNull;
           final playIn = series.where((s) => s.ronda == 0).toList();
@@ -221,25 +219,23 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
               ] else
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _procesando ? null : _simularRonda,
-                          child: Text(playInSinResolver
-                              ? t(context).resolverPlayIn
-                              : t(context).simularRondaCompleta),
+                      if (!vivo) ...[
+                        FilledButton.icon(
+                          onPressed: _procesando ? null : _simularTodo,
+                          icon: const Icon(Icons.fast_forward, size: 18),
+                          label: Text(t(context).simularRestoDePlayoffs),
                         ),
-                      ),
-                      if (!implicado) ...[
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _procesando ? null : _simularTodo,
-                            child: Text(t(context).simularTodoBtn),
-                          ),
-                        ),
+                        const SizedBox(height: 8),
                       ],
+                      OutlinedButton(
+                        onPressed: _procesando ? null : _simularRonda,
+                        child: Text(playInSinResolver
+                            ? t(context).resolverPlayIn
+                            : t(context).simularRondaCompleta),
+                      ),
                     ],
                   ),
                 ),

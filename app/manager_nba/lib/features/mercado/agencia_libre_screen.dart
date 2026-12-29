@@ -13,6 +13,8 @@ import '../../domain/posiciones.dart';
 import '../../domain/salarios.dart';
 import '../../domain/tipo_evento_temporada.dart';
 import '../roster/roster_config_screen.dart';
+import 'dialogo_de_oferta.dart';
+import 'dinero_disponible.dart';
 
 /// El mercado de agentes libres. Hasta que la plantilla no esté completa
 /// (mínimo de jugadores y los 5 puestos con recambio) no se puede seguir:
@@ -112,8 +114,13 @@ class _AgenciaLibreScreenState extends State<AgenciaLibreScreen> {
     if (_cerrada) return;
     final respuesta = await showDialog<RespuestaFichaje>(
       context: context,
-      builder: (context) =>
-          _DialogoDeFichaje(db: widget.db, jugador: jugador, equipo: widget.equipoUsuario),
+      builder: (context) => DialogoDeOferta<RespuestaFichaje>(
+        jugador: jugador,
+        pide: precioDeAgenteLibre(jugador),
+        onOfrecer: (salario, anios) => ofrecerContratoFichaje(
+            widget.db, jugador.id,
+            equipo: widget.equipoUsuario, salario: salario, anios: anios),
+      ),
     );
     if (respuesta == null || !mounted) return;
 
@@ -180,9 +187,12 @@ class _AgenciaLibreScreenState extends State<AgenciaLibreScreen> {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: DineroDisponible(espacio: _espacio),
+                  ),
                   _Estado(
                     huecos: _huecos,
-                    espacio: _espacio,
                     plantilla: _plantilla,
                   ),
                   if (!_huecos.plantillaAlCompleto && !_cerrada)
@@ -272,12 +282,10 @@ class _AgenciaLibreScreenState extends State<AgenciaLibreScreen> {
 
 class _Estado extends StatelessWidget {
   final HuecosDePlantilla huecos;
-  final int espacio;
   final int plantilla;
 
   const _Estado({
     required this.huecos,
-    required this.espacio,
     required this.plantilla,
   });
 
@@ -322,14 +330,6 @@ class _Estado extends StatelessWidget {
                 t(context).sinRecambioEn(huecos.puestosSinCubrir.join(', ')),
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface)),
-          const SizedBox(height: 4),
-          Text(
-            espacio < 0
-                ? t(context).porEncimaDelTopeSoloMinimo
-                : t(context).libresBajoElTope(formatearSalario(espacio)),
-            style: TextStyle(
-                fontSize: 12, color: Theme.of(context).colorScheme.outline),
-          ),
         ],
       ),
     );
@@ -436,131 +436,6 @@ class _FilaAgenteLibre extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Diálogo de oferta a un agente libre: sueldo y años, con el precio que
-/// pide como referencia. Mismo mecanismo que la negociación de renovaciones
-/// (ver renovaciones_screen.dart) — no hay motivo para que fichar a alguien
-/// nuevo sea más fácil que retener a alguien que ya es tuyo.
-class _DialogoDeFichaje extends StatefulWidget {
-  final AppDatabase db;
-  final Jugador jugador;
-  final String equipo;
-
-  const _DialogoDeFichaje({
-    required this.db,
-    required this.jugador,
-    required this.equipo,
-  });
-
-  @override
-  State<_DialogoDeFichaje> createState() => _DialogoDeFichajeState();
-}
-
-class _DialogoDeFichajeState extends State<_DialogoDeFichaje> {
-  late double _salario = precioDeAgenteLibre(widget.jugador).toDouble();
-  late int _anios = aniosContratoEstimados(edad: widget.jugador.edad);
-  bool _enviando = false;
-
-  Future<void> _enviar() async {
-    setState(() => _enviando = true);
-    final respuesta = await ofrecerContratoFichaje(
-      widget.db,
-      widget.jugador.id,
-      equipo: widget.equipo,
-      salario: _salario.round(),
-      anios: _anios,
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop(respuesta);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pide = precioDeAgenteLibre(widget.jugador);
-    final ratio = _salario / pide;
-    final probabilidad = probabilidadDeAceptar(
-      salario: _salario.round(),
-      pedido: pide,
-      anios: _anios,
-      edad: widget.jugador.edad,
-      ofertasRechazadas: widget.jugador.ofertasRechazadas,
-    );
-
-    return AlertDialog(
-      title: Text(t(context).ofertaA(widget.jugador.nombreFicticio)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t(context).pideAlAnio(formatearSalario(pide)),
-              style: TextStyle(color: Theme.of(context).colorScheme.outline)),
-          const SizedBox(height: 16),
-          Text(t(context).sueldoLabel(formatearSalario(_salario.round())),
-              style: const TextStyle(fontWeight: FontWeight.bold)),
-          Slider(
-            value: _salario,
-            min: salarioMinimo.toDouble(),
-            max: (pide * 1.6).clamp(salarioMinimo * 2, salarioMaximo).toDouble(),
-            onChanged: _enviando ? null : (v) => setState(() => _salario = v),
-          ),
-          // Altura fija: este texto cambia de una a dos líneas según lo que
-          // ofrezcas, y sin reservarle el sitio el diálogo entero pegaba un
-          // salto cada vez que movías el slider.
-          SizedBox(
-            height: 32,
-            child: Text(
-              ratio < 0.75
-                  ? t(context).insultoOferta
-                  : probabilidad < 0.25
-                      ? t(context).ofertaImprobable
-                      : probabilidad < 0.6
-                          ? t(context).ofertaSePuedePensar
-                          : probabilidad < 0.9
-                              ? t(context).ofertaProbableAceptar
-                              : t(context).ofertaSeguraAceptar,
-              style: TextStyle(
-                fontSize: 12,
-                color: ratio < 0.75 || probabilidad < 0.25
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.outline,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(t(context).aniosLabelDosPuntos),
-              IconButton(
-                icon: const Icon(Icons.remove_circle_outline),
-                onPressed: _enviando || _anios <= 1
-                    ? null
-                    : () => setState(() => _anios--),
-              ),
-              Text('$_anios',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline),
-                onPressed: _enviando || _anios >= 5
-                    ? null
-                    : () => setState(() => _anios++),
-              ),
-            ],
-          ),
-        ],
-      ),
-      actions: [
-        BotonDialogoSecundario(
-          texto: t(context).cancelar,
-          onPressed: _enviando ? null : () => Navigator.of(context).pop(),
-        ),
-        BotonDialogoPrincipal(
-          texto: t(context).ofrecer,
-          onPressed: _enviando ? null : _enviar,
-        ),
-      ],
     );
   }
 }

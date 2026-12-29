@@ -291,7 +291,20 @@ class TextosEn extends Textos {
   String get noClasificasteAPlayoffs =>
       "You didn't make the playoffs this season.";
   @override
-  String get simularPlayoffsCompletos => 'Simulate full playoffs';
+  String get simularRestoDePlayoffs =>
+      'Simulate the rest of the playoffs';
+  @override
+  String get eliminadoDeLosPlayoffs =>
+      'You have been knocked out. You can simulate what is left and see who wins the ring.';
+  @override
+  String get laLigaSeMueve =>
+      'The league is on the move…';
+  @override
+  String get dineroDisponible =>
+      'Money available';
+  @override
+  String elTopeSalarialEs(String tope) =>
+      'The salary cap is $tope.';
   @override
   String get serieDecididaFaltaResto =>
       'Your series is decided — the rest of the bracket needs to play out to know your next opponent.';
@@ -361,8 +374,6 @@ class TextosEn extends Textos {
   String get resolverPlayIn => 'Resolve the Play-in';
   @override
   String get simularRondaCompleta => 'Simulate full round';
-  @override
-  String get simularTodoBtn => 'Simulate everything';
   @override
   String get bracketTitulo => 'Bracket';
   @override
@@ -615,9 +626,6 @@ class TextosEn extends Textos {
   @override
   String sinRecambioEn(String lista) => 'No backup at: $lista.';
   @override
-  String libresBajoElTope(String cantidad) =>
-      '$cantidad available under the cap.';
-  @override
   String get yaNoNegocia => 'No longer negotiating';
   @override
   String negociarConN(int n) => 'Negotiate ($n)';
@@ -649,12 +657,6 @@ class TextosEn extends Textos {
   @override
   String continuarConNAgenciaLibre(int n) =>
       'Continue ($n heading to free agency)';
-  @override
-  String porEncimaDelTope(String cantidad) =>
-      'You\'re $cantidad over the cap: you can only offer minimum contracts.';
-  @override
-  String teQuedanBajoElTope(String espacio, String tope) =>
-      'You have $espacio left under the $tope cap.';
   @override
   String get seAcaboLaNegociacion => 'Negotiation\nis over';
   @override

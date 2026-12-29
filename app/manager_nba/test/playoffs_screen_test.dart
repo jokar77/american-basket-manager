@@ -181,7 +181,7 @@ void main() {
     // DEN no está implicado en los playoffs de este fixture (récords
     // ficticios que no le dan un puesto), así que solo hace falta
     // "Simular todo" para llegar al campeón dentro del propio widget test.
-    await tester.tap(find.widgetWithText(FilledButton, 'Simular todo'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Simular el resto de los playoffs'));
     await tester.pump();
     // Deja completar la animación de entrada del diálogo.
     await tester.pump(const Duration(milliseconds: 300));
@@ -203,5 +203,36 @@ void main() {
         findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Resolver el Play-In'),
         findsOneWidget);
+  });
+
+  testWidgets('eliminado tras ganar una ronda, se puede simular el resto',
+      (WidgetTester tester) async {
+    await sembrarPlayoffs(db);
+    await simularRondaPlayoffsCompleta(db); // play-in
+    await simularRondaPlayoffsCompleta(db); // primera ronda
+    // DEN gana la primera ronda y pierde la segunda.
+    final series = await leerSeries(db);
+    Future<void> escribir(Serie s) =>
+        db.update(db.seriesPlayoffs).replace(s);
+    final semis = series.firstWhere((s) => s.etapa == 'semis_a');
+    final previa = series.firstWhere((s) =>
+        s.ronda == 1 && s.ganador == semis.equipoA);
+    await escribir(previa.copyWith(
+        equipoA: previa.ganador == previa.equipoA ? 'DEN' : null,
+        equipoB: previa.ganador == previa.equipoB ? 'DEN' : null,
+        ganador: const Value('DEN')));
+    await pump(tester);
+    expect(find.text('Simular el resto de los playoffs'), findsNothing);
+
+    await escribir(semis.copyWith(
+        equipoA: 'DEN', ganador: Value(semis.equipoB), victoriasB: 4));
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester);
+    final boton = find.text('Simular el resto de los playoffs');
+    expect(boton, findsOneWidget);
+
+    await tester.tap(boton);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Campeones de la liga'), findsWidgets);
   });
 }

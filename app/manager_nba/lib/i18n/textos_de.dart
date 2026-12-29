@@ -294,7 +294,20 @@ class TextosDe extends Textos {
   String get noClasificasteAPlayoffs =>
       'Du hast dich diese Saison nicht für die Playoffs qualifiziert.';
   @override
-  String get simularPlayoffsCompletos => 'Komplette Playoffs simulieren';
+  String get simularRestoDePlayoffs =>
+      'Restliche Playoffs simulieren';
+  @override
+  String get eliminadoDeLosPlayoffs =>
+      'Du bist ausgeschieden. Simuliere den Rest und sieh, wer den Ring holt.';
+  @override
+  String get laLigaSeMueve =>
+      'In der Liga tut sich was…';
+  @override
+  String get dineroDisponible =>
+      'Verfügbares Geld';
+  @override
+  String elTopeSalarialEs(String tope) =>
+      'Das Gehaltsdach liegt bei $tope.';
   @override
   String get serieDecididaFaltaResto =>
       'Deine Serie ist entschieden — der Rest des Playoff-Schemas muss sich noch klären, um deinen nächsten Gegner zu kennen.';
@@ -365,8 +378,6 @@ class TextosDe extends Textos {
   String get resolverPlayIn => 'Play-in klären';
   @override
   String get simularRondaCompleta => 'Komplette Runde simulieren';
-  @override
-  String get simularTodoBtn => 'Alles simulieren';
   @override
   String get bracketTitulo => 'Playoff-Schema';
   @override
@@ -622,8 +633,6 @@ class TextosDe extends Textos {
   @override
   String sinRecambioEn(String lista) => 'Keine Vertretung bei: $lista.';
   @override
-  String libresBajoElTope(String cantidad) => '$cantidad frei unter dem Cap.';
-  @override
   String get yaNoNegocia => 'Verhandelt nicht mehr';
   @override
   String negociarConN(int n) => 'Verhandeln ($n)';
@@ -655,12 +664,6 @@ class TextosDe extends Textos {
   @override
   String continuarConNAgenciaLibre(int n) =>
       'Weiter ($n gehen in die Free Agency)';
-  @override
-  String porEncimaDelTope(String cantidad) =>
-      'Du liegst $cantidad über dem Cap: du kannst nur Minimalverträge anbieten.';
-  @override
-  String teQuedanBajoElTope(String espacio, String tope) =>
-      'Dir bleiben $espacio unter dem Cap von $tope.';
   @override
   String get seAcaboLaNegociacion => 'Verhandlung\nbeendet';
   @override

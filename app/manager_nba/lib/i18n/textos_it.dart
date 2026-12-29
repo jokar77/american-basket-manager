@@ -293,7 +293,20 @@ class TextosIt extends Textos {
   String get noClasificasteAPlayoffs =>
       'Non ti sei qualificato per i playoff questa stagione.';
   @override
-  String get simularPlayoffsCompletos => 'Simula tutti i playoff';
+  String get simularRestoDePlayoffs =>
+      'Simula il resto dei playoff';
+  @override
+  String get eliminadoDeLosPlayoffs =>
+      'Sei stato eliminato. Puoi simulare il resto e vedere chi vince l’anello.';
+  @override
+  String get laLigaSeMueve =>
+      'La lega si sta muovendo…';
+  @override
+  String get dineroDisponible =>
+      'Soldi disponibili';
+  @override
+  String elTopeSalarialEs(String tope) =>
+      'Il tetto salariale è di $tope.';
   @override
   String get serieDecididaFaltaResto =>
       'La tua serie è decisa — manca il resto del tabellone per sapere chi sarà il tuo prossimo avversario.';
@@ -364,8 +377,6 @@ class TextosIt extends Textos {
   String get resolverPlayIn => 'Risolvi il Play-in';
   @override
   String get simularRondaCompleta => 'Simula il turno completo';
-  @override
-  String get simularTodoBtn => 'Simula tutto';
   @override
   String get bracketTitulo => 'Tabellone';
   @override
@@ -620,9 +631,6 @@ class TextosIt extends Textos {
   @override
   String sinRecambioEn(String lista) => 'Nessun cambio in: $lista.';
   @override
-  String libresBajoElTope(String cantidad) =>
-      '$cantidad liberi sotto il tetto.';
-  @override
   String get yaNoNegocia => 'Non negozia più';
   @override
   String negociarConN(int n) => 'Negozia ($n)';
@@ -654,12 +662,6 @@ class TextosIt extends Textos {
   @override
   String continuarConNAgenciaLibre(int n) =>
       'Continua ($n vanno in free agency)';
-  @override
-  String porEncimaDelTope(String cantidad) =>
-      'Sei $cantidad sopra il tetto salariale: puoi offrire solo contratti minimi.';
-  @override
-  String teQuedanBajoElTope(String espacio, String tope) =>
-      'Ti restano $espacio sotto il tetto di $tope.';
   @override
   String get seAcaboLaNegociacion => 'Trattativa\nconclusa';
   @override

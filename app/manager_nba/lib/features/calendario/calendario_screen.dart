@@ -210,11 +210,13 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
       () => avanzarPlayoffsUnPartido(widget.db, widget.equipoUsuario));
 
   Future<void> _simularPlayoffsCompletos() => _simularPlayoffsYComprobarCampeon(
-      () => simularPlayoffsCompletos(widget.db));
+      () => simularPlayoffsCompletos(widget.db,
+              equipoUsuario: widget.equipoUsuario));
 
   Future<void> _simularRestoDeRondaDePlayoffs() =>
       _simularPlayoffsYComprobarCampeon(
-          () => simularRondaPlayoffsCompleta(widget.db));
+          () => simularRondaPlayoffsCompleta(widget.db,
+              equipoUsuario: widget.equipoUsuario));
 
   /// Cierra el año y arranca el siguiente (envejecimiento, retiradas,
   /// draft, calendario nuevo) enseñando antes el resumen de pretemporada.
@@ -893,9 +895,7 @@ class _PanelPlayoffs extends StatelessWidget {
             (s.equipoA == equipoUsuario || s.equipoB == equipoUsuario) &&
             s.ganador == null)
         .firstOrNull;
-    final implicado = series.any((s) =>
-        (s.equipoA == equipoUsuario || s.equipoB == equipoUsuario) &&
-        (s.ganador == null || s.ganador == equipoUsuario));
+    final situacion = situacionEnPlayoffs(series, equipoUsuario);
 
     return Card(
       margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -948,14 +948,17 @@ class _PanelPlayoffs extends StatelessWidget {
                   child: Text(t(context).simularPartidoDePlayoffs),
                 ),
               ),
-            ] else if (!implicado) ...[
-              Text(t(context).noClasificasteAPlayoffs),
+            ] else if (situacion != SituacionEnPlayoffs.vivo) ...[
+              Text(situacion == SituacionEnPlayoffs.eliminado
+                  ? t(context).eliminadoDeLosPlayoffs
+                  : t(context).noClasificasteAPlayoffs),
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton(
+                child: FilledButton.icon(
                   onPressed: procesando ? null : onSimularTodo,
-                  child: Text(t(context).simularPlayoffsCompletos),
+                  icon: const Icon(Icons.fast_forward, size: 18),
+                  label: Text(t(context).simularRestoDePlayoffs),
                 ),
               ),
             ] else ...[
