@@ -474,6 +474,31 @@ void main() {
     expect(estado.equipoNba, isNull);
   });
 
+  test('los veranos libres no interrumpen la carrera ni borran medallas '
+      'continentales anteriores', () async {
+    final jugadorId = await llevarHastaLaNba(Random(4));
+    await db.into(db.historialSeleccion).insert(
+          HistorialSeleccionCompanion.insert(
+            anio: const Value(2033),
+            edad: 23,
+            torneo: 'eurobasket',
+            puesto: 'oro',
+          ),
+        );
+
+    // En 2037 y 2038 ni siquiera una estrella recibe una convocatoria.
+    for (final edad in [27, 28]) {
+      await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
+          .write(JugadoresCompanion(edad: Value(edad), media: const Value(92)));
+      expect(await convocatoriaDelVerano(db, random: Random(1)), isNull);
+    }
+
+    final medalla = (await leerExtrasDeCarrera(db)).medallero.single;
+    expect(medalla.torneo, TorneoSeleccion.eurobasket);
+    expect(medalla.puesto, PuestoSeleccion.oro);
+    expect(medalla.anio, 2033);
+  });
+
   test('ir con la selección se guarda y carga el verano; renunciar lo '
       'descarga', () async {
     final jugadorId = await llevarHastaLaNba(Random(4));

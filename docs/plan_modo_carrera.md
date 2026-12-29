@@ -30,8 +30,8 @@ naranja de Franquicia).
 4. Temporadas NBA — tus 82 partidos y los playoffs con el motor real; el
    resto de la liga se resuelve con un nivel por equipo que cambia cada
    verano (`liga_de_carrera.dart`). Hay clasificación, playoffs, anillos,
-   lesiones, premios y, en verano, la selección (Mundial, Juegos y
-   continental con el calendario real; decides si vas). Al cerrar el año
+   lesiones y premios. Solo decides si vas con la selección cuando te
+   convocan para el Mundial o los Juegos Olímpicos. Al cerrar el año
    te quedas o fichas: un equipo mejor que paga menos o uno peor que paga
    más.
 5. Retiro — desde los 33 cuando quieras (`retirarsePorDecision`), o

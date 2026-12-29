@@ -6,13 +6,13 @@ import 'package:manager_nba/domain/rutas_juveniles.dart';
 import 'package:manager_nba/domain/seleccion_nacional.dart';
 
 void main() {
-  test('el calendario es el real: uno libre de cada cuatro veranos', () {
-    expect(torneoDelVerano(2027, 'ESP'), TorneoSeleccion.mundial);
-    expect(torneoDelVerano(2028, 'ESP'), TorneoSeleccion.juegos);
-    expect(torneoDelVerano(2029, 'ESP'), TorneoSeleccion.eurobasket);
-    expect(torneoDelVerano(2029, 'ARG'), TorneoSeleccion.americup);
-    expect(torneoDelVerano(2029, 'AUS'), TorneoSeleccion.asiaCup);
-    expect(torneoDelVerano(2030, 'ESP'), isNull);
+  test('tras el Mundial y los Juegos hay dos veranos sin torneo', () {
+    for (final anio in [2027, 2031, 2035, 2039, 2043, 2047]) {
+      expect(torneoDelVerano(anio), TorneoSeleccion.mundial);
+      expect(torneoDelVerano(anio + 1), TorneoSeleccion.juegos);
+      expect(torneoDelVerano(anio + 2), isNull);
+      expect(torneoDelVerano(anio + 3), isNull);
+    }
   });
 
   double parte(String pais, int media, TorneoSeleccion torneo,
