@@ -113,4 +113,21 @@ void main() {
     }
     expect(vistas, GravedadLesion.values.toSet());
   });
+
+  test('sin lesiones tampoco se juegan siempre los 82', () {
+    final rng = Random(5);
+    double jugados(int edad) {
+      final anos = [
+        for (var i = 0; i < 2000; i++)
+          82 - descansosDeLaTemporada(rng: rng, edad: edad),
+      ];
+      expect(anos.toSet().length, greaterThan(5));
+      expect(anos.where((p) => p == 82).length, lessThan(400));
+      expect(anos.reduce(min), greaterThanOrEqualTo(66));
+      return anos.reduce((a, b) => a + b) / anos.length;
+    }
+
+    expect(jugados(24), closeTo(78, 1));
+    expect(jugados(37), lessThan(jugados(24) - 2));
+  });
 }

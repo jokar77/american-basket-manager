@@ -769,6 +769,7 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
     niveles: niveles,
     rng: rng,
     partidosBaja: lesion?.partidosBaja ?? 0,
+    descansos: descansosDeLaTemporada(rng: rng, edad: jugador.edad),
     bajaEnPlayoffs: lesion?.gravedad == GravedadLesion.grave,
   );
   final numeros = equipo.regular;

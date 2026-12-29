@@ -1447,6 +1447,15 @@ class TextosIt extends Textos {
   String temporadasYPartidos(int temporadas, int partidos) =>
       '$temporadas stagioni · $partidos partite';
   @override
+  String puestoEnPuntos(int n) =>
+      n == 1 ? 'Miglior marcatore di sempre' : '$nº miglior marcatore di sempre';
+  @override
+  String puestoEnAsistencias(int n) =>
+      n == 1 ? 'Miglior assistman di sempre' : '$nº miglior assistman di sempre';
+  @override
+  String puestoEnRebotes(int n) =>
+      n == 1 ? 'Miglior rimbalzista di sempre' : '$nº miglior rimbalzista di sempre';
+  @override
   String resultadoPlayoffs(int ronda) => switch (ronda) {
         0 =>
           'Fuori dai playoff',

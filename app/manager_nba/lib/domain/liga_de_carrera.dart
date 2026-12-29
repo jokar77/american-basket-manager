@@ -216,12 +216,14 @@ class TemporadaDeEquipo {
 
 /// Juega la temporada entera de tu equipo. Los [partidosBaja] que te
 /// pierdes se juegan igual, pero sin ti; con [bajaEnPlayoffs] tampoco
-/// llegas a la eliminatoria (aunque el anillo, si cae, es de todos).
+/// llegas a la eliminatoria (aunque el anillo, si cae, es de todos). Los
+/// [descansos] son faltas sueltas, repartidas por el resto del curso.
 TemporadaDeEquipo jugarTemporadaDeLiga({
   required Jugador protagonista,
   required Map<String, double> niveles,
   required Random rng,
   int partidosBaja = 0,
+  int descansos = 0,
   bool bajaEnPlayoffs = false,
 }) {
   final miEquipo = protagonista.equipo;
@@ -261,10 +263,18 @@ TemporadaDeEquipo jugarTemporadaDeLiga({
   final calendario = rivales.keys.toList()..shuffle(rng);
   final inicioBaja =
       rng.nextInt(max(1, partidosPorTemporadaNba - partidosBaja + 1));
+  final disponibles = [
+    for (var i = 0; i < partidosPorTemporadaNba; i++)
+      if (i < inicioBaja || i >= inicioBaja + partidosBaja) i,
+  ];
+  // Quien se pasa medio año de baja también descansa la mitad.
+  final sinJugar = (descansos * disponibles.length / partidosPorTemporadaNba)
+      .round();
+  final juegoEl = ([...disponibles]..shuffle(rng)).skip(sinJugar).toSet();
   var misVictorias = 0;
   for (var i = 0; i < partidosPorTemporadaNba; i++) {
-    final juego = i < inicioBaja || i >= inicioBaja + partidosBaja;
-    if (ganoA(calendario[i % calendario.length], i.isEven, juego, regular)) {
+    if (ganoA(calendario[i % calendario.length], i.isEven, juegoEl.contains(i),
+        regular)) {
       misVictorias++;
     }
   }

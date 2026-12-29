@@ -199,3 +199,9 @@ LesionDeCarrera? sortearLesion({
   }
   return null;
 }
+
+/// Los partidos sueltos que te pierdes sin estar lesionado: descansos,
+/// golpes, un resfriado. Sin esto, todo año sin lesión —casi ocho de cada
+/// diez— acababa en 82 clavados. Con la edad te reservan más.
+int descansosDeLaTemporada({required Random rng, required int edad}) =>
+    rng.nextInt(9) + rng.nextInt((edad - 30).clamp(0, 8) + 1);

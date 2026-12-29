@@ -6,12 +6,14 @@ import '../../data/database/app_database.dart';
 import '../../domain/carrera_repository.dart';
 import '../../domain/entrenadores_repository.dart' show formatearMillones;
 import '../../domain/equipos_info.dart';
+import '../../domain/lideres_historicos_repository.dart';
 import '../../domain/modo_carrera_repository.dart';
 import '../../domain/salarios.dart';
 import '../../i18n/textos.dart';
 import '../../shared/momento_dialog.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
+import '../../shared/numeros.dart';
 
 /// El hub del Modo Carrera: una única pantalla que cambia de contenido y de
 /// botón según la fase de la partida (juvenil, predraft, nba, retirado), en
@@ -944,6 +946,7 @@ class _DatosDeRetiro {
   final List<String> camisetasRetiradas;
   final ExtrasDeCarrera extras;
   final int? puestoDraft;
+  final PuestosHistoricos puestos;
 
   const _DatosDeRetiro({
     required this.carrera,
@@ -951,6 +954,7 @@ class _DatosDeRetiro {
     required this.camisetasRetiradas,
     required this.extras,
     required this.puestoDraft,
+    required this.puestos,
   });
 }
 
@@ -975,6 +979,7 @@ class _ResumenDeRetiro extends StatelessWidget {
       camisetasRetiradas: camisetas.map((c) => c.equipo).toList(),
       extras: await leerExtrasDeCarrera(db),
       puestoDraft: (await leerPartidaCarrera(db))?.puestoDraft,
+      puestos: await leerPuestosHistoricos(db, jugadorId),
     );
   }
 
@@ -1042,6 +1047,39 @@ class _ResumenDeRetiro extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(textos.temporadasYPartidos(
                     carrera.temporadas, carrera.partidos)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _Estadistica(
+                        label: textos.ordenPuntos,
+                        valor: conSeparadores(carrera.puntos)),
+                    _Estadistica(
+                        label: textos.ordenAsistencias,
+                        valor: conSeparadores(carrera.asistencias)),
+                    _Estadistica(
+                        label: textos.ordenRebotes,
+                        valor: conSeparadores(carrera.rebotes)),
+                  ],
+                ),
+                for (final (puesto, texto) in [
+                  (datos.puestos.puntos, textos.puestoEnPuntos),
+                  (datos.puestos.asistencias, textos.puestoEnAsistencias),
+                  (datos.puestos.rebotes, textos.puestoEnRebotes),
+                ])
+                  if (puesto != null) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(Icons.leaderboard,
+                            color: colorModoCarrera, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(texto(puesto),
+                              style: titular(e, tamano: 15)),
+                        ),
+                      ],
+                    ),
+                  ],
                 if (datos.enHallDeLaFama) ...[
                   const SizedBox(height: 14),
                   Row(

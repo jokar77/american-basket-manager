@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
+import '../../shared/numeros.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/carrera_repository.dart';
 import '../../domain/lideres_historicos_repository.dart';
@@ -133,7 +134,7 @@ class _ListaDeLideres extends StatelessWidget {
             style: titular(e, tamano: 16, color: color ?? e.textoTenue),
           ),
           trailing: Text(
-            _conSeparadores(l.total),
+            conSeparadores(l.total),
             maxLines: 1,
             style: cifra(e, tamano: 18, color: color),
           ),
@@ -161,14 +162,4 @@ class _ListaDeLideres extends StatelessWidget {
       ),
     ));
   }
-}
-
-/// 32292 -> "32.292". Los totales de carrera son números largos.
-String _conSeparadores(int valor) {
-  final texto = valor.toString();
-  final partes = <String>[];
-  for (var i = texto.length; i > 0; i -= 3) {
-    partes.insert(0, texto.substring(i - 3 < 0 ? 0 : i - 3, i));
-  }
-  return partes.join('.');
 }
