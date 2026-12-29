@@ -16,7 +16,7 @@ ver abajo). Es la misma prioridad que ya estaba escrita en
 
 ## Dónde estamos hoy
 
-- **Jugable ahora mismo**: [jokar77.github.io/manager-nba](https://jokar77.github.io/manager-nba/)
+- **Jugable ahora mismo**: [jokar77.github.io/american-basket-manager](https://jokar77.github.io/american-basket-manager/)
   (web/PWA, instalable desde el móvil). Se publica sola en cada `git push`
   a `main`.
 - **Dos modos, no uno.** Desde el 25 de agosto de 2026 el juego tiene
@@ -60,7 +60,7 @@ Ya se puede compilar desde este PC (`flutter build appbundle
 - [ ] Formulario de consentimiento UE (UMP) — obligatorio con tráfico
       europeo, antes del primer anuncio.
 - [x] Política de privacidad publicada — hecho el 27 de agosto de 2026,
-      [jokar77.github.io/manager-nba/privacidad.html](https://jokar77.github.io/manager-nba/privacidad.html)
+      [jokar77.github.io/american-basket-manager/privacidad.html](https://jokar77.github.io/american-basket-manager/privacidad.html)
       (borrador: falta el email de contacto y la revisión legal, ver
       backlog más abajo).
 - [ ] Formulario de seguridad de datos y clasificación de contenido en
@@ -126,7 +126,7 @@ Estas son bloqueos de contenido, no de plataforma — importan para
 cualquiera de las tres tiendas:
 
 1. **El icono del iPhone sigue sin diagnosticar.** Hace falta que abras
-   `https://jokar77.github.io/manager-nba/estado.html` desde el propio
+   `https://jokar77.github.io/american-basket-manager/estado.html` desde el propio
    icono (no desde Safari) y me digas qué pone.
 2. **El chino puede verse en cuadraditos en la web** — sin comprobar
    todavía en un móvil de verdad con el idioma puesto en chino. (En
@@ -179,7 +179,7 @@ próximo con más valor, de más a menos prioritario:
    se ha hecho la medición fina que pedía `plan.md`.
 4. ~~Política de privacidad: un borrador inicial.~~ Hecho el 27 de
    agosto de 2026: `app/manager_nba/web/privacidad.html`, publicada en
-   [jokar77.github.io/manager-nba/privacidad.html](https://jokar77.github.io/manager-nba/privacidad.html).
+   [jokar77.github.io/american-basket-manager/privacidad.html](https://jokar77.github.io/american-basket-manager/privacidad.html).
    Falta rellenar el email de contacto (queda un `[TU EMAIL DE
    CONTACTO]` a propósito, ver `plan.md`) y la revisión legal de la que
    ya se habla más arriba.

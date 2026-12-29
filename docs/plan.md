@@ -3,7 +3,7 @@
 **El juego está PUBLICADO y jugable en:**
 
 ```
-https://jokar77.github.io/manager-nba/
+https://jokar77.github.io/american-basket-manager/
 ```
 
 - **Repositorio:** `https://github.com/jokar77/manager-nba` (público, rama
@@ -1519,7 +1519,7 @@ sigue con la versión anterior y basta con volver a subir cuando esté.
    Se verificó que la web publicada está bien (los 12 ficheros críticos dan
    200 y sirve la versión correcta), así que el problema está en el
    dispositivo. Se le pidió al usuario que abra
-   `https://jokar77.github.io/manager-nba/estado.html` **desde el icono** y
+   `https://jokar77.github.io/american-basket-manager/estado.html` **desde el icono** y
    diga qué pone. **Esa respuesta no ha llegado todavía**: es el siguiente
    dato que hace falta, y sin él cualquier arreglo sería adivinar.
 2. **No hay copia de seguridad de partidas.** Viven solo en el navegador
@@ -2525,14 +2525,14 @@ subir la versión NO es el último paso de tocar `web/`, es el primer paso
 de publicar.** Si se ha cambiado una línea de Dart desde la última
 publicación, hay que subirla.
 
-**README:** el enlace ya apunta a `https://jokar77.github.io/manager-nba/`
+**README:** el enlace ya apunta a `https://jokar77.github.io/american-basket-manager/`
 (antes tenía el marcador `USUARIO/REPOSITORIO`).
 
 ### Página de diagnóstico: `web/estado.html`
 
 Cuando el usuario dice "en el icono va mal" no hay forma de mirar su
 iPhone, y adivinar sale caro. Esta página se abre en
-`https://jokar77.github.io/manager-nba/estado.html` y dice en cristiano
+`https://jokar77.github.io/american-basket-manager/estado.html` y dice en cristiano
 qué tiene guardado ese dispositivo: si está abierto desde el icono o desde
 Safari (en iOS son **cachés distintas**), si el modo sin conexión está
 instalado, qué versión, cuántos ficheros hay guardados, **cuáles de los
@@ -4669,7 +4669,7 @@ abierto es más pequeño:
 Estos son anteriores al rediseño y siguen sin resolver:
 
 - **El icono del iPhone** sigue sin diagnosticar: hace falta que el usuario
-  abra `https://jokar77.github.io/manager-nba/estado.html` **desde el
+  abra `https://jokar77.github.io/american-basket-manager/estado.html` **desde el
   icono** y diga qué pone.
 - **El chino puede verse en cuadraditos en la web**, sin comprobar: hace
   falta que el usuario lo pruebe en su móvil con el idioma en chino.
@@ -5816,7 +5816,7 @@ que `estado.html` (ya existente en ese mismo directorio): un fichero
 suelto en `web/`, que `flutter build web` copia tal cual al build y
 GitHub Pages sirve directamente, sin pasar por Dart ni por los tests.
 Queda publicada en
-[jokar77.github.io/manager-nba/privacidad.html](https://jokar77.github.io/manager-nba/privacidad.html).
+[jokar77.github.io/american-basket-manager/privacidad.html](https://jokar77.github.io/american-basket-manager/privacidad.html).
 
 Cubre, con honestidad sobre lo que el código hace hoy (nada se manda a
 ningún servidor propio; todo — partidas, ajustes — vive en el
