@@ -838,6 +838,11 @@ abstract class Textos {
   String ptsEnPlayoffs(String puntos);
   String convocatoriaMensaje(String torneo, int anio);
   String temporadasYPartidos(int temporadas, int partidos);
+
+  /// "80.º máximo anotador de la historia", para el resumen de la carrera.
+  String puestoEnPuntos(int n);
+  String puestoEnAsistencias(int n);
+  String puestoEnRebotes(int n);
   String resultadoPlayoffs(int ronda);
   String lesionDeCarrera(GravedadLesion gravedad, int partidos);
   String lesionJuvenil(GravedadLesion gravedad);

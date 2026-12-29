@@ -5,6 +5,10 @@ import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:manager_nba/domain/carrera_repository.dart';
+import 'package:manager_nba/domain/legado_real_repository.dart';
+import 'package:manager_nba/domain/lideres_historicos_repository.dart';
+import 'package:manager_nba/shared/numeros.dart';
 import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/modo_carrera_repository.dart';
@@ -23,6 +27,8 @@ void main() {
   );
 
   setUp(() async {
+    // El histórico pesa demasiado para leerlo dentro de un testWidgets.
+    await datosRealesDe('Michael Jordan');
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await importarJugadoresSiHaceFalta(db);
   });
@@ -203,6 +209,47 @@ void main() {
     expect(find.text('PTS'), findsWidgets);
     expect(find.text('AST'), findsWidgets);
     expect(find.text('REB'), findsWidgets);
+    // Los totales exactos; con una sola temporada no hay puesto histórico.
+    final carrera = (await leerCarreraParaFicha(db, jugadorId))!;
+    expect(find.text(conSeparadores(carrera.puntos)), findsOneWidget);
+    expect(find.textContaining('de la historia'), findsNothing);
+  });
+
+  testWidgets('una gran carrera presume de sus puestos históricos',
+      (WidgetTester tester) async {
+    final rng = Random(5);
+    await crearPartidaCarrera(db, identidad, random: rng);
+    await elegirOrganizacionJuvenil(
+        db, ofertasJuvenilesIniciales('ESP').first);
+    for (var i = 0; i < edadDeDraft - edadInicialCarrera; i++) {
+      await avanzarTemporadaJuvenil(db, random: rng);
+    }
+    await entrarAlDraft(db, random: rng);
+    await avanzarTemporadaNba(db, random: rng);
+    final jugadorId = (await leerPartidaCarrera(db))!.jugadorId!;
+    await (db.update(db.historialEstadisticasJugador)
+          ..where((t) => t.jugadorId.equals(jugadorId)))
+        .write(const HistorialEstadisticasJugadorCompanion(
+      puntosTotales: Value(60000),
+      asistenciasTotales: Value(5000),
+      rebotesTotales: Value(900),
+    ));
+    await (db.update(db.partidaCarrera)..where((t) => t.id.equals(0)))
+        .write(const PartidaCarreraCompanion(fase: Value('retirado')));
+
+    final puestos = await leerPuestosHistoricos(db, jugadorId);
+    expect(puestos.puntos, 1);
+    expect(puestos.asistencias, inInclusiveRange(25, 60));
+    expect(puestos.rebotes, isNull);
+
+    await pump(tester, (await leerPartidaCarrera(db))!);
+    await tester.pumpAndSettle();
+    expect(find.text('60.000'), findsOneWidget);
+    expect(find.text('5.000'), findsOneWidget);
+    expect(find.text('Máximo anotador de la historia'), findsOneWidget);
+    expect(find.text('${puestos.asistencias}.º máximo asistente de la historia'),
+        findsOneWidget);
+    expect(find.textContaining('reboteador'), findsNothing);
   });
 
   testWidgets('las opciones del evento llevan su pista de riesgo, sin números',

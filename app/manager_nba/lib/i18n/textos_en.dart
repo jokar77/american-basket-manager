@@ -1435,6 +1435,15 @@ class TextosEn extends Textos {
   String temporadasYPartidos(int temporadas, int partidos) =>
       '$temporadas seasons · $partidos games';
   @override
+  String puestoEnPuntos(int n) =>
+      n == 1 ? 'All-time leader in points' : 'No. $n all-time in points';
+  @override
+  String puestoEnAsistencias(int n) =>
+      n == 1 ? 'All-time leader in assists' : 'No. $n all-time in assists';
+  @override
+  String puestoEnRebotes(int n) =>
+      n == 1 ? 'All-time leader in rebounds' : 'No. $n all-time in rebounds';
+  @override
   String resultadoPlayoffs(int ronda) => switch (ronda) {
         0 =>
           'Missed the playoffs',

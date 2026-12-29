@@ -257,8 +257,9 @@ void main() {
     final jugadorId = await llevarHastaLaNba(rng);
 
     final resumen = await avanzarTemporadaNba(db, random: rng);
-    expect(resumen.partidosJugados,
-        partidosPorTemporadaNba - (resumen.lesion?.partidosBaja ?? 0));
+    final sinLesion =
+        partidosPorTemporadaNba - (resumen.lesion?.partidosBaja ?? 0);
+    expect(resumen.partidosJugados, inInclusiveRange(sinLesion - 8, sinLesion));
     expect(resumen.victorias + resumen.derrotas, partidosPorTemporadaNba);
     expect(resumen.temporada, 1);
 

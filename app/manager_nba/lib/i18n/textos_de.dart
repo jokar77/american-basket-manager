@@ -1454,6 +1454,15 @@ class TextosDe extends Textos {
   String temporadasYPartidos(int temporadas, int partidos) =>
       '$temporadas Saisons · $partidos Spiele';
   @override
+  String puestoEnPuntos(int n) =>
+      n == 1 ? 'Die meisten Punkte aller Zeiten' : 'Platz $n der meisten Punkte aller Zeiten';
+  @override
+  String puestoEnAsistencias(int n) =>
+      n == 1 ? 'Die meisten Assists aller Zeiten' : 'Platz $n der meisten Assists aller Zeiten';
+  @override
+  String puestoEnRebotes(int n) =>
+      n == 1 ? 'Die meisten Rebounds aller Zeiten' : 'Platz $n der meisten Rebounds aller Zeiten';
+  @override
   String resultadoPlayoffs(int ronda) => switch (ronda) {
         0 =>
           'Playoffs verpasst',

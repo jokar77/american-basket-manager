@@ -1361,6 +1361,15 @@ class TextosZh extends Textos {
   String temporadasYPartidos(int temporadas, int partidos) =>
       '$temporadas个赛季 · $partidos场比赛';
   @override
+  String puestoEnPuntos(int n) =>
+      n == 1 ? '历史得分王' : '历史得分榜第$n位';
+  @override
+  String puestoEnAsistencias(int n) =>
+      n == 1 ? '历史助攻王' : '历史助攻榜第$n位';
+  @override
+  String puestoEnRebotes(int n) =>
+      n == 1 ? '历史篮板王' : '历史篮板榜第$n位';
+  @override
   String resultadoPlayoffs(int ronda) => switch (ronda) {
         0 =>
           '无缘季后赛',

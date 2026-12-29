@@ -174,3 +174,25 @@ Future<LideresHistoricos> leerLideresHistoricos(
     rebotes: ordenarPor((f) => f.reb),
   );
 }
+
+/// Hasta qué puesto se presume de histórico: más abajo ya no dice nada.
+const topPuestosHistoricos = 100;
+
+/// En qué puesto de la historia queda un jugador en cada categoría. Null si
+/// no entra entre los [topPuestosHistoricos] primeros.
+typedef PuestosHistoricos = ({int? puntos, int? asistencias, int? rebotes});
+
+Future<PuestosHistoricos> leerPuestosHistoricos(
+    AppDatabase db, int jugadorId) async {
+  final lideres = await leerLideresHistoricos(db, top: topPuestosHistoricos);
+  int? puesto(List<LiderHistorico> lista) {
+    final i = lista.indexWhere((l) => l.jugadorId == jugadorId);
+    return i < 0 ? null : i + 1;
+  }
+
+  return (
+    puntos: puesto(lideres.puntos),
+    asistencias: puesto(lideres.asistencias),
+    rebotes: puesto(lideres.rebotes),
+  );
+}

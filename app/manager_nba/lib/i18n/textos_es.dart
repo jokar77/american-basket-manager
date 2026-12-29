@@ -1440,6 +1440,15 @@ class TextosEs extends Textos {
   String temporadasYPartidos(int temporadas, int partidos) =>
       '$temporadas temporadas · $partidos partidos';
   @override
+  String puestoEnPuntos(int n) =>
+      n == 1 ? 'Máximo anotador de la historia' : '$n.º máximo anotador de la historia';
+  @override
+  String puestoEnAsistencias(int n) =>
+      n == 1 ? 'Máximo asistente de la historia' : '$n.º máximo asistente de la historia';
+  @override
+  String puestoEnRebotes(int n) =>
+      n == 1 ? 'Máximo reboteador de la historia' : '$n.º máximo reboteador de la historia';
+  @override
   String resultadoPlayoffs(int ronda) => switch (ronda) {
         0 =>
           'Fuera de los playoffs',
