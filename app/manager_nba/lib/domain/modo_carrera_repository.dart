@@ -1123,20 +1123,21 @@ class Convocatoria {
   const Convocatoria({required this.torneo, required this.anio});
 }
 
-/// ¿Te llama tu selección este verano? Se pregunta tras cada temporada NBA.
+/// ¿Te llama tu selección para el Mundial o los Juegos Olímpicos?
 /// Null si no hay torneo, no das el nivel o vienes de una lesión seria.
 Future<Convocatoria?> convocatoriaDelVerano(AppDatabase db,
     {Random? random}) async {
   final estado = await leerPartidaCarrera(db);
   if (estado == null || estado.fase != FaseCarrera.nba) return null;
+  final anio = anioDeVerano(estado.edad);
+  final torneo = torneoDelVerano(anio);
+  if (torneo == null) return null;
+
   final fila = await (db.select(db.partidaCarrera)
         ..where((t) => t.id.equals(0)))
       .getSingle();
   if (fila.vieneDeLesion) return null;
 
-  final anio = anioDeVerano(estado.edad);
-  final torneo = torneoDelVerano(anio, estado.nacionalidad);
-  if (torneo == null) return null;
   final teLlaman = teConvocan(
     pais: estado.nacionalidad,
     media: estado.media,

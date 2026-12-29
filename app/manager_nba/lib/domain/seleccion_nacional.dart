@@ -1,7 +1,5 @@
-/// Los veranos con la selección en el Modo Carrera: Mundial, Juegos y el
-/// campeonato continental que le toque a tu país, con el calendario real
-/// (cada uno cada cuatro años, así que de cada cuatro veranos solo uno
-/// queda libre).
+/// En el Modo Carrera solo hay convocatorias para el Mundial y los Juegos
+/// Olímpicos. Los dos veranos siguientes quedan libres.
 ///
 /// No se simulan las otras selecciones partido a partido: cada ronda es un
 /// cruce contra un rival de nivel creciente, y lo que pesa es la fuerza de
@@ -10,6 +8,8 @@ library;
 
 import 'dart:math';
 
+/// Los torneos continentales se conservan para leer el palmarés de partidas
+/// anteriores, que guardan el nombre de cada torneo.
 enum TorneoSeleccion { mundial, juegos, eurobasket, americup, asiaCup }
 
 /// Cómo quedaste. El `name` se guarda en la base.
@@ -29,24 +29,16 @@ const _nivelDeSeleccion = <String, int>{
   'CHN': 75, 'MEX': 74, //
 };
 
-const _america = {'USA', 'CAN', 'ARG', 'BRA', 'DOM', 'PRI', 'MEX'};
-const _asia = {'CHN', 'AUS'};
-
 int _nivel(String pais) => _nivelDeSeleccion[pais] ?? 80;
 
 /// El verano en el que se cumple [edad]. Toda carrera empieza con 16 años
 /// en la temporada 2026-27, que termina en el verano de 2027.
 int anioDeVerano(int edad) => 2027 + edad - 17;
 
-/// El torneo que se juega en [anio] para [pais], o null si toca descansar.
-TorneoSeleccion? torneoDelVerano(int anio, String pais) => switch (anio % 4) {
+/// Todas las selecciones comparten calendario.
+TorneoSeleccion? torneoDelVerano(int anio) => switch (anio % 4) {
       3 => TorneoSeleccion.mundial,
       0 => TorneoSeleccion.juegos,
-      1 => _america.contains(pais)
-          ? TorneoSeleccion.americup
-          : _asia.contains(pais)
-              ? TorneoSeleccion.asiaCup
-              : TorneoSeleccion.eurobasket,
       _ => null,
     };
 
