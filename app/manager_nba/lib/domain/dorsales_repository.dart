@@ -41,7 +41,7 @@ Future<void> asignarDorsalesQueFalten(AppDatabase db, {Random? random}) async {
   final sinDorsal = jugadores.where((j) => j.dorsal == null).toList();
   if (sinDorsal.isEmpty) return;
 
-  await db.transaction(() async {
+  await db.batch((batch) {
     for (final j in sinDorsal) {
       if (j.equipo == equipoRetirados) continue;
       final usados = ocupados.putIfAbsent(j.equipo, () => {});
@@ -57,8 +57,8 @@ Future<void> asignarDorsalesQueFalten(AppDatabase db, {Random? random}) async {
           : libres[rng.nextInt(libres.length)];
       usados.add(elegido);
 
-      await (db.update(db.jugadores)..where((t) => t.id.equals(j.id)))
-          .write(JugadoresCompanion(dorsal: Value(elegido)));
+      batch.update(db.jugadores, JugadoresCompanion(dorsal: Value(elegido)),
+          where: (t) => t.id.equals(j.id));
     }
   });
 }

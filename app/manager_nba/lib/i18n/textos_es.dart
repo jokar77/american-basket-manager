@@ -292,7 +292,20 @@ class TextosEs extends Textos {
   String get noClasificasteAPlayoffs =>
       'No clasificaste a los playoffs esta temporada.';
   @override
-  String get simularPlayoffsCompletos => 'Simular playoffs completos';
+  String get simularRestoDePlayoffs =>
+      'Simular el resto de los playoffs';
+  @override
+  String get eliminadoDeLosPlayoffs =>
+      'Te han eliminado. Puedes simular lo que queda y ver quién gana el anillo.';
+  @override
+  String get laLigaSeMueve =>
+      'La liga se está moviendo…';
+  @override
+  String get dineroDisponible =>
+      'Dinero disponible';
+  @override
+  String elTopeSalarialEs(String tope) =>
+      'El tope salarial es de $tope.';
   @override
   String get serieDecididaFaltaResto =>
       'Tu serie está decidida — falta el resto del bracket para saber tu próximo rival.';
@@ -363,8 +376,6 @@ class TextosEs extends Textos {
   String get resolverPlayIn => 'Resolver el Play-In';
   @override
   String get simularRondaCompleta => 'Simular ronda completa';
-  @override
-  String get simularTodoBtn => 'Simular todo';
   @override
   String get bracketTitulo => 'Bracket';
   @override
@@ -618,8 +629,6 @@ class TextosEs extends Textos {
   @override
   String sinRecambioEn(String lista) => 'Sin recambio en: $lista.';
   @override
-  String libresBajoElTope(String cantidad) => '$cantidad libres bajo el tope.';
-  @override
   String get yaNoNegocia => 'Ya no negocia';
   @override
   String negociarConN(int n) => 'Negociar ($n)';
@@ -651,12 +660,6 @@ class TextosEs extends Textos {
   @override
   String continuarConNAgenciaLibre(int n) =>
       'Continuar ($n se van a la agencia libre)';
-  @override
-  String porEncimaDelTope(String cantidad) =>
-      'Estás $cantidad por encima del tope: solo puedes ofrecer contratos del mínimo.';
-  @override
-  String teQuedanBajoElTope(String espacio, String tope) =>
-      'Te quedan $espacio bajo el tope de $tope.';
   @override
   String get seAcaboLaNegociacion => 'Se acabó\nla negociación';
   @override

@@ -192,10 +192,9 @@ Future<List<CambioDeJugador>> envejecerLiga(
     ));
   }
 
-  await db.transaction(() async {
+  await db.batch((batch) {
     for (final (id, companion) in actualizaciones) {
-      await (db.update(db.jugadores)..where((t) => t.id.equals(id)))
-          .write(companion);
+      batch.update(db.jugadores, companion, where: (t) => t.id.equals(id));
     }
   });
 

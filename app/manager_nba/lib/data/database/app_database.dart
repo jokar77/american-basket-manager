@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'almacenamiento.dart';
 import '../../domain/codigo_de_jugador.dart';
+import 'memoria_de_lecturas.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -51,8 +52,10 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// Dónde se guarda de verdad —un fichero SQLite en escritorio y móvil, el
   /// almacenamiento del navegador en web— lo resuelve `almacenamiento.dart`.
-  AppDatabase.enFichero(String nombre) : super(abrirBaseDeDatos(nombre));
-  AppDatabase.forTesting(super.executor);
+  AppDatabase.enFichero(String nombre)
+      : super(abrirBaseDeDatos(nombre).interceptWith(MemoriaDeLecturas()));
+  AppDatabase.forTesting(QueryExecutor executor)
+      : super(executor.interceptWith(MemoriaDeLecturas()));
 
   @override
   int get schemaVersion => 35;

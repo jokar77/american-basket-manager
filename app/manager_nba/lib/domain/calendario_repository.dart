@@ -419,20 +419,28 @@ Future<void> actualizarEstadisticasJugadores(
   AppDatabase db,
   List<sim.EstadisticasJugador> stats,
 ) async {
-  for (final s in stats) {
-    final jugadorId = int.parse(s.jugadorId);
-    final actual = await (db.select(db.estadisticasTemporadaJugador)
-          ..where((t) => t.jugadorId.equals(jugadorId)))
-        .getSingleOrNull();
-    await db.into(db.estadisticasTemporadaJugador).insertOnConflictUpdate(
-          EstadisticasTemporadaJugadorCompanion(
-            jugadorId: Value(jugadorId),
-            partidosJugados: Value((actual?.partidosJugados ?? 0) + 1),
-            puntosTotales: Value((actual?.puntosTotales ?? 0) + s.puntos),
-            asistenciasTotales:
-                Value((actual?.asistenciasTotales ?? 0) + s.asistencias),
-            rebotesTotales: Value((actual?.rebotesTotales ?? 0) + s.rebotes),
-          ),
-        );
-  }
+  final ids = [for (final s in stats) int.parse(s.jugadorId)];
+  final actuales = {
+    for (final e in await (db.select(db.estadisticasTemporadaJugador)
+          ..where((t) => t.jugadorId.isIn(ids)))
+        .get())
+      e.jugadorId: e,
+  };
+  await db.batch((batch) {
+    for (final (i, s) in stats.indexed) {
+      final actual = actuales[ids[i]];
+      batch.insert(
+        db.estadisticasTemporadaJugador,
+        EstadisticasTemporadaJugadorCompanion(
+          jugadorId: Value(ids[i]),
+          partidosJugados: Value((actual?.partidosJugados ?? 0) + 1),
+          puntosTotales: Value((actual?.puntosTotales ?? 0) + s.puntos),
+          asistenciasTotales:
+              Value((actual?.asistenciasTotales ?? 0) + s.asistencias),
+          rebotesTotales: Value((actual?.rebotesTotales ?? 0) + s.rebotes),
+        ),
+        mode: InsertMode.insertOrReplace,
+      );
+    }
+  });
 }

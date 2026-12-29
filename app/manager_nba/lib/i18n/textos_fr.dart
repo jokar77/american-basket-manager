@@ -296,7 +296,20 @@ class TextosFr extends Textos {
   String get noClasificasteAPlayoffs =>
       "Tu ne t'es pas qualifié pour les playoffs cette saison.";
   @override
-  String get simularPlayoffsCompletos => 'Simuler tous les playoffs';
+  String get simularRestoDePlayoffs =>
+      'Simuler le reste des playoffs';
+  @override
+  String get eliminadoDeLosPlayoffs =>
+      'Tu es éliminé. Tu peux simuler la suite et voir qui gagne la bague.';
+  @override
+  String get laLigaSeMueve =>
+      'La ligue est en mouvement…';
+  @override
+  String get dineroDisponible =>
+      'Argent disponible';
+  @override
+  String elTopeSalarialEs(String tope) =>
+      'Le plafond salarial est de $tope.';
   @override
   String get serieDecididaFaltaResto =>
       'Ta série est décidée — il faut attendre le reste du tableau pour connaître ton prochain adversaire.';
@@ -367,8 +380,6 @@ class TextosFr extends Textos {
   String get resolverPlayIn => 'Résoudre le Play-in';
   @override
   String get simularRondaCompleta => 'Simuler le tour complet';
-  @override
-  String get simularTodoBtn => 'Tout simuler';
   @override
   String get bracketTitulo => 'Tableau';
   @override
@@ -627,9 +638,6 @@ class TextosFr extends Textos {
   @override
   String sinRecambioEn(String lista) => 'Pas de remplaçant à : $lista.';
   @override
-  String libresBajoElTope(String cantidad) =>
-      '$cantidad disponibles sous le plafond.';
-  @override
   String get yaNoNegocia => 'Ne négocie plus';
   @override
   String negociarConN(int n) => 'Négocier ($n)';
@@ -661,12 +669,6 @@ class TextosFr extends Textos {
   @override
   String continuarConNAgenciaLibre(int n) =>
       'Continuer ($n partent en agence libre)';
-  @override
-  String porEncimaDelTope(String cantidad) =>
-      'Tu es $cantidad au-dessus du plafond : tu ne peux offrir que des contrats minimums.';
-  @override
-  String teQuedanBajoElTope(String espacio, String tope) =>
-      'Il te reste $espacio sous le plafond de $tope.';
   @override
   String get seAcaboLaNegociacion => 'Négociation\nterminée';
   @override

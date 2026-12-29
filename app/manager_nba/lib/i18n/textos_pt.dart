@@ -293,7 +293,20 @@ class TextosPt extends Textos {
   String get noClasificasteAPlayoffs =>
       'Você não se classificou para os playoffs nesta temporada.';
   @override
-  String get simularPlayoffsCompletos => 'Simular playoffs completos';
+  String get simularRestoDePlayoffs =>
+      'Simular o resto dos playoffs';
+  @override
+  String get eliminadoDeLosPlayoffs =>
+      'Você foi eliminado. Simule o que falta e veja quem ganha o anel.';
+  @override
+  String get laLigaSeMueve =>
+      'A liga está se movimentando…';
+  @override
+  String get dineroDisponible =>
+      'Dinheiro disponível';
+  @override
+  String elTopeSalarialEs(String tope) =>
+      'O teto salarial é de $tope.';
   @override
   String get serieDecididaFaltaResto =>
       'Sua série está decidida — falta o resto do chaveamento para saber seu próximo adversário.';
@@ -364,8 +377,6 @@ class TextosPt extends Textos {
   String get resolverPlayIn => 'Resolver o Play-in';
   @override
   String get simularRondaCompleta => 'Simular rodada completa';
-  @override
-  String get simularTodoBtn => 'Simular tudo';
   @override
   String get bracketTitulo => 'Chaveamento';
   @override
@@ -621,9 +632,6 @@ class TextosPt extends Textos {
   @override
   String sinRecambioEn(String lista) => 'Sem reserva em: $lista.';
   @override
-  String libresBajoElTope(String cantidad) =>
-      '$cantidad livres abaixo do teto.';
-  @override
   String get yaNoNegocia => 'Não negocia mais';
   @override
   String negociarConN(int n) => 'Negociar ($n)';
@@ -655,12 +663,6 @@ class TextosPt extends Textos {
   @override
   String continuarConNAgenciaLibre(int n) =>
       'Continuar ($n vão para a agência livre)';
-  @override
-  String porEncimaDelTope(String cantidad) =>
-      'Você está $cantidad acima do teto: só pode oferecer contratos mínimos.';
-  @override
-  String teQuedanBajoElTope(String espacio, String tope) =>
-      'Restam $espacio abaixo do teto de $tope.';
   @override
   String get seAcaboLaNegociacion => 'A negociação\nacabou';
   @override

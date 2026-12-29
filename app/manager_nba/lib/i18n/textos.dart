@@ -275,7 +275,11 @@ abstract class Textos {
   String get empezarSiguienteTemporada;
   String get simularPartidoDePlayoffs;
   String get noClasificasteAPlayoffs;
-  String get simularPlayoffsCompletos;
+  String get simularRestoDePlayoffs;
+  String get eliminadoDeLosPlayoffs;
+  String get laLigaSeMueve;
+  String get dineroDisponible;
+  String elTopeSalarialEs(String tope);
   String get serieDecididaFaltaResto;
   String get simularRestoDeRonda;
 
@@ -313,7 +317,6 @@ abstract class Textos {
   String get siguienteTemporadaBtn;
   String get resolverPlayIn;
   String get simularRondaCompleta;
-  String get simularTodoBtn;
   String get bracketTitulo;
   String get primeraRondaEsperaPlayIn;
   String get playInGanadorEntra7;
@@ -437,7 +440,6 @@ abstract class Textos {
   String faltanFichajesParaMinimo(int n);
   String otrosEquiposJuegan(int max, int n, int atras);
   String sinRecambioEn(String lista);
-  String libresBajoElTope(String cantidad);
   String get yaNoNegocia;
   String negociarConN(int n);
   String ofertaA(String nombre);
@@ -452,8 +454,6 @@ abstract class Textos {
   String get tituloRenovaciones;
   String get ningunContratoSeAcaba;
   String continuarConNAgenciaLibre(int n);
-  String porEncimaDelTope(String cantidad);
-  String teQuedanBajoElTope(String espacio, String tope);
   String get seAcaboLaNegociacion;
   String ofrecerConN(int n);
   String get cerramosElTraspaso;

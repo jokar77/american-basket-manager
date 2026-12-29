@@ -324,4 +324,45 @@ void main() {
       expect(jugador!.equipo, finalNba.ganador);
     });
   });
+
+  group('situacionEnPlayoffs', () {
+    Serie serie(int id, int ronda, String etapa, String a, String b,
+            [String? ganador]) =>
+        Serie(
+          id: id,
+          conferencia: 'Oeste',
+          ronda: ronda,
+          etapa: etapa,
+          equipoA: a,
+          equipoB: b,
+          seedA: 1,
+          seedB: 8,
+          victoriasA: 0,
+          victoriasB: 0,
+          victoriasNecesarias: 4,
+          ganador: ganador,
+        );
+
+    test('ganar una ronda y caer en la siguiente es estar eliminado', () {
+      final series = [
+        serie(1, 1, 'ronda1_1v8', 'DEN', 'LAL', 'DEN'),
+        serie(2, 2, 'semis_a', 'DEN', 'DAL', 'DAL'),
+      ];
+      expect(situacionEnPlayoffs(series, 'DEN'), SituacionEnPlayoffs.eliminado);
+      expect(situacionEnPlayoffs(series, 'DAL'), SituacionEnPlayoffs.vivo);
+      expect(situacionEnPlayoffs(series, 'BOS'),
+          SituacionEnPlayoffs.noClasificado);
+    });
+
+    test('perder el 7-8 no elimina; perder el partido que da, sí', () {
+      final perdido = serie(1, 0, 'playin_7v8', 'DEN', 'LAL', 'LAL');
+      expect(situacionEnPlayoffs([perdido], 'DEN'), SituacionEnPlayoffs.vivo);
+      expect(
+          situacionEnPlayoffs([
+            perdido,
+            serie(2, 0, 'playin_final', 'DEN', 'DAL', 'DAL'),
+          ], 'DEN'),
+          SituacionEnPlayoffs.eliminado);
+    });
+  });
 }

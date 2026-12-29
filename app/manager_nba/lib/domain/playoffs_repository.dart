@@ -150,14 +150,22 @@ int _compararPorRecord(ResultadoTemporadaData a, ResultadoTemporadaData b) {
   return a.equipo.compareTo(b.equipo); // desempate determinista
 }
 
-/// ¿Sigue [equipo] vivo en el play-in o el bracket de playoffs? (false si
-/// quedó fuera de los 10 primeros de su conferencia, o si ya fue
-/// eliminado).
-Future<bool> equipoImplicadoEnPlayoffs(AppDatabase db, String equipo) async {
-  final todas = await db.select(db.seriesPlayoffs).get();
-  return todas.any((s) =>
-      (s.equipoA == equipo || s.equipoB == equipo) &&
-      (s.ganador == null || s.ganador == equipo));
+/// Cómo le va a un equipo en los playoffs.
+enum SituacionEnPlayoffs { noClasificado, vivo, eliminado }
+
+/// ¿Sigue [equipo] vivo en el play-in o el bracket?
+///
+/// Se mira si ha PERDIDO alguna serie, no si ha ganado alguna: quien pasaba
+/// la primera ronda y caía en la segunda seguía contando como vivo por la
+/// que ganó. La única derrota que no elimina es la del 7-8, que da otro
+/// partido.
+SituacionEnPlayoffs situacionEnPlayoffs(List<Serie> series, String equipo) {
+  final suyas =
+      series.where((s) => s.equipoA == equipo || s.equipoB == equipo);
+  if (suyas.isEmpty) return SituacionEnPlayoffs.noClasificado;
+  final eliminado = suyas.any((s) =>
+      s.ganador != null && s.ganador != equipo && s.etapa != 'playin_7v8');
+  return eliminado ? SituacionEnPlayoffs.eliminado : SituacionEnPlayoffs.vivo;
 }
 
 Future<List<Serie>> leerSeries(AppDatabase db) {
@@ -292,7 +300,11 @@ Future<Serie> _simularPartidoDeSerie(
 /// el tuyo, un partido cada vez, igual que el calendario normal. La usan
 /// tanto `PlayoffsScreen` como el panel de playoffs integrado en
 /// `CalendarioScreen`, para no duplicar esta lógica.
-Future<void> avanzarPlayoffsUnPartido(AppDatabase db, String equipoUsuario) async {
+Future<void> avanzarPlayoffsUnPartido(AppDatabase db, String equipoUsuario) =>
+    db.transaction(() => _avanzarPlayoffsUnPartido(db, equipoUsuario));
+
+Future<void> _avanzarPlayoffsUnPartido(
+    AppDatabase db, String equipoUsuario) async {
   // La foto se toma antes de jugar nada: así un click es un partido por
   // serie, y una eliminatoria que se decida por el camino no arrastra a la
   // siguiente en el mismo click.
@@ -303,11 +315,11 @@ Future<void> avanzarPlayoffsUnPartido(AppDatabase db, String equipoUsuario) asyn
       .where((s) => s.equipoA == equipoUsuario || s.equipoB == equipoUsuario)
       .firstOrNull;
   if (tuSerie != null) {
-    await simularPartidoDeSerie(db, tuSerie.id, equipoUsuario: equipoUsuario);
+    await _simularPartidoDeSerie(db, tuSerie.id, equipoUsuario: equipoUsuario);
   }
 
   for (final s in jugables.where((s) => s.id != tuSerie?.id)) {
-    await simularPartidoDeSerie(db, s.id, equipoUsuario: equipoUsuario);
+    await _simularPartidoDeSerie(db, s.id, equipoUsuario: equipoUsuario);
   }
 }
 
@@ -315,7 +327,18 @@ Future<void> avanzarPlayoffsUnPartido(AppDatabase db, String equipoUsuario) asyn
 /// las que todavía no tienen ganador) queden decididas — varios partidos
 /// por serie si hace falta (al mejor de 7), o el enlace del play-in
 /// (7v8/9v10 -> final de play-in) dentro de la misma ronda 0.
-Future<void> simularRondaPlayoffsCompleta(AppDatabase db) async {
+///
+/// [equipoUsuario] juega con tu rotación y tu estilo; sin él, con una
+/// alineación automática como los demás.
+///
+/// La ronda entera es una sola transacción: guardar partido a partido eran
+/// cincuenta esperas al disco.
+Future<void> simularRondaPlayoffsCompleta(AppDatabase db,
+        {String? equipoUsuario}) =>
+    db.transaction(() => _simularRondaPlayoffsCompleta(db, equipoUsuario));
+
+Future<void> _simularRondaPlayoffsCompleta(
+    AppDatabase db, String? equipoUsuario) async {
   final series = await leerSeries(db);
   final pendientes = series.where((s) => s.ganador == null).toList();
   if (pendientes.isEmpty) return;
@@ -327,7 +350,7 @@ Future<void> simularRondaPlayoffsCompleta(AppDatabase db) async {
         actuales.where((s) => s.ronda == rondaActual && s.ganador == null).toList();
     if (pendientesRonda.isEmpty) break;
     for (final serie in pendientesRonda) {
-      await simularPartidoDeSerie(db, serie.id);
+      await _simularPartidoDeSerie(db, serie.id, equipoUsuario: equipoUsuario);
     }
   }
 }
@@ -336,14 +359,20 @@ Future<void> simularRondaPlayoffsCompleta(AppDatabase db) async {
 /// un ganador, es decir, hasta que se conozca el campeón de la temporada.
 /// Con [semilla] los playoffs enteros son reproducibles. Es lo que permite
 /// que un test que cierra varias temporadas dé siempre el mismo resultado.
-Future<void> simularPlayoffsCompletos(AppDatabase db, {int? semilla}) async {
+Future<void> simularPlayoffsCompletos(AppDatabase db,
+        {String? equipoUsuario, int? semilla}) =>
+    db.transaction(() => _simularPlayoffsCompletos(db, equipoUsuario, semilla));
+
+Future<void> _simularPlayoffsCompletos(
+    AppDatabase db, String? equipoUsuario, int? semilla) async {
   var vuelta = 0;
   while (true) {
     // Ronda a ronda, respetando el orden: el play-in primero.
     final jugables = await seriesJugablesAhora(db);
     if (jugables.isEmpty) break;
     for (final serie in jugables) {
-      await simularPartidoDeSerie(db, serie.id,
+      await _simularPartidoDeSerie(db, serie.id,
+          equipoUsuario: equipoUsuario,
           semilla: semilla == null ? null : semilla + vuelta * 7919);
     }
     vuelta++;

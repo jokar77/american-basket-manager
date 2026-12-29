@@ -8,6 +8,8 @@ import '../../data/database/app_database.dart';
 import '../../domain/contratos_repository.dart';
 import '../../domain/posiciones.dart';
 import '../../domain/salarios.dart';
+import 'dialogo_de_oferta.dart';
+import 'dinero_disponible.dart';
 
 /// Los contratos de tu equipo que se acaban. Por cada uno se puede ofrecer
 /// sueldo y años; el jugador acepta o no según lo que pida, y cada negativa
@@ -54,7 +56,12 @@ class _RenovacionesScreenState extends State<RenovacionesScreen> {
   Future<void> _negociar(Jugador jugador) async {
     final respuesta = await showDialog<RespuestaOferta>(
       context: context,
-      builder: (context) => _DialogoDeOferta(db: widget.db, jugador: jugador),
+      builder: (context) => DialogoDeOferta<RespuestaOferta>(
+        jugador: jugador,
+        pide: valorDeMercado(jugador),
+        onOfrecer: (salario, anios) => ofrecerRenovacion(widget.db, jugador.id,
+            salario: salario, anios: anios),
+      ),
     );
     if (respuesta == null || !mounted) return;
 
@@ -72,7 +79,10 @@ class _RenovacionesScreenState extends State<RenovacionesScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                _BarraDeTope(espacio: _espacio),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: DineroDisponible(espacio: _espacio),
+                ),
                 Expanded(
                   child: _vencen.isEmpty
                       ? Center(
@@ -107,30 +117,6 @@ class _RenovacionesScreenState extends State<RenovacionesScreen> {
                 : t(context).continuarConNAgenciaLibre(_vencen.length)),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _BarraDeTope extends StatelessWidget {
-  final int espacio;
-
-  const _BarraDeTope({required this.espacio});
-
-  @override
-  Widget build(BuildContext context) {
-    final pasado = espacio < 0;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      color: (pasado ? Colors.red : Colors.green).withValues(alpha: 0.15),
-      child: Text(
-        pasado
-            ? t(context).porEncimaDelTope(formatearSalario(-espacio))
-            : t(context).teQuedanBajoElTope(
-                formatearSalario(espacio), formatearSalario(topeSalarial)),
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       ),
     );
   }
@@ -190,123 +176,6 @@ class _FilaRenovacion extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Diálogo de oferta: sueldo y años, con el precio que pide como
-/// referencia para no ir a ciegas.
-class _DialogoDeOferta extends StatefulWidget {
-  final AppDatabase db;
-  final Jugador jugador;
-
-  const _DialogoDeOferta({required this.db, required this.jugador});
-
-  @override
-  State<_DialogoDeOferta> createState() => _DialogoDeOfertaState();
-}
-
-class _DialogoDeOfertaState extends State<_DialogoDeOferta> {
-  late double _salario = valorDeMercado(widget.jugador).toDouble();
-  late int _anios = aniosContratoEstimados(edad: widget.jugador.edad);
-  bool _enviando = false;
-
-  Future<void> _enviar() async {
-    setState(() => _enviando = true);
-    final respuesta = await ofrecerRenovacion(
-      widget.db,
-      widget.jugador.id,
-      salario: _salario.round(),
-      anios: _anios,
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop(respuesta);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pide = valorDeMercado(widget.jugador);
-    final ratio = _salario / pide;
-    final probabilidad = probabilidadDeAceptar(
-      salario: _salario.round(),
-      pedido: pide,
-      anios: _anios,
-      edad: widget.jugador.edad,
-      ofertasRechazadas: widget.jugador.ofertasRechazadas,
-    );
-
-    return AlertDialog(
-      title: Text(t(context).ofertaA(widget.jugador.nombreFicticio)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t(context).pideAlAnio(formatearSalario(pide)),
-              style: TextStyle(color: Theme.of(context).colorScheme.outline)),
-          const SizedBox(height: 16),
-          Text(t(context).sueldoLabel(formatearSalario(_salario.round())),
-              style: const TextStyle(fontWeight: FontWeight.bold)),
-          Slider(
-            value: _salario,
-            min: salarioMinimo.toDouble(),
-            max: (pide * 1.6).clamp(salarioMinimo * 2, salarioMaximo).toDouble(),
-            onChanged: _enviando ? null : (v) => setState(() => _salario = v),
-          ),
-          // Altura fija: este texto cambia de una a dos líneas según lo que
-          // ofrezcas, y sin reservarle el sitio el diálogo entero pegaba un
-          // salto cada vez que movías el slider.
-          SizedBox(
-            height: 32,
-            child: Text(
-              ratio < 0.75
-                  ? t(context).insultoOferta
-                  : probabilidad < 0.25
-                      ? t(context).ofertaImprobable
-                      : probabilidad < 0.6
-                          ? t(context).ofertaSePuedePensar
-                          : probabilidad < 0.9
-                              ? t(context).ofertaProbableAceptar
-                              : t(context).ofertaSeguraAceptar,
-              style: TextStyle(
-                fontSize: 12,
-                color: ratio < 0.75 || probabilidad < 0.25
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.outline,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(t(context).aniosLabelDosPuntos),
-              IconButton(
-                icon: const Icon(Icons.remove_circle_outline),
-                onPressed: _enviando || _anios <= 1
-                    ? null
-                    : () => setState(() => _anios--),
-              ),
-              Text('$_anios',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline),
-                onPressed: _enviando || _anios >= 5
-                    ? null
-                    : () => setState(() => _anios++),
-              ),
-            ],
-          ),
-        ],
-      ),
-      actions: [
-        BotonDialogoSecundario(
-          texto: t(context).cancelar,
-          onPressed: _enviando ? null : () => Navigator.of(context).pop(),
-        ),
-        BotonDialogoPrincipal(
-          texto: t(context).ofrecer,
-          onPressed: _enviando ? null : _enviar,
-        ),
-      ],
     );
   }
 }
