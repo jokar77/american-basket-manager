@@ -10,7 +10,7 @@ reordena según el ancho disponible.
 
 ## Jugar
 
-👉 **[Abrir el juego](https://jokar77.github.io/manager-nba/)**
+👉 **[Abrir el juego](https://jokar77.github.io/american-basket-manager/)**
 
 **En el iPhone:** ábrelo con **Safari** (Chrome en iOS no sabe instalar
 webs), toca Compartir → *Añadir a pantalla de inicio*. Se queda con su

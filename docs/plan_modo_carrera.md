@@ -12,7 +12,7 @@ de la casa) sigue solo en `plan.md`; no se duplica aquí.
 **Jugable, publicado, y con más profundidad que un slice mínimo** —
 inspirado en el simulador de carrera de fútbol de Copero, controlas a UN
 jugador de baloncesto de los 16 años al retiro. Mismo sitio que el modo
-Franquicia: [jokar77.github.io/manager-nba](https://jokar77.github.io/manager-nba/),
+Franquicia: [jokar77.github.io/american-basket-manager](https://jokar77.github.io/american-basket-manager/),
 "Modo Jugador" en el menú de inicio (botón azul oscuro, distinto del
 naranja de Franquicia).
 
@@ -183,7 +183,7 @@ el usuario.
 - A petición del usuario, esta sesión sí subió a git: dos commits en
   `respaldo/trabajo-en-curso`, adelantados a `main` sin merge (fast-forward
   limpio) para que se publique solo en
-  [jokar77.github.io/manager-nba](https://jokar77.github.io/manager-nba/).
+  [jokar77.github.io/american-basket-manager](https://jokar77.github.io/american-basket-manager/).
 
 ## Misma sesión, tramo final (04:00-05:00 del 25 de agosto) — tres arreglos
 ## más, todos subidos a `main`
@@ -268,7 +268,7 @@ de Claude Code no compone frames en este entorno y la extensión de
 Chrome no está conectada; toda la verificación de esta entrega es por
 tests automatizados + lectura del código, no por haberlo visto
 renderizado. Pendiente de que el usuario lo confirme jugando en
-[jokar77.github.io/manager-nba](https://jokar77.github.io/manager-nba/).
+[jokar77.github.io/american-basket-manager](https://jokar77.github.io/american-basket-manager/).
 
 ## Misma tarde — primer catálogo de eventos de decisión
 
