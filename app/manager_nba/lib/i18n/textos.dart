@@ -917,6 +917,14 @@ abstract class Textos {
   String resultadoEnPlayoffsTexto(ResultadoEnPlayoffs valor);
   String compartirTemporadaTexto(
       String equipo, String temporada, int victorias, int derrotas);
+  String get tuCarrera;
+  String get compartirCarreraBtn;
+  String get puedesSuperarme;
+
+  /// El mensaje que acompaña a la tarjeta de la carrera. Acaba siempre en
+  /// [puedesSuperarme].
+  String compartirCarreraTexto(
+      String apellido, int media, int temporadas, String puntos);
 
   /// El título y el texto de cada consejo del tutorial.
   ({String titulo, String texto}) consejo(PasoTutorial paso);

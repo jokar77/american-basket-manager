@@ -956,7 +956,7 @@ class _FichaDeSlot extends StatelessWidget {
                 ],
               ),
             ),
-            PlacaMedia(media: carrera.media, tamano: 40),
+            PlacaMedia(media: carrera.mediaVisible, tamano: 40),
             const SizedBox(width: 8),
             IconButton(
               tooltip: textos.borrarEstaPartidaTooltip,

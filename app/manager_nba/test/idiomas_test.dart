@@ -36,6 +36,8 @@ void main() {
         t.mentalidad, t.ritmo, t.encajaBien, t.encajaNormal, t.encajaMal,
         t.tutorialPregunta, t.tutorialPreguntaDetalle, t.tutorialDejar,
         t.tuTemporada, t.compartir, t.noSePudoCompartir,
+        t.tuCarrera, t.compartirCarreraBtn, t.puedesSuperarme,
+        t.compartirCarreraTexto('Testigo', 94, 16, '24.3'),
         for (final m in Mentalidad.values) t.detalleMentalidad(m),
         for (final a in EstiloDeAtaque.values) t.detalleEstiloAtaque(a),
         for (final d in EstiloDeDefensa.values) t.detalleEstiloDefensa(d),

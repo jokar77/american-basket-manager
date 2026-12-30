@@ -1,8 +1,4 @@
-import 'dart:ui' as ui;
-
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/equipos_info.dart';
@@ -13,6 +9,7 @@ import '../../shared/barra_de_club.dart';
 import '../../shared/contraste.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
+import '../../shared/tarjeta_para_compartir.dart';
 
 /// Tu temporada en una imagen, con el botón de compartirla. Sale al acabar
 /// el año, después de todos los avisos y antes de que empiece el verano;
@@ -38,120 +35,38 @@ class TarjetaTemporadaScreen extends StatefulWidget {
 class _TarjetaTemporadaScreenState extends State<TarjetaTemporadaScreen> {
   late final Future<TarjetaDeTemporada> _futuro =
       leerTarjetaDeTemporada(widget.db, widget.equipoUsuario);
-  final _claveTarjeta = GlobalKey();
-  bool _compartiendo = false;
-
-  Future<void> _compartir(TarjetaDeTemporada datos) async {
-    if (_compartiendo) return;
-    setState(() => _compartiendo = true);
-    final textos = t(context);
-    final mensajes = ScaffoldMessenger.of(context);
-    try {
-      final borde = _claveTarjeta.currentContext!.findRenderObject()!
-          as RenderRepaintBoundary;
-      final imagen = await borde.toImage(pixelRatio: 3);
-      final bytes = await imagen.toByteData(format: ui.ImageByteFormat.png);
-      imagen.dispose();
-      final resumen = datos.resumen;
-      await SharePlus.instance.share(ShareParams(
-        files: [
-          XFile.fromData(bytes!.buffer.asUint8List(), mimeType: 'image/png'),
-        ],
-        // Donde no se puede compartir una imagen, el navegador la descarga
-        // con este nombre.
-        fileNameOverrides: const ['mi-temporada.png'],
-        text: textos.compartirTemporadaTexto(
-          infoDe(widget.equipoUsuario).nombreCompleto,
-          resumen.etiquetaTemporada,
-          resumen.victorias,
-          resumen.derrotas,
-        ),
-        // El iPad necesita saber de dónde sale el menú de compartir.
-        sharePositionOrigin: borde.localToGlobal(Offset.zero) & borde.size,
-      ));
-    } catch (_) {
-      mensajes
-          .showSnackBar(SnackBar(content: Text(textos.noSePudoCompartir)));
-    } finally {
-      if (mounted) setState(() => _compartiendo = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    final e = Estilo.de(context);
     final textos = t(context);
-    return Scaffold(
-      appBar: barraDeClub(widget.equipoUsuario, textos.tuTemporada),
-      body: FutureBuilder<TarjetaDeTemporada>(
-        future: _futuro,
-        builder: (context, snapshot) {
-          final datos = snapshot.data;
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: snapshot.hasError
-                          ? Text(textos
-                              .noSePudoCargarResumen('${snapshot.error}'))
-                          : datos == null
-                              ? const CircularProgressIndicator()
-                              // Encoge si no cabe, pero la imagen sale
-                              // siempre al mismo tamaño.
-                              : FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: RepaintBoundary(
-                                    key: _claveTarjeta,
-                                    child: TarjetaDeTemporadaVista(
-                                      datos: datos,
-                                      equipo: widget.equipoUsuario,
-                                    ),
-                                  ),
-                                ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: BotonPrincipal(
-                      texto: textos.compartir,
-                      icono: Icons.share,
-                      color: e.marca,
-                      onTap: datos == null || _compartiendo
-                          ? null
-                          : () => _compartir(datos),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  // Este sale siempre, aunque la tarjeta falle: es el paso
-                  // al verano y no puede dejar la partida atascada.
-                  SizedBox(
-                    width: double.infinity,
-                    child: BotonPerfilado(
-                      texto: widget.onContinuar == null
-                          ? textos.cerrar
-                          : textos.continuar,
-                      color: e.texto,
-                      onTap: widget.onContinuar ??
-                          () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+    return FutureBuilder<TarjetaDeTemporada>(
+      future: _futuro,
+      builder: (context, snapshot) {
+        final datos = snapshot.data;
+        return PantallaDeTarjeta(
+          barra: barraDeClub(widget.equipoUsuario, textos.tuTemporada),
+          tarjeta: datos == null
+              ? null
+              : TarjetaDeTemporadaVista(
+                  datos: datos, equipo: widget.equipoUsuario),
+          error: snapshot.hasError
+              ? textos.noSePudoCargarResumen('${snapshot.error}')
+              : null,
+          mensaje: datos == null
+              ? ''
+              : textos.compartirTemporadaTexto(
+                  infoDe(widget.equipoUsuario).nombreCompleto,
+                  datos.resumen.etiquetaTemporada,
+                  datos.resumen.victorias,
+                  datos.resumen.derrotas,
+                ),
+          nombreDeArchivo: 'mi-temporada.png',
+          onContinuar: widget.onContinuar,
+        );
+      },
     );
   }
 }
-
-const _fondo = Color(0xFF0B0F16);
-const _dorado = Color(0xFFF2C14E);
-const _tenue = Color(0xFFB4BDCB);
 
 /// La tarjeta en sí. Colores y tamaño fijos: es una imagen para mandar, así
 /// que no cambia con el modo oscuro ni con la letra grande del móvil.
@@ -174,22 +89,13 @@ class TarjetaDeTemporadaVista extends StatelessWidget {
     final campeon = datos.playoffs == ResultadoEnPlayoffs.campeon;
     final anotador = datos.maximoAnotador;
 
-    TextStyle letra(double tamano, Color color,
-            [FontWeight peso = FontWeight.w800]) =>
-        TextStyle(
-            fontFamily: familiaTitular,
-            fontSize: tamano,
-            fontWeight: peso,
-            height: 1.05,
-            color: color);
-
     return MediaQuery.withNoTextScaling(
       child: Container(
         width: 340,
         decoration: BoxDecoration(
-          color: _fondo,
+          color: fondoDeTarjeta,
           border: Border.all(
-              color: campeon ? _dorado : const Color(0xFF2A3342), width: 3),
+              color: campeon ? doradoDeTarjeta : bordeDeTarjeta, width: 3),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -209,10 +115,10 @@ class TarjetaDeTemporadaVista extends StatelessWidget {
                         Text(
                             mayus(textos.temporadaConEtiqueta(
                                 resumen.etiquetaTemporada)),
-                            style: letra(14, sobre, FontWeight.w600)),
+                            style: letraDeTarjeta(14, sobre, FontWeight.w600)),
                         const SizedBox(height: 2),
                         Text(mayus(info.nombreCompleto),
-                            maxLines: 2, style: letra(25, sobre)),
+                            maxLines: 2, style: letraDeTarjeta(25, sobre)),
                       ],
                     ),
                   ),
@@ -224,15 +130,15 @@ class TarjetaDeTemporadaVista extends StatelessWidget {
               child: Column(
                 children: [
                   Text('${resumen.victorias}-${resumen.derrotas}',
-                      style: letra(82, Colors.white)),
+                      style: letraDeTarjeta(82, Colors.white)),
                   Text(
                     '${textos.puestoValor(resumen.puestoEnConferencia)} · '
                     '${resumen.conferencia == 'Oeste' ? textos.conferenciaOeste : textos.conferenciaEste}',
                     textAlign: TextAlign.center,
-                    style: letra(17, _tenue, FontWeight.w600),
+                    style: letraDeTarjeta(17, tenueDeTarjeta, FontWeight.w600),
                   ),
                   const SizedBox(height: 16),
-                  _Linea(
+                  LineaDeTarjeta(
                     icono: campeon
                         ? Icons.emoji_events
                         : Icons.sports_basketball,
@@ -241,7 +147,7 @@ class TarjetaDeTemporadaVista extends StatelessWidget {
                     destacada: campeon,
                   ),
                   if (datos.ganasteLaCopa)
-                    _Linea(
+                    LineaDeTarjeta(
                       icono: Icons.emoji_events_outlined,
                       rotulo: textos.nbaCup,
                       valor: textos.resultadoEnPlayoffsTexto(
@@ -249,22 +155,20 @@ class TarjetaDeTemporadaVista extends StatelessWidget {
                       destacada: true,
                     ),
                   if (anotador != null)
-                    _Linea(
+                    LineaDeTarjeta(
                       icono: Icons.local_fire_department,
                       rotulo: textos.maximoAnotadorLabel,
                       valor: '${anotador.nombre} · '
                           '${anotador.puntos.toStringAsFixed(1)}',
                     ),
                   for (final p in datos.premios)
-                    _Linea(
+                    LineaDeTarjeta(
                       icono: Icons.star,
                       rotulo: _nombrePremio(textos, p.premio),
                       valor: p.jugador,
                     ),
                   const SizedBox(height: 10),
-                  Text('AMERICAN BASKET MANAGER',
-                      style: letra(13, _tenue, FontWeight.w600)
-                          .copyWith(letterSpacing: 3)),
+                  const FirmaDeTarjeta(),
                 ],
               ),
             ),
@@ -281,51 +185,4 @@ class TarjetaDeTemporadaVista extends StatelessWidget {
         TipoPremio.rookieDelAno => textos.premioRookieDelAno,
         _ => textos.premioMasMejorado,
       };
-}
-
-class _Linea extends StatelessWidget {
-  final IconData icono;
-  final String rotulo;
-  final String valor;
-  final bool destacada;
-
-  const _Linea({
-    required this.icono,
-    required this.rotulo,
-    required this.valor,
-    this.destacada = false,
-  });
-
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        color: const Color(0xFF161D29),
-        child: Row(
-          children: [
-            Icon(icono, size: 22, color: destacada ? _dorado : _tenue),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(mayus(rotulo),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 10, color: _tenue)),
-                  Text(valor,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontFamily: familiaTitular,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
-                          color: destacada ? _dorado : Colors.white)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
 }

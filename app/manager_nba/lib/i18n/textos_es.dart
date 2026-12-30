@@ -1627,6 +1627,16 @@ class TextosEs extends Textos {
           String equipo, String temporada, int victorias, int derrotas) =>
       'Resultado: $victorias-$derrotas con $equipo en $temporada. ¿Lo mejoras?';
   @override
+  String get tuCarrera => 'Tu carrera';
+  @override
+  String get compartirCarreraBtn => 'Compartir mi carrera';
+  @override
+  String get puedesSuperarme => '¿Puedes superarme?';
+  @override
+  String compartirCarreraTexto(
+          String apellido, int media, int temporadas, String puntos) =>
+      'Mi carrera con $apellido: media $media, $temporadas temporadas y $puntos puntos por partido. $puedesSuperarme';
+  @override
   ({String titulo, String texto}) consejo(PasoTutorial paso) => switch (paso) {
         PasoTutorial.elegirEquipo => (
             titulo: 'Elige tu equipo',

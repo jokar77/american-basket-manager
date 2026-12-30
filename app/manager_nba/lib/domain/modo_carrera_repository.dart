@@ -113,6 +113,13 @@ class EstadoCarrera {
   /// Puesto en el draft (1-60), o null si todavía no ha pasado por él.
   final int? puestoDraft;
 
+  /// La mejor media de su carrera. Solo se rellena una vez retirado.
+  final int? mejorMedia;
+
+  /// La media que se enseña de él. Retirado, la de su mejor año: la última
+  /// es la de un veterano en declive y no cuenta quién fue.
+  int get mediaVisible => mejorMedia ?? media;
+
   bool get puedeRetirarse =>
       fase == FaseCarrera.nba && edad >= edadParaRetirarse;
 
@@ -133,6 +140,7 @@ class EstadoCarrera {
     this.salario,
     this.aniosContrato,
     this.puestoDraft,
+    this.mejorMedia,
   });
 }
 
@@ -149,13 +157,14 @@ Future<EstadoCarrera?> leerPartidaCarrera(AppDatabase db) async {
           ..where((t) => t.id.equals(fila.jugadorId!)))
         .getSingleOrNull();
     if (jugador != null) {
+      final fase = _faseDesde(fila.fase);
       return EstadoCarrera(
         apellido: fila.apellido,
         dorsal: jugador.dorsal ?? fila.dorsal,
         posicion: jugador.posicion,
         nacionalidad: fila.nacionalidad,
         edad: jugador.edad,
-        fase: _faseDesde(fila.fase),
+        fase: fase,
         organizacionActual: fila.organizacionJuvenilActual,
         media: jugador.media,
         potencial: jugador.potencial,
@@ -166,6 +175,9 @@ Future<EstadoCarrera?> leerPartidaCarrera(AppDatabase db) async {
         salario: jugador.salario,
         aniosContrato: jugador.aniosContrato,
         puestoDraft: fila.puestoDraft,
+        mejorMedia: fase == FaseCarrera.retirado
+            ? (await leerCarrera(db, jugador.id))?.mejorMedia
+            : null,
       );
     }
   }
