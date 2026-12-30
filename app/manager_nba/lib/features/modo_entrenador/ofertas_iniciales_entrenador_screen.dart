@@ -28,7 +28,9 @@ class OfertasInicialesEntrenadorScreen extends StatelessWidget {
                     fondo: estilo.panel,
                     corte: 10,
                     borde: Border.all(color: estilo.linea),
-                    child: ListTile(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
                       leading: PlacaEquipo(
                         codigo: oferta.equipo,
                         primario: infoDe(oferta.equipo).colorPrimario,
@@ -43,6 +45,7 @@ class OfertasInicialesEntrenadorScreen extends StatelessWidget {
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.pop<String>(context, oferta.equipo),
+                      ),
                     ),
                   ),
                 ),

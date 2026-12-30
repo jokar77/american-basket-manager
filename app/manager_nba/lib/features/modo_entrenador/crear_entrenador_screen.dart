@@ -98,7 +98,9 @@ class _CrearEntrenadorScreenState extends State<CrearEntrenadorScreen> {
                     corte: 10,
                     borde: Border.all(
                         color: _inicio == inicio ? estilo.marca : estilo.linea),
-                    child: ListTile(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
                       leading: Icon(
                         _inicio == inicio
                             ? Icons.radio_button_checked
@@ -108,6 +110,7 @@ class _CrearEntrenadorScreenState extends State<CrearEntrenadorScreen> {
                       title: Text(nombreInicioEntrenador(textos, inicio)),
                       subtitle: Text(detalleInicioEntrenador(textos, inicio)),
                       onTap: () => setState(() => _inicio = inicio),
+                      ),
                     ),
                   ),
                 ),
