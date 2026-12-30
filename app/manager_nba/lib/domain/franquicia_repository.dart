@@ -150,6 +150,7 @@ Future<void> nuevaFranquicia(AppDatabase db) async {
     await db.delete(db.veranoEnCurso).go();
     await db.delete(db.efectosDeEvento).go();
     await db.delete(db.historialCampeones).go();
+    await db.customStatement('DELETE FROM entrenador_usuario');
     await db.delete(db.partidaCarrera).go();
     await db.delete(db.historialTemporadaJuvenil).go();
     await db.delete(db.historialTemporadaCarrera).go();

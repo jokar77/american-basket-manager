@@ -10,6 +10,7 @@ import 'carrera_repository.dart';
 import 'contratos_repository.dart';
 import 'dorsales_repository.dart';
 import 'entrenadores_repository.dart';
+import 'entrenador_usuario_repository.dart';
 import 'leyendas.dart';
 import 'draft_repository.dart';
 import 'equipos_especiales.dart';
@@ -187,6 +188,9 @@ Future<CierreDeTemporada> _cerrarTemporada(
 
   final temporada = await leerTemporada(db);
   final ordenDeDraft = await _ordenDeDraft(db);
+  final record = await recordDeEstaTemporada(db, equipoUsuario);
+  await premiarTemporadaEntrenador(db,
+      temporada: temporada.numero, victorias: record.victorias);
 
   // El verano entero se limpia AQUÍ, al cerrar, y no al rematar la
   // pretemporada: la pantalla donde eliges los patrocinadores del año nuevo

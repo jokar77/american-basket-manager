@@ -134,6 +134,50 @@ class TextosFr extends Textos {
   @override
   String get habilidadesDelEntrenador => 'Compétences du coach';
   @override
+  String get modoEntrenadorOpcion => 'Mode Entraîneur';
+  @override
+  String get nombreEntrenadorUsuario => 'Nom de l’entraîneur';
+  @override
+  String get puntosEntrenadorDisponibles => 'Points disponibles';
+  @override
+  String get puntosEntrenadorLibres => 'Points libres';
+  @override
+  String get grupoGestion => 'Gestion';
+  @override
+  String get grupoDesarrollo => 'Développement';
+  @override
+  String get grupoAtaque => 'Attaque';
+  @override
+  String get grupoTactica => 'Tactique';
+  @override
+  String get inicioEntrenadorLibre => 'Carrière libre';
+  @override
+  String get inicioEntrenadorLibreDetalle => 'Choisissez n’importe quelle équipe.';
+  @override
+  String get inicioEntrenadorRealista => 'Réaliste';
+  @override
+  String get inicioEntrenadorRealistaDetalle => 'Commencez dans une des quatre équipes les plus faibles.';
+  @override
+  String get inicioEntrenadorRetos => 'Défis';
+  @override
+  String get inicioEntrenadorRetosDetalle => 'Reconstruisez une des trois équipes avec un objectif et un délai.';
+  @override
+  String get inicioEntrenadorEmergencia => 'Urgence';
+  @override
+  String get inicioEntrenadorEmergenciaDetalle => 'Attendez qu’une franchise cherche un entraîneur en cours de saison.';
+  @override
+  String get objetivoVictoriasEntrenador => 'Objectif de victoires';
+  @override
+  String get plazoEntrenador => 'Saisons';
+  @override
+  String get busquedaEntrenador => 'Recherche de poste';
+  @override
+  String get avanzarSemanaEntrenador => 'Avancer d’une semaine';
+  @override
+  String get sinVacantesEntrenador => 'Aucun poste vacant';
+  @override
+  String get perfilEntrenadorUsuario => 'Mon profil';
+  @override
   String get afinidadHistorica => 'Affinité historique';
   @override
   String get filosofiaHistorica => 'Philosophie historique';

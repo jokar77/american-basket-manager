@@ -131,3 +131,15 @@ Memphis (etapa Grit and Grind), Denver (ataque de los ochenta), Utah
 Golden State (ataque en movimiento), Oklahoma City (construcción vía draft)
 y San Antonio (circulación de balón). Son inspiración para el juego, no
 valoraciones personales comprobadas de los técnicos activos.
+
+## Fase 2: creación y guardado
+
+La identidad y la progresión del usuario viven en el documento SQLite
+`entrenador_usuario`, añadido en la migración 36. La fila compartida de
+`Entrenadores` conserva contrato, récord y las facetas del motor. El inicio
+realista y los retos se recalculan por fuerza de plantilla, y Emergencia
+avanza el calendario hasta que se abre un banquillo. La carrera en búsqueda
+usa una franquicia como ancla técnica hasta firmar; el seguimiento laboral
+y la atribución completa de logros se completan en las fases siguientes.
+La interfaz de verano todavía comparte el flujo antiguo: no fusionar esta
+fase por separado hasta completar los cambios de autoridad y de contratos.

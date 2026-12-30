@@ -137,6 +137,50 @@ class TextosZh extends Textos {
   @override
   String get habilidadesDelEntrenador => '教练技能';
   @override
+  String get modoEntrenadorOpcion => '教练模式';
+  @override
+  String get nombreEntrenadorUsuario => '教练姓名';
+  @override
+  String get puntosEntrenadorDisponibles => '可用点数';
+  @override
+  String get puntosEntrenadorLibres => '自由点数';
+  @override
+  String get grupoGestion => '管理';
+  @override
+  String get grupoDesarrollo => '培养';
+  @override
+  String get grupoAtaque => '进攻';
+  @override
+  String get grupoTactica => '战术';
+  @override
+  String get inicioEntrenadorLibre => '自由生涯';
+  @override
+  String get inicioEntrenadorLibreDetalle => '选择任意球队。';
+  @override
+  String get inicioEntrenadorRealista => '真实生涯';
+  @override
+  String get inicioEntrenadorRealistaDetalle => '从实力最弱的四支球队之一开始。';
+  @override
+  String get inicioEntrenadorRetos => '挑战';
+  @override
+  String get inicioEntrenadorRetosDetalle => '选择三支球队之一，在期限内完成重建目标。';
+  @override
+  String get inicioEntrenadorEmergencia => '救火教练';
+  @override
+  String get inicioEntrenadorEmergenciaDetalle => '等待赛季中有球队需要新教练。';
+  @override
+  String get objetivoVictoriasEntrenador => '胜场目标';
+  @override
+  String get plazoEntrenador => '赛季';
+  @override
+  String get busquedaEntrenador => '寻找执教机会';
+  @override
+  String get avanzarSemanaEntrenador => '推进一周';
+  @override
+  String get sinVacantesEntrenador => '目前没有空缺';
+  @override
+  String get perfilEntrenadorUsuario => '我的资料';
+  @override
   String get afinidadHistorica => '历史风格契合度';
   @override
   String get filosofiaHistorica => '球队历史理念';

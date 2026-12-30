@@ -130,6 +130,50 @@ class TextosEn extends Textos {
   @override
   String get habilidadesDelEntrenador => 'Coach skills';
   @override
+  String get modoEntrenadorOpcion => 'Coach Mode';
+  @override
+  String get nombreEntrenadorUsuario => 'Coach name';
+  @override
+  String get puntosEntrenadorDisponibles => 'Available points';
+  @override
+  String get puntosEntrenadorLibres => 'Free points';
+  @override
+  String get grupoGestion => 'Management';
+  @override
+  String get grupoDesarrollo => 'Development';
+  @override
+  String get grupoAtaque => 'Offense';
+  @override
+  String get grupoTactica => 'Tactics';
+  @override
+  String get inicioEntrenadorLibre => 'Free career';
+  @override
+  String get inicioEntrenadorLibreDetalle => 'Choose any team.';
+  @override
+  String get inicioEntrenadorRealista => 'Realistic';
+  @override
+  String get inicioEntrenadorRealistaDetalle => 'Start with one of the four weakest teams.';
+  @override
+  String get inicioEntrenadorRetos => 'Challenges';
+  @override
+  String get inicioEntrenadorRetosDetalle => 'Rebuild one of three teams with a target and deadline.';
+  @override
+  String get inicioEntrenadorEmergencia => 'Emergency';
+  @override
+  String get inicioEntrenadorEmergenciaDetalle => 'Wait for a franchise to need a coach during the season.';
+  @override
+  String get objetivoVictoriasEntrenador => 'Win target';
+  @override
+  String get plazoEntrenador => 'Seasons';
+  @override
+  String get busquedaEntrenador => 'Looking for a job';
+  @override
+  String get avanzarSemanaEntrenador => 'Advance one week';
+  @override
+  String get sinVacantesEntrenador => 'No vacancies yet';
+  @override
+  String get perfilEntrenadorUsuario => 'My profile';
+  @override
   String get afinidadHistorica => 'Historical fit';
   @override
   String get filosofiaHistorica => 'Historical philosophy';

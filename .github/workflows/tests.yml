@@ -5,7 +5,7 @@
 # publicarlo. Eso deja el trabajo a medias sin red — y precisamente los
 # tests inestables de este proyecto solo se caían en CI, nunca en local.
 #
-# Aquí no se compila ni se publica nada: solo se pregunta si la suite pasa.
+# Se comprueba también la compilación, pero no se publica ningún artefacto.
 name: Tests
 
 on:
@@ -32,6 +32,10 @@ jobs:
         working-directory: app/manager_nba
         run: flutter pub get
 
+      - name: Generar código de base de datos
+        working-directory: app/manager_nba
+        run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Analizador
         working-directory: app/manager_nba
         run: flutter analyze
@@ -39,3 +43,13 @@ jobs:
       - name: Tests
         working-directory: app/manager_nba
         run: flutter test
+
+      - name: Tests del motor
+        working-directory: app/packages/sim_engine
+        run: |
+          dart pub get
+          dart test
+
+      - name: Compilación web (sin publicar)
+        working-directory: app/manager_nba
+        run: flutter build web --release --no-web-resources-cdn --pwa-strategy=none
