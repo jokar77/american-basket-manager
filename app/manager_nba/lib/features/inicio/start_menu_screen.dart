@@ -192,7 +192,8 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
             MaterialPageRoute(
               settings: const RouteSettings(name: RutasPrincipales.hub),
               builder: (context) =>
-                  ModoCarreraHubScreen(db: db, estadoInicial: estado2),
+                  ModoCarreraHubScreen(db: db, estadoInicial: estado2,
+                      registroCompartido: abrirAjustes()),
             ),
           ),
         ),
@@ -200,7 +201,8 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     } else {
       await Navigator.of(context).push(MaterialPageRoute<void>(
         settings: const RouteSettings(name: RutasPrincipales.hub),
-        builder: (context) => ModoCarreraHubScreen(db: db, estadoInicial: estado),
+        builder: (context) => ModoCarreraHubScreen(db: db, estadoInicial: estado,
+            registroCompartido: abrirAjustes()),
       ));
     }
     await cerrarSlot(db);
@@ -252,6 +254,22 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
   /// juvenil y entrar al hub — mismo patrón de `Completer` que [_empezarEn]
   /// para no cerrar la base de datos mientras el usuario sigue dentro de la
   /// cadena de pantallas.
+  Future<bool> _archivarAntesDeEmpezar(AppDatabase db) async {
+    try {
+      await archivarJugadorDeRanura(db);
+      return true;
+    } catch (error) {
+      await cerrarSlot(db);
+      if (mounted) {
+        setState(() => _procesando = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(t(context).noSePudoCargarResumen(error.toString())),
+        ));
+      }
+      return false;
+    }
+  }
+
   Future<void> _empezarCarreraEn(int slot) async {
     if (_procesando) return;
 
@@ -284,6 +302,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
 
     final db = abrirSlot(slot);
     // Fuera lo que hubiera en la ranura, sea franquicia u otra carrera.
+    if (!await _archivarAntesDeEmpezar(db)) return;
     await nuevaFranquicia(db);
     // El Modo Carrera necesita los 676 jugadores reales de la liga: son
     // los rivales para el draft (qué equipo te ficha) y, más adelante,
@@ -317,7 +336,8 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                         settings:
                             const RouteSettings(name: RutasPrincipales.hub),
                         builder: (context) => ModoCarreraHubScreen(
-                            db: db, estadoInicial: estado2),
+                            db: db, estadoInicial: estado2,
+                            registroCompartido: abrirAjustes()),
                       ),
                       (route) => route.isFirst,
                     )
@@ -373,6 +393,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     setState(() => _procesando = true);
 
     final db = abrirSlot(slot);
+    if (!await _archivarAntesDeEmpezar(db)) return;
     // Una ranura recién estrenada (o reutilizada tras una carrera larga)
     // tiene que arrancar con el dataset original, no con una liga
     // envejecida: la importación se fuerza siempre al empezar.
@@ -509,7 +530,16 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     );
     if (confirmar != true) return;
     setState(() => _procesando = true);
-    await borrarSlot(resumen.numero);
+    try {
+      await borrarSlot(resumen.numero);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _procesando = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(t(context).noSePudoCargarResumen(error.toString())),
+      ));
+      return;
+    }
     if (mounted) _recargar(volverAlMenu: false);
   }
 
@@ -538,6 +568,19 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                 child: FutureBuilder<List<ResumenSlot>>(
                   future: _slotsFuture,
                   builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(t(context).noSePudoCargarResumen(
+                              snapshot.error.toString())),
+                          TextButton(
+                            onPressed: () => _recargar(),
+                            child: Text(t(context).continuar),
+                          ),
+                        ],
+                      );
+                    }
                     if (!snapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
                     }

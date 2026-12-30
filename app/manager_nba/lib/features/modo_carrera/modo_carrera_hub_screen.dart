@@ -8,6 +8,7 @@ import '../../domain/entrenadores_repository.dart' show formatearMillones;
 import '../../domain/equipos_info.dart';
 import '../../domain/lideres_historicos_repository.dart';
 import '../../domain/modo_carrera_repository.dart';
+import '../../domain/progreso_global_jugador_repository.dart';
 import '../../domain/salarios.dart';
 import '../../i18n/textos.dart';
 import '../../shared/momento_dialog.dart';
@@ -23,11 +24,15 @@ import '../../shared/numeros.dart';
 class ModoCarreraHubScreen extends StatefulWidget {
   final AppDatabase db;
   final EstadoCarrera estadoInicial;
+  // La aplicación lo pasa explícitamente; las pruebas aisladas pueden
+  // construir la pantalla sin abrir un fichero de ajustes en el disco.
+  final AppDatabase? registroCompartido;
 
   const ModoCarreraHubScreen({
     super.key,
     required this.db,
     required this.estadoInicial,
+    this.registroCompartido,
   });
 
   @override
@@ -72,12 +77,29 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   /// Relee la partida y repinta. Devuelve false si ya no hay pantalla.
   Future<bool> _releer() async {
     final nuevoEstado = await leerPartidaCarrera(widget.db);
-    if (!mounted || nuevoEstado == null) return false;
-    setState(() {
-      _estado = nuevoEstado;
-      _refrescarLineaDeTiempo();
-    });
-    return true;
+    if (nuevoEstado == null) return false;
+    if (mounted) {
+      setState(() {
+        _estado = nuevoEstado;
+        _refrescarLineaDeTiempo();
+      });
+    }
+    final compartido = widget.registroCompartido;
+    if (compartido != null) {
+      // Cada temporada de la tanda pasa por aquí, se enseñe el resumen o no.
+      // No repetir el cierre deportivo si falla el registro compartido:
+      // sigue guardado en la ranura y el menú volverá a intentar rescatarlo.
+      try {
+        await sincronizarProgresoJugador(widget.db, compartido);
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(t(context).noSePudoCargarResumen(error.toString())),
+          ));
+        }
+      }
+    }
+    return mounted;
   }
 
   /// El evento de la temporada y lo que sale de él. Con [preguntar] a false
