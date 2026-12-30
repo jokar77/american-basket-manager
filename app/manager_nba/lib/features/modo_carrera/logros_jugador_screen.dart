@@ -1,0 +1,289 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/database/app_database.dart';
+import '../../domain/progreso_global_jugador.dart';
+import '../../domain/progreso_global_jugador_repository.dart';
+import '../../i18n/textos.dart';
+import '../../shared/estilo.dart';
+import '../../shared/numeros.dart';
+
+class LogrosJugadorScreen extends StatefulWidget {
+  const LogrosJugadorScreen({super.key, required this.db, this.carreraInicial});
+  final AppDatabase db;
+  final String? carreraInicial;
+
+  @override
+  State<LogrosJugadorScreen> createState() => _LogrosJugadorScreenState();
+}
+
+class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
+  late final Future<RegistroJugadores> _datos = leerRegistroJugadores(widget.db);
+  String? _seleccion;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = t(context);
+    final e = Estilo.de(context);
+    return DefaultTabController(
+      length: 3,
+      initialIndex: widget.carreraInicial == null ? 0 : 1,
+      child: Scaffold(
+        backgroundColor: e.fondo,
+        appBar: BarraNeutraAppBar(titulo: textos.logrosModoJugador),
+        body: FutureBuilder<RegistroJugadores>(
+          future: _datos,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return _vacio(context, textos.noSePudoCargarResumen(
+                  snapshot.error.toString()));
+            }
+            final registro = snapshot.data;
+            if (registro == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return Column(
+              children: [
+                TabBar(
+                  isScrollable: true,
+                  tabs: [
+                    Tab(text: textos.logrosGlobalesJugador),
+                    Tab(text: textos.logrosPorCarreraJugador),
+                    Tab(text: textos.galeriaLeyendasJugador),
+                  ],
+                ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _listaLogros(context, progresoGlobalJugador(registro)),
+                      _porCarrera(context, registro),
+                      _galeria(context, registro),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _porCarrera(BuildContext context, RegistroJugadores registro) {
+    final textos = t(context);
+    final carreras = registro.carreras;
+    if (carreras.isEmpty) return _vacio(context, textos.sinCarrerasJugador);
+    final preferida = _seleccion ?? widget.carreraInicial;
+    final actual = carreras.firstWhere(
+      (r) => r.id == preferida,
+      orElse: () => carreras.first,
+    );
+    return _listaLogros(
+      context,
+      progresoIndividualJugador(actual),
+      cabecera: [
+        Text(textos.elegirCarreraJugador),
+        DropdownButton<String>(
+          isExpanded: true,
+          value: actual.id,
+          items: [
+            for (final carrera in carreras)
+              DropdownMenuItem(
+                value: carrera.id,
+                child: Text(
+                  '${carrera.apellido} · ${carrera.posicion} · '
+                  '${conSeparadores(carrera.puntos)} ${textos.ordenPuntos}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: (id) => setState(() => _seleccion = id),
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _galeria(BuildContext context, RegistroJugadores registro) {
+    final textos = t(context);
+    final e = Estilo.de(context);
+    final leyendas = registro.leyendas.toList()
+      ..sort((a, b) => b.puntos.compareTo(a.puntos));
+    if (leyendas.isEmpty) return _vacio(context, textos.sinLeyendasJugador);
+    return _lista([
+      for (final r in leyendas)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: PanelCortado(
+            fondo: e.panel,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(r.apellido, style: titular(e, tamano: 24)),
+                  Text('${r.posicion} · ${r.nacionalidad}',
+                      style: TextStyle(color: e.textoTenue)),
+                  if (r.hallDeLaFama)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(textos.hallOfFame,
+                          style: TextStyle(color: e.bien)),
+                    ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 22,
+                    runSpacing: 12,
+                    children: [
+                      for (final metrica in [
+                        MetricaLogroJugador.puntos,
+                        MetricaLogroJugador.asistencias,
+                        MetricaLogroJugador.rebotes,
+                        MetricaLogroJugador.anillos,
+                        MetricaLogroJugador.mejorMedia,
+                        MetricaLogroJugador.ganancias,
+                      ])
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_valor(metrica, metrica.deCarrera(r)),
+                                style: cifra(e, tamano: 20)),
+                            Text(_nombre(textos, metrica),
+                                style: TextStyle(color: e.textoTenue)),
+                          ],
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
+Widget _vacio(BuildContext context, String mensaje) => Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(mensaje, textAlign: TextAlign.center),
+      ),
+    );
+
+Widget _lista(List<Widget> children) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+          children: children,
+        ),
+      ),
+    );
+
+Widget _listaLogros(
+  BuildContext context,
+  List<ProgresoLogroJugador> progresos, {
+  List<Widget> cabecera = const [],
+}) {
+  final e = Estilo.de(context);
+  final textos = t(context);
+  return _lista([
+    ...cabecera,
+    Text(
+      textos.nDeTotal(
+        progresos.where((p) => p.conseguido).length,
+        progresos.length,
+      ),
+      style: cifra(e, tamano: 24),
+    ),
+    const SizedBox(height: 12),
+    for (final siguiente in proximosLogrosJugador(progresos))
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: PanelCortado(
+          fondo: e.panel,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_nombre(textos, siguiente.metrica),
+                    style: titular(e, tamano: 20)),
+                const SizedBox(height: 6),
+                Text(
+                  '${_valor(siguiente.metrica, siguiente.llevas)} / '
+                  '${_valor(siguiente.metrica, siguiente.objetivo)}',
+                  style: cifra(e, tamano: 20),
+                ),
+                const SizedBox(height: 10),
+                LinearProgressIndicator(
+                  value: siguiente.fraccion,
+                  minHeight: 8,
+                  color: siguiente.conseguido ? e.bien : e.marca,
+                  backgroundColor: e.lineaFuerte,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final p in progresos)
+                      if (p.metrica == siguiente.metrica)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 5),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: p.conseguido
+                                  ? e.bien
+                                  : p.objetivo == siguiente.objetivo
+                                      ? e.marca
+                                      : e.lineaFuerte,
+                            ),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (p.conseguido) ...[
+                                Icon(Icons.check, color: e.bien, size: 14),
+                                const SizedBox(width: 4),
+                              ],
+                              Text(
+                                _valor(p.metrica, p.objetivo),
+                                style: TextStyle(
+                                  color: p.conseguido ? e.bien : e.texto,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+  ]);
+}
+
+String _nombre(Textos textos, MetricaLogroJugador metrica) => switch (metrica) {
+      MetricaLogroJugador.puntos => textos.ordenPuntos,
+      MetricaLogroJugador.asistencias => textos.ordenAsistencias,
+      MetricaLogroJugador.rebotes => textos.ordenRebotes,
+      MetricaLogroJugador.anillos => textos.campeonatosJugador,
+      MetricaLogroJugador.mvp => textos.premioMvp,
+      MetricaLogroJugador.allStar => textos.allStar,
+      MetricaLogroJugador.ganancias => textos.gananciasLabel,
+      MetricaLogroJugador.carreras => textos.carrerasCompletadasJugador,
+      MetricaLogroJugador.nacionalidades => textos.nacionalidadesCompletadasJugador,
+      MetricaLogroJugador.hallDeLaFama => textos.hallOfFame,
+      MetricaLogroJugador.mejorMedia => textos.mejorMediaLabel,
+      MetricaLogroJugador.temporadas => textos.temporadasCompletadasJugador,
+    };
+
+String _valor(MetricaLogroJugador metrica, int valor) =>
+    metrica == MetricaLogroJugador.ganancias
+        ? '\$${conSeparadores(valor)}'
+        : conSeparadores(valor);

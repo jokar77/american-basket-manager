@@ -1716,6 +1716,39 @@ class TextosEs extends Textos {
 
   @override
   String get logros => 'Logros';
+
+  @override
+  String get logrosModoJugador => 'Logros de jugador';
+
+  @override
+  String get logrosGlobalesJugador => 'Globales';
+
+  @override
+  String get logrosPorCarreraJugador => 'Por carrera';
+
+  @override
+  String get galeriaLeyendasJugador => 'Galería de leyendas';
+
+  @override
+  String get carrerasCompletadasJugador => 'Carreras completadas';
+
+  @override
+  String get nacionalidadesCompletadasJugador => 'Nacionalidades completadas';
+
+  @override
+  String get temporadasCompletadasJugador => 'Temporadas completadas';
+
+  @override
+  String get sinCarrerasJugador => 'Todavía no hay carreras de jugador.';
+
+  @override
+  String get sinLeyendasJugador => 'Retira a un jugador para inaugurar la galería.';
+
+  @override
+  String get campeonatosJugador => 'Campeonatos';
+
+  @override
+  String get elegirCarreraJugador => 'Elegir carrera';
   @override
   String get logrosDetalle => 'Medallas por lo que consigas en cualquier partida';
   @override

@@ -60,3 +60,8 @@ Almacenamiento compartido SQLite, identidad estable por ranura, copia idempotent
 ## Tercera entrega: conexión con el flujo de juego
 
 Cada cierre de temporada (incluyendo tandas), retiro y relectura del hub sincroniza con la base compartida. El menú rescata las ranuras anteriores; borrar o sobrescribir archiva primero. El reinicio de una ranura elimina solo su identidad local, nunca su foto compartida. Al integrar el nuevo inicio Entrenador de #16, añadir `archivarJugadorDeRanura(db)` antes de importar/resetear una ranura; comprobar también conflictos de `start_menu_screen`, `slots_repository` y caché. Se reserva v23 provisionalmente y se incrementará sobre la versión final combinada. La pantalla de logros y galería sigue pendiente.
+
+
+## Cuarta entrega: interfaz
+
+Nueva pantalla de logros de jugador con pestañas globales, individuales y galería de retirados, accesible desde el menú y el hub. Los objetivos usan barras y peldaños visibles; textos en siete idiomas. Caché v24 provisional. Pendiente economía de legado y comprobación visual en móvil.

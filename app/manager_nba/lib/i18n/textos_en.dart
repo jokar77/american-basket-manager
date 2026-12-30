@@ -1711,6 +1711,39 @@ class TextosEn extends Textos {
 
   @override
   String get logros => 'Achievements';
+
+  @override
+  String get logrosModoJugador => 'Player achievements';
+
+  @override
+  String get logrosGlobalesJugador => 'Global';
+
+  @override
+  String get logrosPorCarreraJugador => 'Career';
+
+  @override
+  String get galeriaLeyendasJugador => 'Legends gallery';
+
+  @override
+  String get carrerasCompletadasJugador => 'Completed careers';
+
+  @override
+  String get nacionalidadesCompletadasJugador => 'Nationalities completed';
+
+  @override
+  String get temporadasCompletadasJugador => 'Completed seasons';
+
+  @override
+  String get sinCarrerasJugador => 'No player careers yet.';
+
+  @override
+  String get sinLeyendasJugador => 'Retire a player to open the gallery.';
+
+  @override
+  String get campeonatosJugador => 'Championships';
+
+  @override
+  String get elegirCarreraJugador => 'Choose career';
   @override
   String get logrosDetalle => 'Medals for what you do in any save';
   @override
