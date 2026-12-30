@@ -50,3 +50,8 @@ de partida ni escribe en la base. La persistencia requiere coordinar el
 esquema y los puntos de guardado con PR #13, #14 y #16; no se debe
 improvisar una migración ni tocar la versión de caché hasta la integración
 jugable. No se toca main.
+
+
+## Segunda entrega (rama apilada)
+
+Almacenamiento compartido SQLite, identidad estable por ranura, copia idempotente por personaje y protección contra fotos anteriores; pruebas con ficheros temporales. Reserva el esquema 37 para el registro: la fase Entrenador reserva el 36. **Integrar el 36 antes del 37 y reconciliar sus migraciones antes de fusionar.** Se usa el patrón de documento SQL de la rama del entrenador, sin modificar las tablas generadas. Pendiente conectar la sincronización al avance del juego y al borrado de ranuras, después de reconciliar #13/#14/#16; todavía no hay impacto en UI.
