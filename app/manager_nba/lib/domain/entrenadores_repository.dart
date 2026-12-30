@@ -590,7 +590,9 @@ Future<List<MovimientoDeEntrenador>> pasarElVeranoDeLosEntrenadores(
   final tuyosQueQuedanLibres = <int>{};
   for (final e in await db.select(db.entrenadores).get()) {
     if (!esFranquicia(e.equipo) || e.aniosContrato > 0 ||
-        e.id == usuario?.entrenadorId) continue;
+        e.id == usuario?.entrenadorId) {
+      continue;
+    }
     if (e.equipo == equipoUsuario) tuyosQueQuedanLibres.add(e.id);
     await (db.update(db.entrenadores)..where((t) => t.id.equals(e.id)))
         .write(const EntrenadoresCompanion(

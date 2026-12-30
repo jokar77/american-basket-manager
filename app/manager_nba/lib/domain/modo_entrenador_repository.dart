@@ -15,7 +15,9 @@ Future<Map<String, double>> mediasFranquiciasParaEntrenador(
   final porEquipo = <String, List<int>>{};
   for (final j in await db.select(db.jugadores).get()) {
     if (j.retirado || !esFranquicia(j.equipo) ||
-        !equiposInfo.containsKey(j.equipo)) continue;
+        !equiposInfo.containsKey(j.equipo)) {
+      continue;
+    }
     porEquipo.putIfAbsent(j.equipo, () => []).add(j.media);
   }
   return {
