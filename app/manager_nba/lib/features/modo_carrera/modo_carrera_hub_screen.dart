@@ -6,14 +6,15 @@ import '../../data/database/app_database.dart';
 import '../../domain/carrera_repository.dart';
 import '../../domain/entrenadores_repository.dart' show formatearMillones;
 import '../../domain/equipos_info.dart';
-import '../../domain/lideres_historicos_repository.dart';
 import '../../domain/modo_carrera_repository.dart';
+import '../../domain/retiro_repository.dart';
 import '../../domain/salarios.dart';
 import '../../i18n/textos.dart';
 import '../../shared/momento_dialog.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
 import '../../shared/numeros.dart';
+import 'tarjeta_carrera_screen.dart';
 
 /// El hub del Modo Carrera: una única pantalla que cambia de contenido y de
 /// botón según la fase de la partida (juvenil, predraft, nba, retirado), en
@@ -407,6 +408,8 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
           '🩹 ${textos.lesionDeCarrera(lesion.gravedad, lesion.partidosBaja)}',
         '',
         textos.recordYPuesto(r.victorias, r.derrotas, r.puesto),
+        '${r.rondaCopa == 4 ? '🏅 ' : ''}'
+            '${textos.resultadoCopa(r.rondaCopa, textos.nbaCup)}',
         '${campeon ? '💍 ' : ''}${textos.resultadoPlayoffs(r.rondaPlayoffs)}',
         if (r.ptsPgPlayoffs > 0)
           textos.ptsEnPlayoffs(r.ptsPgPlayoffs.toStringAsFixed(1)),
@@ -420,16 +423,16 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   }
 
   Future<void> _mostrarRetiro() async {
-    final hall = await (widget.db.select(widget.db.hallDeLaFama)
-          ..where((t) => t.jugadorId.equals(_estado.jugadorId!)))
-        .getSingleOrNull();
+    final datos = await leerDatosDeRetiro(widget.db, _estado.jugadorId!);
     if (!mounted) return;
     final textos = t(context);
     await _dialogoSimple(
       titulo: textos.carreraRetiradaTitulo,
       mensaje: '${textos.seRetiraMensaje(_estado.edad)}\n'
-          '${hall != null ? textos.entraEnHallDeLaFamaMensaje : textos.noEntraEnHallDeLaFamaMensaje}',
+          '${datos?.enHallDeLaFama ?? false ? textos.entraEnHallDeLaFamaMensaje : textos.noEntraEnHallDeLaFamaMensaje}',
     );
+    if (!mounted || datos?.equipoDeSuVida == null) return;
+    await abrirTarjetaDeCarrera(context, datos!);
   }
 
   Future<void> _dialogoSimple(
@@ -606,7 +609,7 @@ class _PistaDeRiesgo extends StatelessWidget {
   }
 }
 
-/// La vitrina: anillos, medallas con la selección y premios individuales.
+/// La vitrina: anillos, copas, medallas con la selección y premios individuales.
 /// La comparten la ficha en activo y el resumen de retiro.
 class _Vitrina extends StatelessWidget {
   final CarreraJugador? carrera;
@@ -619,9 +622,13 @@ class _Vitrina extends StatelessWidget {
     final e = Estilo.de(context);
     final textos = t(context);
     final anillos = carrera?.anillos.length ?? 0;
+    final copas = carrera?.copas.length ?? 0;
     final etiquetas = [
       if (anillos > 0)
         _EtiquetaDePremio(texto: '💍 ${textos.anillos(anillos)}', veces: 1),
+      if (copas > 0)
+        _EtiquetaDePremio(
+            texto: '🏅 ${textos.copasGanadas(copas, textos.nbaCup)}', veces: 1),
       for (final m in extras?.medallero ??
           const <({TorneoSeleccion torneo, PuestoSeleccion puesto, int anio})>[])
         _EtiquetaDePremio(
@@ -699,7 +706,7 @@ class _FichaDeJugador extends StatelessWidget {
                           color: colorModoCarrera)),
                 ),
                 const Spacer(),
-                PlacaMedia(media: estado.media),
+                PlacaMedia(media: estado.mediaVisible),
               ],
             ),
             const SizedBox(height: 10),
@@ -752,32 +759,36 @@ class _FichaDeJugador extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
-            FutureBuilder<List<FilaLineaDeTiempo>>(
-              future: lineaDeTiempo,
-              builder: (context, snapshot) {
-                final filas = snapshot.data ?? const [];
-                // La más reciente, sea de la fase juvenil o de la NBA — las
-                // temporadas juveniles no llevan partidos jugados (no se
-                // sigue el boxscore ahí), pero sus PTS/AST por partido sí
-                // existen y también hay que enseñarlos antes del draft.
-                final ultima = filas.isEmpty ? null : filas.first;
-                return Row(
-                  children: [
-                    _Estadistica(label: 'PJ', valor: '${ultima?.partidos ?? 0}'),
-                    _Estadistica(
-                        label: 'PTS',
-                        valor: (ultima?.ptsPg ?? 0).toStringAsFixed(1)),
-                    _Estadistica(
-                        label: 'AST',
-                        valor: (ultima?.astPg ?? 0).toStringAsFixed(1)),
-                    _Estadistica(
-                        label: 'REB',
-                        valor: (ultima?.trbPg ?? 0).toStringAsFixed(1)),
-                  ],
-                );
-              },
-            ),
+            // Retirado, los números de su último año no pintan nada: los de
+            // toda la carrera van justo debajo, en el resumen.
+            if (estado.fase != FaseCarrera.retirado) ...[
+              const SizedBox(height: 12),
+              FutureBuilder<List<FilaLineaDeTiempo>>(
+                future: lineaDeTiempo,
+                builder: (context, snapshot) {
+                  final filas = snapshot.data ?? const [];
+                  // La más reciente, sea de la fase juvenil o de la NBA — las
+                  // temporadas juveniles no llevan partidos jugados (no se
+                  // sigue el boxscore ahí), pero sus PTS/AST por partido sí
+                  // existen y también hay que enseñarlos antes del draft.
+                  final ultima = filas.isEmpty ? null : filas.first;
+                  return Row(
+                    children: [
+                      _Estadistica(label: 'PJ', valor: '${ultima?.partidos ?? 0}'),
+                      _Estadistica(
+                          label: 'PTS',
+                          valor: (ultima?.ptsPg ?? 0).toStringAsFixed(1)),
+                      _Estadistica(
+                          label: 'AST',
+                          valor: (ultima?.astPg ?? 0).toStringAsFixed(1)),
+                      _Estadistica(
+                          label: 'REB',
+                          valor: (ultima?.trbPg ?? 0).toStringAsFixed(1)),
+                    ],
+                  );
+                },
+              ),
+            ],
             const SizedBox(height: 14),
             const Divider(height: 1),
             const SizedBox(height: 12),
@@ -878,10 +889,11 @@ class _FilaTemporada extends StatelessWidget {
   }
 }
 
-/// Lo que marcó la temporada, en iconos: anillo, premios, lesión seria y
+/// Lo que marcó la temporada, en iconos: anillo, copa, premios, lesión seria y
 /// medalla del verano.
 String _hitos(FilaLineaDeTiempo fila) => [
       if (fila.campeon) '💍',
+      if (fila.campeonDeCopa) '🏅',
       if (fila.premios.contains(TipoPremio.mvp)) '👑',
       if (fila.premios.contains(TipoPremio.allStar)) '⭐',
       if (fila.premios.any(
@@ -935,58 +947,18 @@ class _Estadistica extends StatelessWidget {
 }
 
 /// El resumen final de una carrera retirada: totales de toda la etapa NBA y
-/// si entró en el Salón de la Fama. No hay botón de acción — la carrera ya
-/// terminó — así que esta es la última pantalla del modo.
-/// Todo lo que hace falta para el resumen final, leído de una sola vez: la
-/// carrera, si entró en el Salón de la Fama y si tiene alguna camiseta
-/// retirada.
-class _DatosDeRetiro {
-  final CarreraJugador carrera;
-  final bool enHallDeLaFama;
-  final List<String> camisetasRetiradas;
-  final ExtrasDeCarrera extras;
-  final int? puestoDraft;
-  final PuestosHistoricos puestos;
-
-  const _DatosDeRetiro({
-    required this.carrera,
-    required this.enHallDeLaFama,
-    required this.camisetasRetiradas,
-    required this.extras,
-    required this.puestoDraft,
-    required this.puestos,
-  });
-}
-
+/// si entró en el Salón de la Fama. La carrera ya terminó, así que lo único
+/// que queda por hacer es compartirla.
 class _ResumenDeRetiro extends StatelessWidget {
   final AppDatabase db;
   final int jugadorId;
 
   const _ResumenDeRetiro({required this.db, required this.jugadorId});
 
-  Future<_DatosDeRetiro?> _cargar() async {
-    final carrera = await leerCarreraParaFicha(db, jugadorId);
-    if (carrera == null) return null;
-    final hof = await (db.select(db.hallDeLaFama)
-          ..where((t) => t.jugadorId.equals(jugadorId)))
-        .getSingleOrNull();
-    final camisetas = await (db.select(db.camisetasRetiradas)
-          ..where((t) => t.jugadorId.equals(jugadorId)))
-        .get();
-    return _DatosDeRetiro(
-      carrera: carrera,
-      enHallDeLaFama: hof != null,
-      camisetasRetiradas: camisetas.map((c) => c.equipo).toList(),
-      extras: await leerExtrasDeCarrera(db),
-      puestoDraft: (await leerPartidaCarrera(db))?.puestoDraft,
-      puestos: await leerPuestosHistoricos(db, jugadorId),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<_DatosDeRetiro?>(
-      future: _cargar(),
+    return FutureBuilder<DatosDeRetiro?>(
+      future: leerDatosDeRetiro(db, jugadorId),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
@@ -997,128 +969,140 @@ class _ResumenDeRetiro extends StatelessWidget {
 
         final e = Estilo.de(context);
         final textos = t(context);
-        final veredicto =
-            veredictoDe(carrera, enElHall: datos.enHallDeLaFama);
-        return PanelCortado(
-          fondo: e.panel,
-          corte: 14,
-          borde: Border.all(color: e.linea),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(mayus(textos.carreraRetiradaTitulo), style: rotulo(e)),
-                const SizedBox(height: 4),
-                Text(textos.nombreDeVeredicto(veredicto),
-                    style: titular(e, tamano: 22)),
-                const SizedBox(height: 12),
-                Row(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (datos.equipoDeSuVida != null) ...[
+              BotonPrincipal(
+                texto: textos.compartirCarreraBtn,
+                icono: Icons.share,
+                color: colorModoCarrera,
+                onTap: () => abrirTarjetaDeCarrera(context, datos),
+              ),
+              const SizedBox(height: 16),
+            ],
+            PanelCortado(
+              fondo: e.panel,
+              corte: 14,
+              borde: Border.all(color: e.linea),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Estadistica(
-                        label: textos.mejorMediaLabel,
-                        valor: '${carrera.mejorMedia}'),
-                    if (datos.puestoDraft != null)
-                      _Estadistica(
-                          label: textos.puestoDraftLabel,
-                          valor: '#${datos.puestoDraft}'),
-                    if (datos.extras.gananciasTotales > 0)
-                      _Estadistica(
-                          label: textos.gananciasLabel,
-                          valor: formatearMillones(
-                              datos.extras.gananciasTotales)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    _Estadistica(
-                        label: 'PTS',
-                        valor: carrera.puntosPorPartido.toStringAsFixed(1)),
-                    _Estadistica(
-                        label: 'AST',
-                        valor:
-                            carrera.asistenciasPorPartido.toStringAsFixed(1)),
-                    _Estadistica(
-                        label: 'REB',
-                        valor: carrera.rebotesPorPartido.toStringAsFixed(1)),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(textos.temporadasYPartidos(
-                    carrera.temporadas, carrera.partidos)),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    _Estadistica(
-                        label: textos.ordenPuntos,
-                        valor: conSeparadores(carrera.puntos)),
-                    _Estadistica(
-                        label: textos.ordenAsistencias,
-                        valor: conSeparadores(carrera.asistencias)),
-                    _Estadistica(
-                        label: textos.ordenRebotes,
-                        valor: conSeparadores(carrera.rebotes)),
-                  ],
-                ),
-                for (final (puesto, texto) in [
-                  (datos.puestos.puntos, textos.puestoEnPuntos),
-                  (datos.puestos.asistencias, textos.puestoEnAsistencias),
-                  (datos.puestos.rebotes, textos.puestoEnRebotes),
-                ])
-                  if (puesto != null) ...[
-                    const SizedBox(height: 6),
+                    Text(mayus(textos.carreraRetiradaTitulo), style: rotulo(e)),
+                    const SizedBox(height: 4),
+                    Text(textos.nombreDeVeredicto(datos.veredicto),
+                        style: titular(e, tamano: 22)),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
-                        Icon(Icons.leaderboard,
-                            color: colorModoCarrera, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(texto(puesto),
-                              style: titular(e, tamano: 15)),
-                        ),
+                        _Estadistica(
+                            label: textos.mejorMediaLabel,
+                            valor: '${carrera.mejorMedia}'),
+                        if (datos.estado.puestoDraft != null)
+                          _Estadistica(
+                              label: textos.puestoDraftLabel,
+                              valor: '#${datos.estado.puestoDraft}'),
+                        if (datos.extras.gananciasTotales > 0)
+                          _Estadistica(
+                              label: textos.gananciasLabel,
+                              valor: formatearMillones(
+                                  datos.extras.gananciasTotales)),
                       ],
                     ),
-                  ],
-                if (datos.enHallDeLaFama) ...[
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      const Icon(Icons.emoji_events,
-                          color: Color(0xFFFFC94D), size: 20),
-                      const SizedBox(width: 8),
-                      Text(textos.entraEnHallDeLaFamaMensaje,
-                          style: titular(e, tamano: 15)),
-                    ],
-                  ),
-                ],
-                if (datos.camisetasRetiradas.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Icon(Icons.checkroom, color: colorModoCarrera, size: 18),
-                      for (final equipo in datos.camisetasRetiradas)
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _Estadistica(
+                            label: 'PTS',
+                            valor: carrera.puntosPorPartido.toStringAsFixed(1)),
+                        _Estadistica(
+                            label: 'AST',
+                            valor:
+                                carrera.asistenciasPorPartido.toStringAsFixed(1)),
+                        _Estadistica(
+                            label: 'REB',
+                            valor: carrera.rebotesPorPartido.toStringAsFixed(1)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(textos.temporadasYPartidos(
+                        carrera.temporadas, carrera.partidos)),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        _Estadistica(
+                            label: textos.ordenPuntos,
+                            valor: conSeparadores(carrera.puntos)),
+                        _Estadistica(
+                            label: textos.ordenAsistencias,
+                            valor: conSeparadores(carrera.asistencias)),
+                        _Estadistica(
+                            label: textos.ordenRebotes,
+                            valor: conSeparadores(carrera.rebotes)),
+                      ],
+                    ),
+                    for (final (puesto, texto) in [
+                      (datos.puestos.puntos, textos.puestoEnPuntos),
+                      (datos.puestos.asistencias, textos.puestoEnAsistencias),
+                      (datos.puestos.rebotes, textos.puestoEnRebotes),
+                    ])
+                      if (puesto != null) ...[
+                        const SizedBox(height: 6),
                         Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            EquipoLogo(codigoEquipo: equipo, tamano: 18),
-                            const SizedBox(width: 4),
-                            Text(infoDe(equipo).nombreCompleto,
-                                style: TextStyle(
-                                    fontSize: 13, color: e.textoTenue)),
+                            Icon(Icons.leaderboard,
+                                color: colorModoCarrera, size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(texto(puesto),
+                                  style: titular(e, tamano: 15)),
+                            ),
                           ],
                         ),
+                      ],
+                    if (datos.enHallDeLaFama) ...[
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          const Icon(Icons.emoji_events,
+                              color: Color(0xFFFFC94D), size: 20),
+                          const SizedBox(width: 8),
+                          Text(textos.entraEnHallDeLaFamaMensaje,
+                              style: titular(e, tamano: 15)),
+                        ],
+                      ),
                     ],
-                  ),
-                ],
-                const SizedBox(height: 14),
-                _Vitrina(carrera: carrera, extras: datos.extras),
-              ],
+                    if (datos.camisetasRetiradas.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Icon(Icons.checkroom, color: colorModoCarrera, size: 18),
+                          for (final equipo in datos.camisetasRetiradas)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                EquipoLogo(codigoEquipo: equipo, tamano: 18),
+                                const SizedBox(width: 4),
+                                Text(infoDe(equipo).nombreCompleto,
+                                    style: TextStyle(
+                                        fontSize: 13, color: e.textoTenue)),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    _Vitrina(carrera: carrera, extras: datos.extras),
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         );
       },
     );

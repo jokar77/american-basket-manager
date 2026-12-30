@@ -13,6 +13,8 @@ import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/modo_carrera_repository.dart';
 import 'package:manager_nba/features/modo_carrera/modo_carrera_hub_screen.dart';
+import 'package:manager_nba/features/modo_carrera/tarjeta_carrera_screen.dart';
+import 'package:manager_nba/shared/estilo.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -175,8 +177,8 @@ void main() {
   });
 
   testWidgets(
-      'en fase retirado no hay botón de acción y se enseña el resumen de '
-      'carrera', (WidgetTester tester) async {
+      'en fase retirado solo queda compartir, y se enseña el resumen y la '
+      'mejor media de la carrera, no la última', (WidgetTester tester) async {
     final rng = Random(5);
     await crearPartidaCarrera(db, identidad, random: rng);
     await elegirOrganizacionJuvenil(
@@ -193,7 +195,8 @@ void main() {
     await avanzarTemporadaNba(db, random: rng);
     final jugadorId = (await leerPartidaCarrera(db))!.jugadorId!;
     await (db.update(db.jugadores)..where((t) => t.id.equals(jugadorId)))
-        .write(const JugadoresCompanion(retirado: Value(true)));
+        .write(const JugadoresCompanion(
+            retirado: Value(true), media: Value(41)));
     await (db.update(db.partidaCarrera)..where((t) => t.id.equals(0)))
         .write(const PartidaCarreraCompanion(fase: Value('retirado')));
 
@@ -203,9 +206,9 @@ void main() {
     await pump(tester, estado);
     await tester.pumpAndSettle();
 
-    expect(find.byType(FilledButton), findsNothing);
-    // Más de un "PTS" a la vista ahora: la ficha, la línea de tiempo y el
-    // resumen final los enseñan cada uno por su lado.
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.text('COMPARTIR MI CARRERA'), findsOneWidget);
+    // Los enseñan la línea de tiempo y el resumen final.
     expect(find.text('PTS'), findsWidgets);
     expect(find.text('AST'), findsWidgets);
     expect(find.text('REB'), findsWidgets);
@@ -213,6 +216,16 @@ void main() {
     final carrera = (await leerCarreraParaFicha(db, jugadorId))!;
     expect(find.text(conSeparadores(carrera.puntos)), findsOneWidget);
     expect(find.textContaining('de la historia'), findsNothing);
+
+    expect(estado.mediaVisible, carrera.mejorMedia);
+    expect(tester.widget<PlacaMedia>(find.byType(PlacaMedia).first).media,
+        carrera.mejorMedia);
+    expect(find.text('41'), findsNothing);
+
+    await tester.tap(find.text('COMPARTIR MI CARRERA'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TarjetaDeCarreraVista), findsOneWidget);
+    expect(find.text('¿PUEDES SUPERARME?'), findsOneWidget);
   });
 
   testWidgets('una gran carrera presume de sus puestos históricos',
@@ -308,6 +321,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.tap(find.text('CONTINUAR'));
+    await tester.pumpAndSettle();
+    // La tarjeta para compartir sale sola, y al cerrarla vuelves al resumen.
+    expect(find.byType(TarjetaCarreraScreen), findsOneWidget);
+    await tester.tap(find.text('CERRAR'));
     await tester.pumpAndSettle();
     expect((await leerPartidaCarrera(db))!.fase, FaseCarrera.retirado);
     expect(find.text('AVANZAR TEMPORADA'), findsNothing);

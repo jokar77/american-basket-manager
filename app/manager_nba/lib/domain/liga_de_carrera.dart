@@ -16,6 +16,7 @@ import 'package:sim_engine/sim_engine.dart' as sim;
 import '../data/database/app_database.dart';
 import 'conferencias.dart';
 import 'curva_estadisticas.dart';
+import 'grupos_torneo.dart';
 import 'jugador_mapping.dart';
 import 'posiciones.dart';
 
@@ -199,6 +200,10 @@ class TemporadaDeEquipo {
   /// 0 no los juega, 1-3 cae en esa ronda, 4 pierde la final, 5 campeón.
   final int rondaPlayoffs;
   final String campeon;
+
+  /// La Copa: 0 cae en la fase de grupos, 1 en cuartos, 2 en semifinales,
+  /// 3 pierde la final, 4 campeón.
+  final int rondaCopa;
   final TotalesDeCarrera regular;
   final TotalesDeCarrera playoffs;
 
@@ -207,11 +212,13 @@ class TemporadaDeEquipo {
     required this.puesto,
     required this.rondaPlayoffs,
     required this.campeon,
+    required this.rondaCopa,
     required this.regular,
     required this.playoffs,
   });
 
   bool get esCampeon => rondaPlayoffs == 5;
+  bool get esCampeonDeCopa => rondaCopa == 4;
 }
 
 /// Juega la temporada entera de tu equipo. Los [partidosBaja] que te
@@ -271,11 +278,18 @@ TemporadaDeEquipo jugarTemporadaDeLiga({
   final sinJugar = (descansos * disponibles.length / partidosPorTemporadaNba)
       .round();
   final juegoEl = ([...disponibles]..shuffle(rng)).skip(sinJugar).toSet();
+  final ganadosDeGrupo = <String>{};
+  final rivalesDeCopa = rivalesDeGrupo(miEquipo);
   var misVictorias = 0;
   for (var i = 0; i < partidosPorTemporadaNba; i++) {
-    if (ganoA(calendario[i % calendario.length], i.isEven, juegoEl.contains(i),
-        regular)) {
+    final rival = calendario[i % calendario.length];
+    if (ganoA(rival, i.isEven, juegoEl.contains(i), regular)) {
       misVictorias++;
+      // Como en Franquicia, la fase de grupos de la Copa son partidos de
+      // liga: el primer cruce con cada rival de tu grupo.
+      if (i < calendario.length && rivalesDeCopa.contains(rival)) {
+        ganadosDeGrupo.add(rival);
+      }
     }
   }
 
@@ -331,13 +345,90 @@ TemporadaDeEquipo jugarTemporadaDeLiga({
   final campeon = serie(finalistas[0], finalistas[1]);
   if (campeon == miEquipo) miRonda = 5;
 
+  // La Copa se cruza a un partido cuando ya te has visto con toda la liga.
+  // Lo que hagas ahí no engorda tus números de temporada regular.
+  final finDeGrupos = calendario.length;
+  final deBajaEnLaCopa =
+      finDeGrupos >= inicioBaja && finDeGrupos < inicioBaja + partidosBaja;
+  final rondaCopa = _jugarCopa(
+    miEquipo: miEquipo,
+    ganadosDeGrupo: ganadosDeGrupo,
+    niveles: niveles,
+    rng: rng,
+    ganoA: (rival) =>
+        ganoA(rival, rng.nextBool(), !deBajaEnLaCopa, TotalesDeCarrera()),
+  );
+
   return TemporadaDeEquipo(
     victorias: misVictorias,
     puesto:
         clasificacion(conferenciaPorEquipo[miEquipo]!).indexOf(miEquipo) + 1,
     rondaPlayoffs: miRonda,
     campeon: campeon,
+    rondaCopa: rondaCopa,
     regular: regular,
     playoffs: playoffs,
   );
+}
+
+/// La Copa entera, con el formato de Franquicia: pasan el primero de cada
+/// grupo y el mejor segundo de cada conferencia, y desde cuartos se juega a
+/// un partido. Devuelve hasta dónde llegas (ver
+/// [TemporadaDeEquipo.rondaCopa]).
+int _jugarCopa({
+  required String miEquipo,
+  required Set<String> ganadosDeGrupo,
+  required Map<String, double> niveles,
+  required Random rng,
+  required bool Function(String rival) ganoA,
+}) {
+  bool gana(String a, String b) =>
+      rng.nextDouble() < _probabilidadDeGanar(niveles[a]!, niveles[b]!);
+
+  // El decimal al azar hace de desempate: aquí no hay diferencia de puntos.
+  final victorias = {for (final e in niveles.keys) e: rng.nextDouble() * 0.9};
+  void suma(String equipo) => victorias[equipo] = victorias[equipo]! + 1;
+  int porVictorias(String a, String b) =>
+      victorias[b]!.compareTo(victorias[a]!);
+
+  var vivos = <String>[];
+  for (final conferencia in ['Este', 'Oeste']) {
+    final primeros = <String>[];
+    final segundos = <String>[];
+    for (final grupo in gruposDeConferencia(conferencia)) {
+      final equipos = equiposDelGrupo(grupo);
+      for (var i = 0; i < equipos.length; i++) {
+        for (final b in equipos.skip(i + 1)) {
+          final a = equipos[i];
+          final ganaA = a == miEquipo
+              ? ganadosDeGrupo.contains(b)
+              : b == miEquipo
+                  ? !ganadosDeGrupo.contains(a)
+                  : gana(a, b);
+          suma(ganaA ? a : b);
+        }
+      }
+      equipos.sort(porVictorias);
+      primeros.add(equipos[0]);
+      segundos.add(equipos[1]);
+    }
+    primeros.sort(porVictorias);
+    segundos.sort(porVictorias);
+    vivos.addAll([primeros[0], segundos[0], primeros[1], primeros[2]]);
+  }
+
+  var miRonda = 0;
+  while (vivos.length > 1) {
+    if (vivos.contains(miEquipo)) miRonda++;
+    vivos = [
+      for (var i = 0; i < vivos.length; i += 2)
+        if (vivos[i] == miEquipo)
+          ganoA(vivos[i + 1]) ? miEquipo : vivos[i + 1]
+        else if (vivos[i + 1] == miEquipo)
+          ganoA(vivos[i]) ? miEquipo : vivos[i]
+        else
+          gana(vivos[i], vivos[i + 1]) ? vivos[i] : vivos[i + 1],
+    ];
+  }
+  return vivos.single == miEquipo ? 4 : miRonda;
 }

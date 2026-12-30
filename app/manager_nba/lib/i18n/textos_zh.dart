@@ -1548,6 +1548,25 @@ class TextosZh extends Textos {
           String equipo, String temporada, int victorias, int derrotas) =>
       '战绩：$victorias-$derrotas，$equipo，$temporada赛季。你能做得更好吗？';
   @override
+  String resultadoCopa(int ronda, String nbaCup) =>
+      '$nbaCup：${switch (ronda) {
+        0 => '小组赛出局',
+        1 => '八强出局',
+        2 => '半决赛出局',
+        3 => '决赛失利',
+        _ => '夺冠！',
+      }}';
+  @override
+  String get tuCarrera => '你的生涯';
+  @override
+  String get compartirCarreraBtn => '分享我的生涯';
+  @override
+  String get puedesSuperarme => '你能超越我吗？';
+  @override
+  String compartirCarreraTexto(
+          String apellido, int media, int temporadas, String puntos) =>
+      '我的$apellido生涯：能力值$media，$temporadas个赛季，场均$puntos分。$puedesSuperarme';
+  @override
   ({String titulo, String texto}) consejo(PasoTutorial paso) => switch (paso) {
         PasoTutorial.elegirEquipo => (
             titulo: '选择你的球队',
