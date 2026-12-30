@@ -1,5 +1,3 @@
-import 'package:drift/drift.dart';
-
 import '../data/database/app_database.dart';
 import 'carrera_repository.dart';
 import 'modo_carrera_repository.dart';

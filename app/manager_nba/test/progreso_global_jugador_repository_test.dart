@@ -64,7 +64,7 @@ void main() {
     );
     await db.into(db.historialTemporadaCarrera).insert(
       HistorialTemporadaCarreraCompanion.insert(
-        temporada: 1,
+        temporada: const Value(1),
         victorias: 60,
         derrotas: 22,
         puesto: 1,
