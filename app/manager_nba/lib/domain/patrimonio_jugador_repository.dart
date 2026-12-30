@@ -1,0 +1,73 @@
+import '../data/database/app_database.dart';
+import 'progreso_global_jugador.dart';
+import 'progreso_global_jugador_repository.dart';
+
+/// Activos permanentes del perfil. Identificadores estables en SQLite.
+/// No mejoran potencial, resultados ni probabilidad de éxito deportivo.
+enum ActivoLegadoJugador {
+  academia(3000000000),
+  centro(5000000000),
+  museo(8000000000),
+  ciudad(15000000000);
+
+  const ActivoLegadoJugador(this.precio);
+  final int precio;
+}
+
+class PatrimonioJugador {
+  PatrimonioJugador({
+    required this.gananciasHistoricas,
+    required this.gananciasLiquidadas,
+    required Map<String, int> compras,
+  }) : compras = Map.unmodifiable(compras);
+
+  /// Incluye las carreras activas; nunca se reduce al gastar.
+  final int gananciasHistoricas;
+  /// Solo dinero ganado en carreras retiradas: se liquida una vez por ID.
+  final int gananciasLiquidadas;
+  final Map<String, int> compras;
+
+  int get gastado => compras.values.fold(0, (a, b) => a + b);
+  int get disponible =>
+      gananciasLiquidadas > gastado ? gananciasLiquidadas - gastado : 0;
+  bool posee(ActivoLegadoJugador activo) => compras.containsKey(activo.name);
+}
+
+enum ResultadoCompraLegado { comprado, yaComprado, fondosInsuficientes }
+
+Future<PatrimonioJugador> leerPatrimonioJugador(AppDatabase db) =>
+    db.transaction(() async {
+      final registro = await leerRegistroJugadores(db);
+      final filas = await db.customSelect(
+        'SELECT clave, coste FROM patrimonio_jugador',
+      ).get();
+      return PatrimonioJugador(
+        gananciasHistoricas: registro.total(MetricaLogroJugador.ganancias),
+        gananciasLiquidadas: registro.leyendas.fold<int>(
+          0, (total, r) => total + r.ganancias,
+        ),
+        compras: {
+          for (final fila in filas)
+            fila.read<String>('clave'): fila.read<int>('coste'),
+        },
+      );
+    });
+
+/// La comprobación y escritura van juntas. Abrir la pantalla, tocar dos
+/// veces o cambiar de ranura no puede duplicar compras ni generar dinero.
+Future<ResultadoCompraLegado> comprarActivoLegadoJugador(
+  AppDatabase db,
+  ActivoLegadoJugador activo,
+) =>
+    db.transaction(() async {
+      final patrimonio = await leerPatrimonioJugador(db);
+      if (patrimonio.posee(activo)) return ResultadoCompraLegado.yaComprado;
+      if (patrimonio.disponible < activo.precio) {
+        return ResultadoCompraLegado.fondosInsuficientes;
+      }
+      await db.customStatement(
+        'INSERT INTO patrimonio_jugador (clave, coste) VALUES (?, ?)',
+        [activo.name, activo.precio],
+      );
+      return ResultadoCompraLegado.comprado;
+    });

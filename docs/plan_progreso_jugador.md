@@ -65,3 +65,8 @@ Cada cierre de temporada (incluyendo tandas), retiro y relectura del hub sincron
 ## Cuarta entrega: interfaz
 
 Nueva pantalla de logros de jugador con pestañas globales, individuales y galería de retirados, accesible desde el menú y el hub. Los objetivos usan barras y peldaños visibles; textos en siete idiomas. Caché v24 provisional. Pendiente economía de legado y comprobación visual en móvil.
+
+
+## Quinta entrega: base del patrimonio
+
+Separación de ingresos históricos, liquidados al retiro, disponibles y gastados. Compra única y transaccional de academia (3.000 M$), centro (5.000 M$), museo (8.000 M$) y ciudad (15.000 M$). Los precios quedan pendientes de calibración con carreras reales. La migración 38 agrega solamente la tabla de compras. Sin ventajas deportivas automáticas. Pendiente interfaz de compra y equipamiento personal durante la carrera.
