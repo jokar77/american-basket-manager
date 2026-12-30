@@ -174,6 +174,28 @@ class TextosEn extends Textos {
   @override
   String get perfilEntrenadorUsuario => 'My profile';
   @override
+  String get ofertasVeranoEntrenador => 'Summer offers';
+  @override
+  String get continuidadEntrenador => 'Stay with your team';
+  @override
+  String get buscarOtroBanquillo => 'Look for another job';
+  @override
+  String get prestigioEntrenador => 'Prestige';
+  @override
+  String get confianzaDirectivaEntrenador => 'Board confidence';
+  @override
+  String get avisoUltimatumTecnico => "The board demands better results. You will have time to respond.";
+  @override
+  String get avisoDespidoTecnico => "The board has ended your contract. You can look for another job.";
+  @override
+  String get diferenciaObjetivoEntrenador => 'Difference from target';
+  @override
+  String get negociarObjetivoEntrenador => 'Negotiate target';
+  @override
+  String get margenObjetivoEntrenador => 'Extra salary cap room';
+  @override
+  String get objetivoPropuestoEntrenador => 'Proposed target';
+  @override
   String get afinidadHistorica => 'Historical fit';
   @override
   String get filosofiaHistorica => 'Historical philosophy';

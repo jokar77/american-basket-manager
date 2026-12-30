@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/entrenador_usuario_repository.dart';
+import '../../domain/carrera_laboral_entrenador.dart';
+import '../../domain/ofertas_laborales_repository.dart';
 import '../../domain/habilidades_entrenador.dart';
 import '../../domain/partida_entrenador.dart';
 import '../../i18n/textos.dart';
@@ -32,6 +34,47 @@ class _PerfilEntrenadorUsuarioScreenState extends State<PerfilEntrenadorUsuarioS
     }
   }
 
+  Future<void> _negociar(EstadoEntrenadorUsuario estado) async {
+    final textos = t(context);
+    var cambio = 0;
+    final elegido = await showDialog<int>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, repintar) => AlertDialog(
+          title: Text(textos.negociarObjetivoEntrenador),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${textos.objetivoPropuestoEntrenador}: ${estado.objetivoVictorias + cambio}'),
+              Slider(
+                value: cambio.toDouble(),
+                min: -maximoAjusteObjetivo.toDouble(),
+                max: maximoAjusteObjetivo.toDouble(),
+                divisions: maximoAjusteObjetivo * 2,
+                onChanged: (v) => repintar(() => cambio = v.round()),
+              ),
+              Text('${textos.margenObjetivoEntrenador}: '
+                  '${margenPorObjetivo(cambio) ~/ 1000000}M'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(textos.cancelar),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, cambio),
+              child: Text(textos.aceptar),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || elegido == null) return;
+    final nuevo = await negociarObjetivoEntrenador(widget.db, elegido);
+    if (mounted) setState(() => _estado = Future.value(nuevo));
+  }
+
   @override
   Widget build(BuildContext context) {
     final textos = t(context);
@@ -52,6 +95,15 @@ class _PerfilEntrenadorUsuarioScreenState extends State<PerfilEntrenadorUsuarioS
               Text(estado.nombre, style: titular(estilo, tamano: 24)),
               Text('${textos.objetivoVictoriasEntrenador}: ${estado.objetivoVictorias}'),
               Text('${textos.puntosEntrenadorDisponibles}: ${estado.puntosDisponibles}'),
+              Text('${textos.prestigioEntrenador}: ${estado.prestigio}/100'),
+              Text('${textos.confianzaDirectivaEntrenador}: ${estado.confianza}/100'),
+              FutureBuilder<bool>(
+                future: puedeNegociarObjetivoEntrenador(widget.db),
+                builder: (context, disponible) => TextButton(
+                  onPressed: disponible.data == true ? () => _negociar(estado) : null,
+                  child: Text(textos.negociarObjetivoEntrenador),
+                ),
+              ),
               for (final grupo in GrupoHabilidad.values) ...[
                 const SizedBox(height: 16),
                 Text(mayus(nombreGrupoEntrenador(textos, grupo)),

@@ -187,7 +187,8 @@ Future<EstadoEntrenadorUsuario> aceptarVacanteEntrenador(
       ));
       await db.delete(db.rotacionJugador).go();
       await asegurarRotacion(db, equipo);
-      final nuevo = estado.copyWith(equipo: equipo, objetivoVictorias: 30);
+      final nuevo = estado.copyWith(equipo: equipo, objetivoVictorias: 30,
+        confianza: 60, partidoAvisoDirectiva: 0, partidosUltimaRevision: 0);
       await guardarEntrenadorUsuario(db, nuevo);
       return nuevo;
     });

@@ -175,6 +175,28 @@ class TextosEs extends Textos {
   @override
   String get perfilEntrenadorUsuario => 'Mi perfil';
   @override
+  String get ofertasVeranoEntrenador => 'Ofertas de verano';
+  @override
+  String get continuidadEntrenador => 'Seguir en tu equipo';
+  @override
+  String get buscarOtroBanquillo => 'Buscar otro banquillo';
+  @override
+  String get prestigioEntrenador => 'Prestigio';
+  @override
+  String get confianzaDirectivaEntrenador => 'Confianza de la directiva';
+  @override
+  String get avisoUltimatumTecnico => "La directiva exige mejorar los resultados. Tendrás tiempo para reaccionar.";
+  @override
+  String get avisoDespidoTecnico => "La directiva ha decidido terminar tu contrato. Puedes buscar otro banquillo.";
+  @override
+  String get diferenciaObjetivoEntrenador => 'Diferencia respecto al objetivo';
+  @override
+  String get negociarObjetivoEntrenador => 'Negociar objetivo';
+  @override
+  String get margenObjetivoEntrenador => 'Margen salarial adicional';
+  @override
+  String get objetivoPropuestoEntrenador => 'Objetivo propuesto';
+  @override
   String get afinidadHistorica => 'Afinidad histórica';
   @override
   String get filosofiaHistorica => 'Filosofía histórica';

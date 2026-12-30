@@ -8,11 +8,13 @@ import '../../domain/anuncios.dart';
 import '../../domain/draft_repository.dart';
 import '../../domain/nueva_temporada_repository.dart';
 import '../../domain/entrenadores_repository.dart';
+import '../../domain/entrenador_usuario_repository.dart';
 import '../../domain/tutorial_repository.dart';
 import '../../domain/verano_repository.dart';
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 import '../mercado/agencia_libre_screen.dart';
+import '../modo_entrenador/ofertas_laborales_entrenador_screen.dart';
 import '../mercado/entrenador_screen.dart';
 import '../mercado/renovaciones_screen.dart';
 import '../tutorial/consejo_tutorial.dart';
@@ -167,6 +169,14 @@ Future<bool> _ejecutar(
     if (sigue != true || !context.mounted) return false;
     await cerrarTemporada(db);
     verano = (await leerVeranoPendiente(db))!;
+  }
+  if (!context.mounted) return false;
+
+  // El tecnico no toma decisiones de presidente en el verano. Se juega
+  // en la misma liga y se conservan los mismos checkpoints de guardado.
+  if (await leerEntrenadorUsuario(db) != null) {
+    if (!context.mounted) return false;
+    return _veranoDelEntrenador(context, db, verano);
   }
   if (!context.mounted) return false;
 
@@ -351,6 +361,40 @@ Future<bool> _ejecutar(
   // por año, sale uno por cambio y nunca dos seguidos.
   //
   // Si añades pasos al cambio de temporada, van ANTES de esto.
+  await anuncioDeCambioDeTemporada();
+  return context.mounted;
+}
+
+
+Future<bool> _veranoDelEntrenador(
+  BuildContext context,
+  AppDatabase db,
+  VeranoPendiente verano,
+) async {
+  final cierre = verano.cierre;
+  if (verano.resumen == null) {
+    await avanzarDraftHastaElTurnoDe(db, null);
+    final rookies = await eleccionesDelDraft(db);
+    await finalizarPretemporada(db, cierre, rookies);
+  }
+  await cerrarVentanaDeAgenciaLibre(
+    db,
+    equipoUsuario: cierre.equipoUsuario,
+    temporadaCerrada: cierre.temporadaCerrada,
+    claseDelDraft: cierre.anioDraft,
+  );
+  final usuario = await leerEntrenadorUsuario(db);
+  if (!context.mounted) return false;
+  if (usuario != null && usuario.temporadaOfertas > usuario.temporadaDecisionLaboral) {
+    if (!await _paso(
+        context,
+        (onContinuar) => OfertasLaboralesEntrenadorScreen(
+          db: db, onContinuar: onContinuar,
+        ))) {
+      return false;
+    }
+  }
+  await terminarVerano(db);
   await anuncioDeCambioDeTemporada();
   return context.mounted;
 }

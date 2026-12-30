@@ -1,4 +1,5 @@
 import 'habilidades_entrenador.dart';
+import 'carrera_laboral_entrenador.dart';
 
 enum InicioEntrenador { libre, realista, retos, emergencia }
 
@@ -57,6 +58,18 @@ class EstadoEntrenadorUsuario {
   final int objetivoVictorias;
   final int temporadaLimiteObjetivo;
   final int ultimaTemporadaPremiada;
+  final int prestigio;
+  final int confianza;
+  final int diferenciaObjetivo;
+  final int victoriasUltimoAnio;
+  final int temporadaOfertas;
+  final List<OfertaLaboralEntrenador> ofertasLaborales;
+  final int temporadaDecisionLaboral;
+  final int bonusObjetivo;
+  final int temporadaObjetivoNegociado;
+  final int temporadaRevisionLaboral;
+  final int partidosUltimaRevision;
+  final int partidoAvisoDirectiva;
 
   const EstadoEntrenadorUsuario({
     required this.entrenadorId,
@@ -68,6 +81,18 @@ class EstadoEntrenadorUsuario {
     this.objetivoVictorias = 0,
     this.temporadaLimiteObjetivo = 1,
     this.ultimaTemporadaPremiada = 0,
+    this.prestigio = 20,
+    this.confianza = 60,
+    this.diferenciaObjetivo = 0,
+    this.victoriasUltimoAnio = 0,
+    this.temporadaOfertas = 0,
+    this.ofertasLaborales = const [],
+    this.temporadaDecisionLaboral = 0,
+    this.bonusObjetivo = 0,
+    this.temporadaObjetivoNegociado = 0,
+    this.temporadaRevisionLaboral = 0,
+    this.partidosUltimaRevision = 0,
+    this.partidoAvisoDirectiva = 0,
   });
 
   EstadoEntrenadorUsuario copyWith({
@@ -78,6 +103,18 @@ class EstadoEntrenadorUsuario {
     int? objetivoVictorias,
     int? temporadaLimiteObjetivo,
     int? ultimaTemporadaPremiada,
+    int? prestigio,
+    int? confianza,
+    int? diferenciaObjetivo,
+    int? victoriasUltimoAnio,
+    int? temporadaOfertas,
+    List<OfertaLaboralEntrenador>? ofertasLaborales,
+    int? temporadaDecisionLaboral,
+    int? bonusObjetivo,
+    int? temporadaObjetivoNegociado,
+    int? temporadaRevisionLaboral,
+    int? partidosUltimaRevision,
+    int? partidoAvisoDirectiva,
   }) =>
       EstadoEntrenadorUsuario(
         entrenadorId: entrenadorId,
@@ -91,6 +128,18 @@ class EstadoEntrenadorUsuario {
             temporadaLimiteObjetivo ?? this.temporadaLimiteObjetivo,
         ultimaTemporadaPremiada:
             ultimaTemporadaPremiada ?? this.ultimaTemporadaPremiada,
+        prestigio: prestigio ?? this.prestigio,
+        confianza: confianza ?? this.confianza,
+        diferenciaObjetivo: diferenciaObjetivo ?? this.diferenciaObjetivo,
+        victoriasUltimoAnio: victoriasUltimoAnio ?? this.victoriasUltimoAnio,
+        temporadaOfertas: temporadaOfertas ?? this.temporadaOfertas,
+        ofertasLaborales: ofertasLaborales ?? this.ofertasLaborales,
+        temporadaDecisionLaboral: temporadaDecisionLaboral ?? this.temporadaDecisionLaboral,
+        bonusObjetivo: bonusObjetivo ?? this.bonusObjetivo,
+        temporadaObjetivoNegociado: temporadaObjetivoNegociado ?? this.temporadaObjetivoNegociado,
+        temporadaRevisionLaboral: temporadaRevisionLaboral ?? this.temporadaRevisionLaboral,
+        partidosUltimaRevision: partidosUltimaRevision ?? this.partidosUltimaRevision,
+        partidoAvisoDirectiva: partidoAvisoDirectiva ?? this.partidoAvisoDirectiva,
       );
 
   Map<String, dynamic> aJson() => {
@@ -104,6 +153,18 @@ class EstadoEntrenadorUsuario {
         'objetivoVictorias': objetivoVictorias,
         'temporadaLimiteObjetivo': temporadaLimiteObjetivo,
         'ultimaTemporadaPremiada': ultimaTemporadaPremiada,
+        'prestigio': prestigio,
+        'confianza': confianza,
+        'diferenciaObjetivo': diferenciaObjetivo,
+        'victoriasUltimoAnio': victoriasUltimoAnio,
+        'temporadaOfertas': temporadaOfertas,
+        'ofertasLaborales': ofertasLaborales.map((o) => o.aJson()).toList(),
+        'temporadaDecisionLaboral': temporadaDecisionLaboral,
+        'bonusObjetivo': bonusObjetivo,
+        'temporadaObjetivoNegociado': temporadaObjetivoNegociado,
+        'temporadaRevisionLaboral': temporadaRevisionLaboral,
+        'partidosUltimaRevision': partidosUltimaRevision,
+        'partidoAvisoDirectiva': partidoAvisoDirectiva,
       };
 
   factory EstadoEntrenadorUsuario.desdeJson(Map<String, dynamic> json) =>
@@ -118,6 +179,21 @@ class EstadoEntrenadorUsuario {
         objetivoVictorias: json['objetivoVictorias'] as int? ?? 0,
         temporadaLimiteObjetivo: json['temporadaLimiteObjetivo'] as int? ?? 1,
         ultimaTemporadaPremiada: json['ultimaTemporadaPremiada'] as int? ?? 0,
+        prestigio: json['prestigio'] as int? ?? 20,
+        confianza: json['confianza'] as int? ?? 60,
+        diferenciaObjetivo: json['diferenciaObjetivo'] as int? ?? 0,
+        victoriasUltimoAnio: json['victoriasUltimoAnio'] as int? ?? 0,
+        temporadaOfertas: json['temporadaOfertas'] as int? ?? 0,
+        ofertasLaborales: [
+          for (final o in json['ofertasLaborales'] as List? ?? const [])
+            OfertaLaboralEntrenador.desdeJson(Map<String, dynamic>.from(o as Map)),
+        ],
+        temporadaDecisionLaboral: json['temporadaDecisionLaboral'] as int? ?? 0,
+        bonusObjetivo: json['bonusObjetivo'] as int? ?? 0,
+        temporadaObjetivoNegociado: json['temporadaObjetivoNegociado'] as int? ?? 0,
+        temporadaRevisionLaboral: json['temporadaRevisionLaboral'] as int? ?? 0,
+        partidosUltimaRevision: json['partidosUltimaRevision'] as int? ?? 0,
+        partidoAvisoDirectiva: json['partidoAvisoDirectiva'] as int? ?? 0,
       );
 }
 
