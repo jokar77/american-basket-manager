@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor.interceptWith(MemoriaDeLecturas()));
 
   @override
-  int get schemaVersion => 35;
+  int get schemaVersion => 37;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -73,13 +73,17 @@ class AppDatabase extends _$AppDatabase {
   /// que son de la época en que efectivamente no había nada que perder.
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
+        onCreate: (m) async {
+          await m.createAll();
+          await _crearRegistroJugador();
+        },
         onUpgrade: (m, from, to) async {
           if (from < 20) {
             for (final tabla in allTables) {
               await m.deleteTable(tabla.actualTableName);
             }
             await m.createAll();
+            await _crearRegistroJugador();
             return;
           }
 
@@ -233,8 +237,27 @@ class AppDatabase extends _$AppDatabase {
           // busca ahora el juego. Sin esto, quien siguiera una partida se
           // quedaría sin las carreras de antes de empezarla.
           if (from < 35) await _nombresRealesACodigos();
+
+          // 37 reservado al registro global del Modo Jugador. El 36 es
+          // la migración del Modo Entrenador (integrar aquella primero).
+          if (from < 37) await _crearRegistroJugador();
         },
       );
+
+  // Dos documentos versionables e independientes del esquema generado.
+  // El primero vive en cada ranura; el segundo en la base compartida.
+  // Nunca se deriva la identidad de la ranura o del apellido.
+  Future<void> _crearRegistroJugador() async {
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS identidad_jugador_global ('
+      'id INTEGER PRIMARY KEY CHECK(id = 0), carrera_id TEXT NOT NULL)',
+    );
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS registro_jugador_global ('
+      'carrera_id TEXT PRIMARY KEY NOT NULL, temporadas INTEGER NOT NULL, '
+      'edad INTEGER NOT NULL, retirado INTEGER NOT NULL, resumen TEXT NOT NULL)',
+    );
+  }
 
   Future<void> _nombresRealesACodigos() async {
     for (final tabla in const ['jugadores', 'entrenadores']) {
