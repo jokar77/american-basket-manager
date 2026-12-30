@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:manager_nba/domain/carrera_repository.dart';
 import 'package:manager_nba/domain/modo_carrera_repository.dart';
 import 'package:manager_nba/domain/retiro_repository.dart';
-import 'package:manager_nba/domain/tipo_premio.dart';
 import 'package:manager_nba/features/modo_carrera/tarjeta_carrera_screen.dart';
 import 'package:manager_nba/i18n/textos.dart';
 
