@@ -36,6 +36,7 @@ import '../temporada/legado_screen.dart';
 import '../temporada/resumen_temporada_screen.dart';
 import '../torneo/torneo_screen.dart';
 import '../mercado/agencia_libre_screen.dart';
+import '../modo_entrenador/perfil_entrenador_usuario_screen.dart';
 import '../mercado/entrenador_screen.dart';
 import '../mercado/ofertas_screen.dart';
 import '../mercado/traspasos_screen.dart';
@@ -51,6 +52,7 @@ import '../../shared/pantalla.dart';
 class HomeHubScreen extends StatefulWidget {
   final AppDatabase db;
   final String equipo;
+  final bool esEntrenador;
 
   /// Solo para los tests: siembra el azar de simular desde la tarjeta de
   /// próximo partido. Ver `simularHastaConDialogo`.
@@ -61,6 +63,7 @@ class HomeHubScreen extends StatefulWidget {
     required this.db,
     required this.equipo,
     this.random,
+    this.esEntrenador = false,
   });
 
   @override
@@ -384,19 +387,22 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         paso: PasoTutorial.entrenador,
         icono: Icons.sports,
         color: const Color(0xFF9C6ADE),
-        titulo: textos.entrenador,
+        titulo: widget.esEntrenador ? textos.perfilEntrenadorUsuario : textos.entrenador,
         subtitulo: estado.entrenador == null
             ? textos.banquilloVacante
             : '${estado.entrenador} · '
                 '${textos.mediaJugador(estado.mediaEntrenador)}',
         onTap: () => _abrir(
-            (context) => EntrenadorScreen(db: db, equipoUsuario: equipo),
+            (context) => widget.esEntrenador
+                ? PerfilEntrenadorUsuarioScreen(db: db)
+                : EntrenadorScreen(db: db, equipoUsuario: equipo),
             paso: PasoTutorial.entrenador),
       ),
     ];
   }
 
   List<_Destino> _mercado(_EstadoDelHub estado) {
+    if (widget.esEntrenador) return [];
     final db = widget.db;
     final equipo = widget.equipo;
     final textos = t(context);
@@ -727,7 +733,9 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     final textos = t(context);
     return [
       const SizedBox(height: 16),
-      SeparadorSeccion(titulo: textos.tuFranquiciaSeccion, acento: acento),
+      SeparadorSeccion(
+          titulo: widget.esEntrenador ? textos.modoEntrenadorOpcion : textos.tuFranquiciaSeccion,
+          acento: acento),
       const SizedBox(height: 10),
       _rejilla(
         _principales(estado)
@@ -736,11 +744,13 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         columnasFichas,
         9,
       ),
-      const SizedBox(height: 22),
-      SeparadorSeccion(titulo: textos.mercado, acento: acento),
-      const SizedBox(height: 10),
-      _rejilla(_mercado(estado).map((d) => _Fila(destino: d)).toList(),
-          columnasFilas, 7),
+      if (!widget.esEntrenador) ...[
+        const SizedBox(height: 22),
+        SeparadorSeccion(titulo: textos.mercado, acento: acento),
+        const SizedBox(height: 10),
+        _rejilla(_mercado(estado).map((d) => _Fila(destino: d)).toList(),
+            columnasFilas, 7),
+      ],
       const SizedBox(height: 22),
       SeparadorSeccion(titulo: textos.competicion, acento: acento),
       const SizedBox(height: 10),

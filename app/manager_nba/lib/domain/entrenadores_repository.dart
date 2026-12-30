@@ -8,6 +8,8 @@ import 'contratos_repository.dart' show espacioSalarial, masaSalarial;
 import 'draft_repository.dart' show nombreFicticioUnico;
 import 'entrenadores.dart';
 import 'habilidades_entrenador.dart';
+import 'entrenador_usuario_repository.dart';
+import 'partida_entrenador.dart';
 import 'filosofia_franquicia.dart';
 import 'equipos_info.dart' show infoDe;
 import 'equipos_especiales.dart';
@@ -23,12 +25,16 @@ HabilidadesEntrenador habilidadesDe(Entrenador e) => perfilInicialDeEntrenador(
       desarrollo: e.atrDesarrollo,
     );
 
-sim.EntrenadorEnPartido _entrenadorEnPartido(Entrenador e) =>
+sim.EntrenadorEnPartido _entrenadorEnPartido(Entrenador e,
+        [EstadoEntrenadorUsuario? usuario]) =>
     sim.EntrenadorEnPartido(
       ataque: e.atrAtaque,
       defensa: e.atrDefensa,
       preferencia: preferenciaTacticaDe(
-          habilidades: habilidadesDe(e), id: e.id,
+          habilidades: usuario?.entrenadorId == e.id
+              ? usuario!.habilidades
+              : habilidadesDe(e),
+          id: e.id,
           ataque: e.atrAtaque, defensa: e.atrDefensa),
     );
 
@@ -50,6 +56,8 @@ Future<List<Entrenador>> leerEntrenadoresLibres(AppDatabase db) async {
   final libres = await (db.select(db.entrenadores)
         ..where((t) => t.equipo.equals(equipoAgenciaLibre)))
       .get();
+  final usuario = await leerEntrenadorUsuario(db);
+  libres.removeWhere((e) => e.id == usuario?.entrenadorId);
   return libres..sort((a, b) => mediaDe(b).compareTo(mediaDe(a)));
 }
 
@@ -96,7 +104,7 @@ Future<sim.EntrenadorEnPartido?> entrenadorEnPartidoDe(
 ) async {
   final e = await leerEntrenadorDe(db, equipo);
   if (e == null) return null;
-  return _entrenadorEnPartido(e);
+  return _entrenadorEnPartido(e, await leerEntrenadorUsuario(db));
 }
 
 /// Los entrenadores de TODA la liga de una vez, indexados por equipo.
@@ -109,10 +117,11 @@ Future<Map<String, sim.EntrenadorEnPartido>> leerEntrenadoresDeLaLiga(
   AppDatabase db,
 ) async {
   final todos = await db.select(db.entrenadores).get();
+  final usuario = await leerEntrenadorUsuario(db);
   return {
     for (final e in todos)
       if (esFranquicia(e.equipo))
-        e.equipo: _entrenadorEnPartido(e),
+        e.equipo: _entrenadorEnPartido(e, usuario),
   };
 }
 
@@ -549,9 +558,11 @@ Future<List<MovimientoDeEntrenador>> pasarElVeranoDeLosEntrenadores(
     ));
   }
 
+  final usuario = await leerEntrenadorUsuario(db);
+
   // 2. Retiradas. Se decide sobre la edad ya cumplida.
   for (final e in todos) {
-    if (e.equipo == equipoRetirados) continue;
+    if (e.equipo == equipoRetirados || e.id == usuario?.entrenadorId) continue;
     final edad = e.edad + 1;
     if (!_seRetira(edad, rng)) continue;
     await (db.update(db.entrenadores)..where((t) => t.id.equals(e.id)))
@@ -578,7 +589,10 @@ Future<List<MovimientoDeEntrenador>> pasarElVeranoDeLosEntrenadores(
   //    una decisión, sería una carrera que siempre pierdes.
   final tuyosQueQuedanLibres = <int>{};
   for (final e in await db.select(db.entrenadores).get()) {
-    if (!esFranquicia(e.equipo) || e.aniosContrato > 0) continue;
+    if (!esFranquicia(e.equipo) || e.aniosContrato > 0 ||
+        e.id == usuario?.entrenadorId) {
+      continue;
+    }
     if (e.equipo == equipoUsuario) tuyosQueQuedanLibres.add(e.id);
     await (db.update(db.entrenadores)..where((t) => t.id.equals(e.id)))
         .write(const EntrenadoresCompanion(

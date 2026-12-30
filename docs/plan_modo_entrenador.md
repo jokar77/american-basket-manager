@@ -131,3 +131,35 @@ Memphis (etapa Grit and Grind), Denver (ataque de los ochenta), Utah
 Golden State (ataque en movimiento), Oklahoma City (construcción vía draft)
 y San Antonio (circulación de balón). Son inspiración para el juego, no
 valoraciones personales comprobadas de los técnicos activos.
+
+## Fase 2: creación y guardado
+
+La identidad y la progresión del usuario viven en el documento SQLite
+`entrenador_usuario`, añadido en la migración 36. La fila compartida de
+`Entrenadores` conserva contrato, récord y las facetas del motor. El inicio
+realista y los retos se recalculan por fuerza de plantilla, y Emergencia
+avanza el calendario hasta que se abre un banquillo. La carrera en búsqueda
+usa una franquicia como ancla técnica hasta firmar; el seguimiento laboral
+y la atribución completa de logros se completan en las fases siguientes.
+La interfaz de verano todavía comparte el flujo antiguo: no fusionar esta
+fase por separado hasta completar los cambios de autoridad y de contratos.
+
+## Ampliación estratégica (issue #17)
+
+- Fase 3: objetivos, prestigio, confianza, ofertas en función del rendimiento
+  y afinidad; avisos antes de un despido y objetivos con diferencia real entre
+  lo conseguido y lo prometido.
+- Fase 4: costes y oportunidades de las solicitudes de mercado, desarrollo
+  frente a recuperación y minutos; la directiva conserva la última palabra.
+- Fase 5: satisfacción y relación con el técnico ligadas a minutos, roles,
+  resultados y relevancia del jugador; conflictos con avisos, causas y
+  consecuencias proporcionadas, sin repetir eventos ni subir lesiones.
+- Fase 6: complementariedad de la rotación y contrapesos tácticos moderados,
+  basados en atributos reales del modelo y probados con simulaciones;
+  información posterior al partido, sin informes previos ni ventajas rígidas.
+- Fase 7: récords personales y del club, proyectos reconstruidos y objetivos,
+  legado compartible con la estética actual y sin estadísticas descartadas.
+
+Cada fase conserva la rapidez de simulación, el control que corresponde al
+papel del usuario y las siete traducciones. No se toca el trabajo de Jugador;
+se revisan los archivos compartidos al integrar.
