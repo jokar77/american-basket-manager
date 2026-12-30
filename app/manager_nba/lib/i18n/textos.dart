@@ -19,6 +19,7 @@ import '../domain/modo_carrera_repository.dart'
 import '../domain/tarjeta_temporada_repository.dart' show ResultadoEnPlayoffs;
 import '../domain/momentos_de_playoffs.dart' show MomentoDePlayoffs;
 import '../domain/logros_repository.dart' show Logro, Medalla;
+import '../domain/progreso_global_jugador.dart' show HazanaJugador;
 import '../domain/tutorial_repository.dart' show PasoTutorial;
 import 'textos_eventos.dart';
 
@@ -923,6 +924,8 @@ abstract class Textos {
 
   String get logros;
   String get logrosModoJugador;
+  String get hazanasJugador;
+  ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana);
   String get museoJugador;
   String get museoSaldoJugador;
   String get museoSalasJugador;

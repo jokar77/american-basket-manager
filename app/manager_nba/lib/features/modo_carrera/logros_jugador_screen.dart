@@ -56,7 +56,8 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      _listaLogros(context, progresoGlobalJugador(registro)),
+                      _listaLogros(context, progresoGlobalJugador(registro),
+                          hazanas: _panelHazanas(context, recuentoHazanasJugador(registro), global: true)),
                       _porCarrera(context, registro),
                       _galeria(context, registro),
                       MuseoJugadorPanel(db: widget.db, registro: registro),
@@ -83,6 +84,9 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
     return _listaLogros(
       context,
       progresoIndividualJugador(actual),
+      hazanas: _panelHazanas(context, {
+        for (final h in hazanasDeJugador(actual)) h: 1,
+      }, global: false),
       cabecera: [
         Text(textos.elegirCarreraJugador),
         DropdownButton<String>(
@@ -186,6 +190,7 @@ Widget _listaLogros(
   BuildContext context,
   List<ProgresoLogroJugador> progresos, {
   List<Widget> cabecera = const [],
+  Widget? hazanas,
 }) {
   final e = Estilo.de(context);
   final textos = t(context);
@@ -199,6 +204,7 @@ Widget _listaLogros(
       style: cifra(e, tamano: 24),
     ),
     const SizedBox(height: 12),
+    if (hazanas != null) ...[hazanas, const SizedBox(height: 12)],
     for (final siguiente in proximosLogrosJugador(progresos))
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -269,6 +275,83 @@ Widget _listaLogros(
         ),
       ),
   ]);
+}
+
+
+Widget _panelHazanas(
+  BuildContext context,
+  Map<HazanaJugador, int> recuento, {
+  required bool global,
+}) {
+  final e = Estilo.de(context);
+  final textos = t(context);
+  final objetivos = global ? metasHazanasGlobales : const [1];
+  final total = HazanaJugador.values.length * objetivos.length;
+  final conseguidos = HazanaJugador.values.fold<int>(0, (n,h) =>
+      n + objetivos.where((o) => (recuento[h] ?? 0) >= o).length);
+  return PanelCortado(
+    fondo: e.panel,
+    child: Material(
+      type: MaterialType.transparency,
+      child: ExpansionTile(
+        key: PageStorageKey(global ? 'hazanas-globales' : 'hazanas-carrera'),
+        leading: Icon(Icons.workspace_premium, color: e.marca),
+        title: Text(textos.hazanasJugador, style: titular(e, tamano: 20)),
+        subtitle: Text(textos.nDeTotal(conseguidos, total)),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        children: [
+          for (final h in HazanaJugador.values)
+            _filaHazana(context, h, recuento[h] ?? 0, objetivos),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _filaHazana(
+  BuildContext context, HazanaJugador h, int actual, List<int> objetivos,
+) {
+  final e = Estilo.de(context);
+  final textos = t(context);
+  final texto = textos.hazanaJugador(h);
+  final siguiente = objetivos.firstWhere((o) => actual < o,
+      orElse: () => objetivos.last);
+  final completo = actual >= objetivos.last;
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(actual >= objetivos.first ? Icons.check_circle : Icons.lock_outline,
+                color: actual >= objetivos.first ? e.bien : e.textoTenue),
+            const SizedBox(width: 8),
+            Expanded(child: Text(texto.titulo, style: titular(e, tamano: 18))),
+            Text('$actual / $siguiente', style: cifra(e, tamano: 16)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(texto.detalle, style: TextStyle(color: e.textoTenue)),
+        const SizedBox(height: 6),
+        LinearProgressIndicator(
+          value: (actual / siguiente).clamp(0, 1).toDouble(),
+          color: completo ? e.bien : e.marca,
+          backgroundColor: e.lineaFuerte,
+        ),
+        if (objetivos.length > 1)
+          Wrap(
+            spacing: 10,
+            children: [
+              for (final o in objetivos)
+                Text('${actual >= o ? "✓ " : ""}$o',
+                    style: TextStyle(color: actual >= o ? e.bien : e.textoTenue)),
+            ],
+          ),
+        const Divider(),
+      ],
+    ),
+  );
 }
 
 String _nombre(Textos textos, MetricaLogroJugador metrica) => switch (metrica) {

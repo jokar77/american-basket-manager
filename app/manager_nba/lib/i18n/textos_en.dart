@@ -1716,6 +1716,25 @@ class TextosEn extends Textos {
   String get logrosModoJugador => 'Player achievements';
 
   @override
+  String get hazanasJugador => 'Feats';
+
+  @override
+  ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana) => switch (hazana) {
+    HazanaJugador.roboDraft => (titulo: 'Draft steal', detalle: 'Reach the Hall of Fame after being drafted in the second round.'),
+    HazanaJugador.lealtad => (titulo: 'One jersey', detalle: 'Retire after 10 or more seasons with only one team.'),
+    HazanaJugador.regreso => (titulo: 'Back home', detalle: 'Return to your first-season team after playing elsewhere.'),
+    HazanaJugador.novatoCampeon => (titulo: 'Golden rookie', detalle: 'Win a championship in your first season.'),
+    HazanaJugador.dinastia => (titulo: 'Dynasty', detalle: 'Win three consecutive championships with the same team.'),
+    HazanaJugador.tripleCorona => (titulo: 'Triple crown', detalle: 'Win the championship, MVP and Finals MVP in one season.'),
+    HazanaJugador.doblete => (titulo: 'Double', detalle: 'Win the cup and championship in one season.'),
+    HazanaJugador.renacer => (titulo: 'Rise again', detalle: 'Win a championship or MVP after a season with a serious injury.'),
+    HazanaJugador.oro => (titulo: 'National gold', detalle: 'Win a gold medal with your national team.'),
+    HazanaJugador.longevidad => (titulo: 'Evergreen', detalle: 'Retire at age 40 or older after playing in the league.'),
+    HazanaJugador.tripleDoble => (titulo: 'Triple-double', detalle: 'Average 10 points, 10 assists and 10 rebounds in a season of at least 50 games.'),
+    HazanaJugador.tresCoronas => (titulo: 'Three crowns', detalle: 'Win championships with three different teams.'),
+  };
+
+  @override
   String get museoJugador => 'Museum';
 
   @override

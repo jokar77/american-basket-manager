@@ -41,6 +41,13 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsWidgets);
     expect(tester.takeException(), isNull);
 
+    await tester.tap(find.text('Hazañas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Robo del draft'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Hazañas'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Por carrera'));
     await tester.pumpAndSettle();
     expect(find.text('Elegir carrera'), findsOneWidget);

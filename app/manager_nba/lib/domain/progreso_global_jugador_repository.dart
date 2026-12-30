@@ -22,6 +22,10 @@ Future<ResumenJugadorGlobal?> leerResumenJugadorGlobal(
       final temporadas = id == null ? <TemporadaDeCarrera>[] :
           await (db.select(db.historialEstadisticasJugador)
               ..where((t) => t.jugadorId.equals(id))).get();
+      final lesionesGraves = {
+        for (final t in await db.select(db.historialTemporadaCarrera).get())
+          if (t.lesion == GravedadLesion.grave.name) t.temporada,
+      };
       final retirado = estado.fase == FaseCarrera.retirado;
       final hall = retirado && id != null &&
           (await (db.select(db.hallDeLaFama)
@@ -60,6 +64,7 @@ Future<ResumenJugadorGlobal?> leerResumenJugadorGlobal(
               copa: carrera?.copas.contains(t.temporada) ?? false,
               mvp: carrera?.temporadasDeGano(TipoPremio.mvp).contains(t.temporada) ?? false,
               mvpFinales: carrera?.temporadasDeGano(TipoPremio.mvpFinales).contains(t.temporada) ?? false,
+              lesionGrave: lesionesGraves.contains(t.temporada),
             ),
         ],
         vitrinaMedallas: [for (final m in extras.medallero)
@@ -143,12 +148,38 @@ Future<ResumenJugadorGlobal?> sincronizarProgresoJugador(
   AppDatabase partida,
   AppDatabase compartida,
 ) async {
-  final resumen = await partida.transaction(() async {
-    if (await leerPartidaCarrera(partida) == null) return null;
-    return leerResumenJugadorGlobal(partida, await _identidadJugador(partida));
-  });
+  final resumen = await _fotoJugador(partida);
   if (resumen != null) {
     await guardarResumenJugadorGlobal(compartida, resumen);
   }
   return resumen;
+}
+
+
+Future<ResumenJugadorGlobal?> _fotoJugador(AppDatabase partida) =>
+    partida.transaction(() async {
+      if (await leerPartidaCarrera(partida) == null) return null;
+      return leerResumenJugadorGlobal(partida, await _identidadJugador(partida));
+    });
+
+/// La comparación y el guardado se hacen en una misma transacción del
+/// registro compartido; un segundo cierre o relectura no repite el aviso.
+Future<int> guardarYContarLogrosJugador(
+  AppDatabase compartida,
+  ResumenJugadorGlobal resumen,
+) =>
+    compartida.transaction(() async {
+      final antes = clavesLogrosJugador(await leerRegistroJugadores(compartida), resumen.id);
+      await guardarResumenJugadorGlobal(compartida, resumen);
+      final despues = clavesLogrosJugador(await leerRegistroJugadores(compartida), resumen.id);
+      return despues.difference(antes).length;
+    });
+
+Future<int> sincronizarYContarLogrosJugador(
+  AppDatabase partida,
+  AppDatabase compartida,
+) async {
+  final resumen = await _fotoJugador(partida);
+  if (resumen == null) return 0;
+  return guardarYContarLogrosJugador(compartida, resumen);
 }

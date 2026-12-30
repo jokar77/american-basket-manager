@@ -1741,6 +1741,25 @@ class TextosFr extends Textos {
   String get logrosModoJugador => 'Succès joueur';
 
   @override
+  String get hazanasJugador => 'Exploits';
+
+  @override
+  ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana) => switch (hazana) {
+    HazanaJugador.roboDraft => (titulo: 'Vol de la draft', detalle: 'Entrez au Hall of Fame après une sélection au deuxième tour.'),
+    HazanaJugador.lealtad => (titulo: 'Un seul maillot', detalle: 'Prenez votre retraite après au moins 10 saisons dans une seule équipe.'),
+    HazanaJugador.regreso => (titulo: 'Retour aux sources', detalle: 'Revenez dans votre première équipe après un passage ailleurs.'),
+    HazanaJugador.novatoCampeon => (titulo: 'Rookie en or', detalle: 'Remportez le championnat dès votre première saison.'),
+    HazanaJugador.dinastia => (titulo: 'Dynastie', detalle: 'Remportez trois championnats consécutifs avec la même équipe.'),
+    HazanaJugador.tripleCorona => (titulo: 'Triple couronne', detalle: 'Gagnez le championnat, le MVP et le MVP des finales la même saison.'),
+    HazanaJugador.doblete => (titulo: 'Doublé', detalle: 'Gagnez la coupe et le championnat la même saison.'),
+    HazanaJugador.renacer => (titulo: 'Renaissance', detalle: 'Gagnez un championnat ou un MVP après une saison avec une blessure grave.'),
+    HazanaJugador.oro => (titulo: 'Or national', detalle: 'Gagnez une médaille d’or avec votre sélection.'),
+    HazanaJugador.longevidad => (titulo: 'Inépuisable', detalle: 'Prenez votre retraite à 40 ans ou plus après avoir joué dans la ligue.'),
+    HazanaJugador.tripleDoble => (titulo: 'Triple-double', detalle: 'Affichez 10 points, 10 passes et 10 rebonds de moyenne sur au moins 50 matchs.'),
+    HazanaJugador.tresCoronas => (titulo: 'Trois couronnes', detalle: 'Gagnez des championnats avec trois équipes différentes.'),
+  };
+
+  @override
   String get museoJugador => 'Musée';
 
   @override
