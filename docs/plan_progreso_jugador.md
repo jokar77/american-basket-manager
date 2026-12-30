@@ -55,3 +55,8 @@ jugable. No se toca main.
 ## Segunda entrega (rama apilada)
 
 Almacenamiento compartido SQLite, identidad estable por ranura, copia idempotente por personaje y protección contra fotos anteriores; pruebas con ficheros temporales. Reserva el esquema 37 para el registro: la fase Entrenador reserva el 36. **Integrar el 36 antes del 37 y reconciliar sus migraciones antes de fusionar.** Se usa el patrón de documento SQL de la rama del entrenador, sin modificar las tablas generadas. Pendiente conectar la sincronización al avance del juego y al borrado de ranuras, después de reconciliar #13/#14/#16; todavía no hay impacto en UI.
+
+
+## Tercera entrega: conexión con el flujo de juego
+
+Cada cierre de temporada (incluyendo tandas), retiro y relectura del hub sincroniza con la base compartida. El menú rescata las ranuras anteriores; borrar o sobrescribir archiva primero. El reinicio de una ranura elimina solo su identidad local, nunca su foto compartida. Al integrar el nuevo inicio Entrenador de #16, añadir `archivarJugadorDeRanura(db)` antes de importar/resetear una ranura; comprobar también conflictos de `start_menu_screen`, `slots_repository` y caché. Se reserva v23 provisionalmente y se incrementará sobre la versión final combinada. La pantalla de logros y galería sigue pendiente.

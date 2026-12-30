@@ -150,6 +150,9 @@ Future<void> nuevaFranquicia(AppDatabase db) async {
     await db.delete(db.efectosDeEvento).go();
     await db.delete(db.historialCampeones).go();
     await db.delete(db.partidaCarrera).go();
+    // La próxima carrera debe tener su propia identidad; la foto de la
+    // anterior permanece intacta en la base de ajustes.
+    await db.customStatement('DELETE FROM identidad_jugador_global');
     await db.delete(db.historialTemporadaJuvenil).go();
     await db.delete(db.historialTemporadaCarrera).go();
     await db.delete(db.historialSeleccion).go();
