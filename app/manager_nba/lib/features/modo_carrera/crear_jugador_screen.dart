@@ -340,10 +340,9 @@ class _SelectorDeNacionalidad extends StatelessWidget {
   }
 }
 
-/// La camiseta grande de la ficha, con dorsal y apellido — cambia en vivo
+/// La camiseta de baloncesto grande de la ficha, con dorsal y apellido — cambia en vivo
 /// mientras escribes, igual que la identidad de Copero. La silueta se
-/// dibuja a mano (sin imagen): cuello en pico y sisas de camiseta de
-/// básquet, sin mangas.
+/// dibuja a mano (sin imagen).
 class CamisetaJugador extends StatelessWidget {
   final int dorsal;
   final String apellido;
@@ -373,9 +372,9 @@ class CamisetaJugador extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: alto * 0.22,
+            top: alto * 0.32,
             child: SizedBox(
-              width: ancho * 0.7,
+              width: ancho * 0.6,
               child: Text(
                 apellido.trim().isEmpty ? '—' : mayus(apellido.trim()),
                 textAlign: TextAlign.center,
@@ -392,7 +391,7 @@ class CamisetaJugador extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: alto * 0.36,
+            top: alto * 0.44,
             child: Text(
               '$dorsal',
               style: TextStyle(
@@ -420,28 +419,36 @@ class _CamisetaPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
+    // Lo que la hace de baloncesto y no una camiseta cualquiera: tirantes
+    // estrechos, sisas muy abiertas hacia dentro y escote hondo.
     final cuerpo = Path()
-      ..moveTo(w * 0.36, 0)
-      ..lineTo(w * 0.14, h * 0.03)
-      ..quadraticBezierTo(w * 0.00, h * 0.22, w * 0.09, h * 0.35)
-      ..quadraticBezierTo(w * 0.15, h * 0.29, w * 0.17, h * 0.19)
-      ..lineTo(w * 0.13, h * 0.94)
-      ..quadraticBezierTo(w * 0.13, h, w * 0.20, h)
-      ..lineTo(w * 0.80, h)
-      ..quadraticBezierTo(w * 0.87, h, w * 0.87, h * 0.94)
-      ..lineTo(w * 0.83, h * 0.19)
-      ..quadraticBezierTo(w * 0.85, h * 0.29, w * 0.91, h * 0.35)
-      ..quadraticBezierTo(w * 1.00, h * 0.22, w * 0.86, h * 0.03)
-      ..lineTo(w * 0.64, 0)
-      ..lineTo(w * 0.50, h * 0.13)
+      ..moveTo(w * 0.25, 0)
+      ..lineTo(w * 0.36, 0)
+      ..cubicTo(w * 0.37, h * 0.13, w * 0.43, h * 0.19, w * 0.50, h * 0.19)
+      ..cubicTo(w * 0.57, h * 0.19, w * 0.63, h * 0.13, w * 0.64, 0)
+      ..lineTo(w * 0.75, 0)
+      ..cubicTo(w * 0.74, h * 0.20, w * 0.78, h * 0.31, w * 0.90, h * 0.36)
+      ..lineTo(w * 0.90, h * 0.97)
+      ..quadraticBezierTo(w * 0.50, h * 1.02, w * 0.10, h * 0.97)
+      ..lineTo(w * 0.10, h * 0.36)
+      ..cubicTo(w * 0.22, h * 0.31, w * 0.26, h * 0.20, w * 0.25, 0)
       ..close();
-
     canvas.drawPath(cuerpo, Paint()..color = primario);
+
+    // Las franjas de los costados, recortadas por la silueta.
+    canvas
+      ..save()
+      ..clipPath(cuerpo);
+    final franja = Paint()..color = secundario.withValues(alpha: 0.85);
+    canvas
+      ..drawRect(Rect.fromLTRB(w * 0.135, 0, w * 0.16, h), franja)
+      ..drawRect(Rect.fromLTRB(w * 0.84, 0, w * 0.865, h), franja)
+      ..restore();
 
     final ribete = Paint()
       ..color = secundario.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.018
+      ..strokeWidth = w * 0.022
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(cuerpo, ribete);
   }

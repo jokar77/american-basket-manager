@@ -408,6 +408,8 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
           '🩹 ${textos.lesionDeCarrera(lesion.gravedad, lesion.partidosBaja)}',
         '',
         textos.recordYPuesto(r.victorias, r.derrotas, r.puesto),
+        '${r.rondaCopa == 4 ? '🏅 ' : ''}'
+            '${textos.resultadoCopa(r.rondaCopa, textos.nbaCup)}',
         '${campeon ? '💍 ' : ''}${textos.resultadoPlayoffs(r.rondaPlayoffs)}',
         if (r.ptsPgPlayoffs > 0)
           textos.ptsEnPlayoffs(r.ptsPgPlayoffs.toStringAsFixed(1)),
@@ -607,7 +609,7 @@ class _PistaDeRiesgo extends StatelessWidget {
   }
 }
 
-/// La vitrina: anillos, medallas con la selección y premios individuales.
+/// La vitrina: anillos, copas, medallas con la selección y premios individuales.
 /// La comparten la ficha en activo y el resumen de retiro.
 class _Vitrina extends StatelessWidget {
   final CarreraJugador? carrera;
@@ -620,9 +622,13 @@ class _Vitrina extends StatelessWidget {
     final e = Estilo.de(context);
     final textos = t(context);
     final anillos = carrera?.anillos.length ?? 0;
+    final copas = carrera?.copas.length ?? 0;
     final etiquetas = [
       if (anillos > 0)
         _EtiquetaDePremio(texto: '💍 ${textos.anillos(anillos)}', veces: 1),
+      if (copas > 0)
+        _EtiquetaDePremio(
+            texto: '🏅 ${textos.copasGanadas(copas, textos.nbaCup)}', veces: 1),
       for (final m in extras?.medallero ??
           const <({TorneoSeleccion torneo, PuestoSeleccion puesto, int anio})>[])
         _EtiquetaDePremio(
@@ -883,10 +889,11 @@ class _FilaTemporada extends StatelessWidget {
   }
 }
 
-/// Lo que marcó la temporada, en iconos: anillo, premios, lesión seria y
+/// Lo que marcó la temporada, en iconos: anillo, copa, premios, lesión seria y
 /// medalla del verano.
 String _hitos(FilaLineaDeTiempo fila) => [
       if (fila.campeon) '💍',
+      if (fila.campeonDeCopa) '🏅',
       if (fila.premios.contains(TipoPremio.mvp)) '👑',
       if (fila.premios.contains(TipoPremio.allStar)) '⭐',
       if (fila.premios.any(

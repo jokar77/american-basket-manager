@@ -63,7 +63,7 @@ void main() {
       trbPgReferencia: 0,
       premios: {for (final p in TipoPremio.values) p: 12},
       anillos: const [3, 4, 9],
-      copas: const [],
+      copas: const [2, 5],
     ),
     enHallDeLaFama: true,
     camisetasRetiradas: const [],

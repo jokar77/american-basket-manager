@@ -42,7 +42,7 @@ class TarjetaCarreraScreen extends StatelessWidget {
 }
 
 /// Los trofeos que caben en la tarjeta sin que se haga eterna.
-const _maximoDeTrofeos = 5;
+const _maximoDeTrofeos = 6;
 
 /// La tarjeta en sí, a tamaño fijo como la de la temporada.
 class TarjetaDeCarreraVista extends StatelessWidget {
@@ -65,6 +65,12 @@ class TarjetaDeCarreraVista extends StatelessWidget {
         (Icons.account_balance, textos.entraEnHallDeLaFamaMensaje, true),
       if (carrera.anillos.isNotEmpty)
         (Icons.emoji_events, textos.anillos(carrera.anillos.length), true),
+      if (carrera.copas.isNotEmpty)
+        (
+          Icons.emoji_events_outlined,
+          textos.copasGanadas(carrera.copas.length, textos.nbaCup),
+          true
+        ),
       for (final (premio, icono, nombre) in [
         (TipoPremio.mvp, Icons.star, textos.premioMvp),
         (

@@ -918,6 +918,9 @@ abstract class Textos {
   String compartirTemporadaTexto(
       String equipo, String temporada, int victorias, int derrotas);
   String get tuCarrera;
+
+  /// Hasta dónde llegaste en la Copa: ver `TemporadaDeEquipo.rondaCopa`.
+  String resultadoCopa(int ronda, String nbaCup);
   String get compartirCarreraBtn;
   String get puedesSuperarme;
 

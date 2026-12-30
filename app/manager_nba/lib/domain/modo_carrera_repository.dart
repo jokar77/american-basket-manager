@@ -215,6 +215,7 @@ class FilaLineaDeTiempo {
 
   /// Lo destacado de esa temporada, solo en la NBA.
   final int rondaPlayoffs;
+  final bool campeonDeCopa;
   final GravedadLesion? lesion;
   final List<TipoPremio> premios;
 
@@ -234,6 +235,7 @@ class FilaLineaDeTiempo {
     required this.trbPg,
     required this.partidos,
     this.rondaPlayoffs = 0,
+    this.campeonDeCopa = false,
     this.lesion,
     this.premios = const [],
     this.torneo,
@@ -276,6 +278,12 @@ Future<List<FilaLineaDeTiempo>> leerLineaDeTiempo(AppDatabase db) async {
           .putIfAbsent(p.temporada, () => [])
           .add(TipoPremio.desdeNombre(p.tipo));
     }
+    final copas = {
+      for (final c in await (db.select(db.historialCampeones)
+            ..where((t) => t.tipo.equals('ist')))
+          .get())
+        c.temporada,
+    };
     final torneos = {
       for (final x in await db.select(db.historialSeleccion).get()) x.edad: x,
     };
@@ -287,6 +295,7 @@ Future<List<FilaLineaDeTiempo>> leerLineaDeTiempo(AppDatabase db) async {
       filas.add(FilaLineaDeTiempo(
         edad: edad,
         rondaPlayoffs: extra?.rondaPlayoffs ?? 0,
+        campeonDeCopa: copas.contains(t.temporada),
         lesion: extra?.lesion == null
             ? null
             : GravedadLesion.values.byName(extra!.lesion!),
@@ -689,6 +698,9 @@ class ResumenTemporadaNba {
   final int puesto;
   final int rondaPlayoffs;
   final String campeon;
+
+  /// Hasta dónde llegó en la Copa: ver `TemporadaDeEquipo.rondaCopa`.
+  final int rondaCopa;
   final double ptsPgPlayoffs;
   final LesionDeCarrera? lesion;
 
@@ -711,6 +723,7 @@ class ResumenTemporadaNba {
     required this.puesto,
     required this.rondaPlayoffs,
     required this.campeon,
+    required this.rondaCopa,
     required this.ptsPgPlayoffs,
     this.lesion,
   });
@@ -815,13 +828,16 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
           salario: jugador.salario,
         ),
       );
-  if (equipo.esCampeon) {
+  for (final tipo in [
+    if (equipo.esCampeon) 'nba',
+    if (equipo.esCampeonDeCopa) 'ist',
+  ]) {
     // Solo en la base de esta ranura: el registro compartido alimenta los
-    // trofeos del selector de Franquicia, y este anillo no es de ese modo.
+    // trofeos del selector de Franquicia, y estos no son de ese modo.
     await db.into(db.historialCampeones).insert(
           HistorialCampeonesCompanion.insert(
             equipo: jugador.equipo,
-            tipo: 'nba',
+            tipo: tipo,
             fecha: DateTime.now(),
             temporada: Value(temporada),
             logradoPorUsuario: const Value(true),
@@ -954,6 +970,7 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
     puesto: equipo.puesto,
     rondaPlayoffs: equipo.rondaPlayoffs,
     campeon: equipo.campeon,
+    rondaCopa: equipo.rondaCopa,
     ptsPgPlayoffs: equipo.playoffs.ptsPg,
     lesion: lesion,
   );

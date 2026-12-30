@@ -1641,6 +1641,15 @@ class TextosDe extends Textos {
           String equipo, String temporada, int victorias, int derrotas) =>
       'Bilanz: $victorias-$derrotas mit $equipo in $temporada. Schaffst du mehr?';
   @override
+  String resultadoCopa(int ronda, String nbaCup) =>
+      '$nbaCup: ${switch (ronda) {
+        0 => 'Aus in der Gruppenphase',
+        1 => 'Aus im Viertelfinale',
+        2 => 'Aus im Halbfinale',
+        3 => 'Finale verloren',
+        _ => 'Champions!',
+      }}';
+  @override
   String get tuCarrera => 'Deine Karriere';
   @override
   String get compartirCarreraBtn => 'Meine Karriere teilen';
