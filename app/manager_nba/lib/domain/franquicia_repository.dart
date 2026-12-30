@@ -16,6 +16,7 @@ import 'jugador_mapping.dart';
 import 'lesiones_repository.dart';
 import 'picks_repository.dart';
 import 'estilo_repository.dart';
+import 'filosofia_franquicia.dart';
 import 'posiciones.dart';
 
 // Media docena de sitios usan `posicionesEquipo` a través de este
@@ -670,12 +671,13 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
     }
   }
 
+  final entrenador = await entrenadorEnPartidoDe(db, equipoUsuario);
   return sim.EquipoPartido(
     nombre: equipoUsuario,
     jugadores: jugadoresEnPartido,
-    entrenador: await entrenadorEnPartidoDe(db, equipoUsuario),
+    entrenador: entrenador,
     estilo: await leerEstilo(db) ??
-        sim.EstiloDeJuego.recomendadoPara(jugadoresEnPartido),
+        estiloDelBanquillo(equipoUsuario, jugadoresEnPartido, entrenador),
     bajas: bajasDe(plantilla, lesionados, jugadoresEnPartido),
   );
 }

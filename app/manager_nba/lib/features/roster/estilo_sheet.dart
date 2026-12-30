@@ -3,6 +3,9 @@ import 'package:sim_engine/sim_engine.dart' as sim;
 
 import '../../data/database/app_database.dart';
 import '../../domain/estilo_repository.dart';
+import '../../domain/entrenadores_repository.dart';
+import '../../domain/filosofia_franquicia.dart';
+import '../../domain/franquicia_repository.dart';
 import '../../domain/tutorial_repository.dart';
 import '../../i18n/textos.dart';
 import '../../shared/contraste.dart';
@@ -37,8 +40,16 @@ Future<void> elegirEstilo(
   required sim.EstiloDeJuego? estilo,
   required List<sim.JugadorEnPartido> jugadores,
   required ValueChanged<sim.EstiloDeJuego?> onCambio,
-}) =>
-    showModalBottomSheet<void>(
+}) async {
+  final equipo = jugadores.isEmpty ? null : await leerEquipoFranquicia(db);
+  final entrenador = equipo == null
+      ? null
+      : await entrenadorEnPartidoDe(db, equipo);
+  if (!context.mounted) return;
+  final recomendado = jugadores.isEmpty
+      ? const sim.EstiloDeJuego()
+      : estiloDelBanquillo(equipo ?? '', jugadores, entrenador);
+  await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -48,6 +59,7 @@ Future<void> elegirEstilo(
         paso: PasoTutorial.estilo,
         child: _HojaDeEstilo(
           estilo: estilo,
+          recomendado: recomendado,
           jugadores: jugadores,
           onCambio: (nuevo) {
             guardarEstilo(db, nuevo);
@@ -56,14 +68,17 @@ Future<void> elegirEstilo(
         ),
       ),
     );
+}
 
 class _HojaDeEstilo extends StatefulWidget {
   final sim.EstiloDeJuego? estilo;
+  final sim.EstiloDeJuego recomendado;
   final List<sim.JugadorEnPartido> jugadores;
   final ValueChanged<sim.EstiloDeJuego?> onCambio;
 
   const _HojaDeEstilo({
     required this.estilo,
+    required this.recomendado,
     required this.jugadores,
     required this.onCambio,
   });
@@ -76,9 +91,7 @@ class _HojaDeEstiloState extends State<_HojaDeEstilo> {
   late sim.EstiloDeJuego? _estilo = widget.estilo;
 
   /// Lo que haría el entrenador. Sin nadie alineado no hay nada que mirar.
-  late final sim.EstiloDeJuego _recomendado = widget.jugadores.isEmpty
-      ? const sim.EstiloDeJuego()
-      : sim.EstiloDeJuego.recomendadoPara(widget.jugadores);
+  sim.EstiloDeJuego get _recomendado => widget.recomendado;
 
   void _poner(sim.EstiloDeJuego? nuevo) {
     setState(() => _estilo = nuevo);

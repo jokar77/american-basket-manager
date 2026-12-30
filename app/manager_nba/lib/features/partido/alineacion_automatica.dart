@@ -2,6 +2,7 @@ import 'package:sim_engine/sim_engine.dart' as sim;
 
 import '../../data/database/app_database.dart';
 import '../../domain/jugador_mapping.dart';
+import '../../domain/filosofia_franquicia.dart';
 import '../../domain/posiciones.dart';
 
 /// Curva de minutos de la rotación de un equipo de la CPU: 5 titulares + 5
@@ -86,8 +87,7 @@ sim.EquipoPartido generarAlineacionAutomatica(
     nombre: nombreEquipo,
     jugadores: jugadoresEnPartido,
     entrenador: entrenador,
-    // Cada rival juega a lo que mejor le va a sus jugadores.
-    estilo: sim.EstiloDeJuego.recomendadoPara(jugadoresEnPartido),
+    estilo: estiloDelBanquillo(nombreEquipo, jugadoresEnPartido, entrenador),
     bajas: bajasDe(plantilla, lesionadosIds, jugadoresEnPartido),
   );
 }

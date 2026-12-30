@@ -129,6 +129,30 @@ class TextosEs extends Textos {
   @override
   String get desarrollo => 'Desarrollo';
   @override
+  String get habilidadesDelEntrenador => 'Habilidades del entrenador';
+  @override
+  String get afinidadHistorica => 'Afinidad histórica';
+  @override
+  String get filosofiaHistorica => 'Filosofía histórica';
+  @override
+  String get filosofiaFlexible => 'Flexible';
+  @override
+  String nombreHabilidadEntrenador(HabilidadEntrenador habilidad) =>
+      switch (habilidad) {
+        HabilidadEntrenador.labia => 'Labia con la directiva',
+        HabilidadEntrenador.liderazgo => 'Liderazgo',
+        HabilidadEntrenador.preparacionFisica => 'Preparación física',
+        HabilidadEntrenador.desarrolloJuvenil => 'Desarrollo juvenil',
+        HabilidadEntrenador.tecnicaIndividual => 'Tiro y técnica individual',
+        HabilidadEntrenador.entrenamientoDefensivo => 'Entrenamiento defensivo',
+        HabilidadEntrenador.tiroExterior => 'Tiro exterior',
+        HabilidadEntrenador.juegoInterior => 'Juego interior',
+        HabilidadEntrenador.juegoColectivo => 'Juego colectivo',
+        HabilidadEntrenador.defensaExterior => 'Defensa exterior',
+        HabilidadEntrenador.defensaInterior => 'Defensa interior',
+        HabilidadEntrenador.controlDelRitmo => 'Control del ritmo',
+      };
+  @override
   String get equilibrado => 'Equilibrado';
   @override
   String get especialistaAtaque => 'Especialista en ataque';

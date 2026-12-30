@@ -135,6 +135,30 @@ class TextosZh extends Textos {
   @override
   String get desarrollo => '培养';
   @override
+  String get habilidadesDelEntrenador => '教练技能';
+  @override
+  String get afinidadHistorica => '历史风格契合度';
+  @override
+  String get filosofiaHistorica => '球队历史理念';
+  @override
+  String get filosofiaFlexible => '灵活';
+  @override
+  String nombreHabilidadEntrenador(HabilidadEntrenador habilidad) =>
+      switch (habilidad) {
+        HabilidadEntrenador.labia => '管理层影响力',
+        HabilidadEntrenador.liderazgo => '领导力',
+        HabilidadEntrenador.preparacionFisica => '体能训练',
+        HabilidadEntrenador.desarrolloJuvenil => '青年球员培养',
+        HabilidadEntrenador.tecnicaIndividual => '投篮与个人技术',
+        HabilidadEntrenador.entrenamientoDefensivo => '防守训练',
+        HabilidadEntrenador.tiroExterior => '外线投篮',
+        HabilidadEntrenador.juegoInterior => '内线进攻',
+        HabilidadEntrenador.juegoColectivo => '团队进攻',
+        HabilidadEntrenador.defensaExterior => '外线防守',
+        HabilidadEntrenador.defensaInterior => '内线防守',
+        HabilidadEntrenador.controlDelRitmo => '节奏控制',
+      };
+  @override
   String get equilibrado => '均衡型';
   @override
   String get especialistaAtaque => '进攻专家';

@@ -20,6 +20,7 @@ import '../domain/tarjeta_temporada_repository.dart' show ResultadoEnPlayoffs;
 import '../domain/momentos_de_playoffs.dart' show MomentoDePlayoffs;
 import '../domain/logros_repository.dart' show Logro, Medalla;
 import '../domain/tutorial_repository.dart' show PasoTutorial;
+import '../domain/habilidades_entrenador.dart' show HabilidadEntrenador;
 import 'textos_eventos.dart';
 
 export 'textos_eventos.dart' show TextosDeEventos, TextoDeEvento, TextoDeOpcion;
@@ -174,6 +175,11 @@ abstract class Textos {
   String get ataque;
   String get defensa;
   String get desarrollo;
+  String get habilidadesDelEntrenador;
+  String get afinidadHistorica;
+  String get filosofiaHistorica;
+  String get filosofiaFlexible;
+  String nombreHabilidadEntrenador(HabilidadEntrenador habilidad);
   String get equilibrado;
   String get especialistaAtaque;
   String get especialistaDefensa;

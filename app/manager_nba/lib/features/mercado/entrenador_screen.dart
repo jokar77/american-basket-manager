@@ -4,6 +4,8 @@ import '../../data/database/app_database.dart';
 import '../../domain/entrenadores_repository.dart';
 import '../../domain/equipos_especiales.dart' show esFranquicia;
 import '../../domain/equipos_info.dart';
+import '../../domain/filosofia_franquicia.dart';
+import '../../domain/habilidades_entrenador.dart';
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 import '../../shared/barra_de_club.dart';
@@ -213,6 +215,7 @@ class _EntrenadorScreenState extends State<EntrenadorScreen> {
                   for (final c in cs) ...[
                     _FilaCandidato(
                       candidato: c,
+                      equipoUsuario: widget.equipoUsuario,
                       cabeEnElPresupuesto: c.pide <= tope,
                       onNegociar: () => _negociar(c, tope),
                     ),
@@ -237,6 +240,8 @@ class _EntrenadorScreenState extends State<EntrenadorScreen> {
                     ? null
                     : () => _despedir(estado.actual!, estado.costeDeDespido),
               ),
+              const SizedBox(height: 8),
+              _IdentidadHistorica(equipo: widget.equipoUsuario),
               const SizedBox(height: 12),
               _Presupuesto(presupuesto: estado.presupuesto),
               const SizedBox(height: 20),
@@ -751,6 +756,7 @@ class _BanquilloActual extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             _Facetas(entrenador: e, compacto: compacto),
+            _BotonHabilidades(entrenador: e, equipo: equipo),
             const SizedBox(height: 12),
             Text(
               t(context).contratoResumen(
@@ -794,11 +800,13 @@ class _BanquilloActual extends StatelessWidget {
 /// Una fila del mercado.
 class _FilaCandidato extends StatelessWidget {
   final _Candidato candidato;
+  final String equipoUsuario;
   final bool cabeEnElPresupuesto;
   final VoidCallback onNegociar;
 
   const _FilaCandidato({
     required this.candidato,
+    required this.equipoUsuario,
     required this.cabeEnElPresupuesto,
     required this.onNegociar,
   });
@@ -889,9 +897,104 @@ class _FilaCandidato extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             _Facetas(entrenador: e, compacto: tamanoDe(context).esCompacto),
+            _BotonHabilidades(entrenador: e, equipo: equipoUsuario),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _IdentidadHistorica extends StatelessWidget {
+  final String equipo;
+  const _IdentidadHistorica({required this.equipo});
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = t(context);
+    final e = Estilo.de(context);
+    final prioridades = filosofiaDe(equipo).prioridades;
+    return PanelCortado(
+      fondo: e.panelSuave,
+      corte: 10,
+      borde: Border.all(color: e.linea),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(mayus(textos.filosofiaHistorica),
+                style: rotulo(e, tamano: 11)),
+            const SizedBox(height: 4),
+            Text(prioridades.isEmpty
+                ? textos.filosofiaFlexible
+                : prioridades.map(textos.nombreHabilidadEntrenador).join(' · ')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BotonHabilidades extends StatelessWidget {
+  final Entrenador entrenador;
+  final String equipo;
+
+  const _BotonHabilidades({required this.entrenador, required this.equipo});
+
+  @override
+  Widget build(BuildContext context) {
+    final habilidades = habilidadesDe(entrenador);
+    final afinidad = afinidadConFilosofia(equipo, habilidades);
+    final textos = t(context);
+    final e = Estilo.de(context);
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TextButton(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(textos.habilidadesDelEntrenador),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(entrenador.nombreFicticio),
+                    const SizedBox(height: 8),
+                    for (final h in HabilidadEntrenador.values)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(textos.nombreHabilidadEntrenador(h)),
+                            ),
+                            const SizedBox(width: 8),
+                            Text('${habilidades.nivel(h)}/$nivelMaximoHabilidad',
+                                style: titular(e, tamano: 14)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(textos.cerrar),
+                ),
+              ],
+            ),
+          ),
+          child: Text(textos.habilidadesDelEntrenador),
+        ),
+        if (afinidad != null)
+          Text('${textos.afinidadHistorica} $afinidad%',
+              style: TextStyle(fontSize: 11, color: e.textoTenue)),
+      ],
     );
   }
 }

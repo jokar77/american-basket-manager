@@ -7,12 +7,30 @@ import '../data/database/app_database.dart';
 import 'contratos_repository.dart' show espacioSalarial, masaSalarial;
 import 'draft_repository.dart' show nombreFicticioUnico;
 import 'entrenadores.dart';
+import 'habilidades_entrenador.dart';
+import 'filosofia_franquicia.dart';
 import 'equipos_info.dart' show infoDe;
 import 'equipos_especiales.dart';
 
 // Casi todo el que lee entrenadores necesita también la media y el estilo:
 // se reexportan para no tener que importar los dos ficheros en cada sitio.
 export 'entrenadores.dart';
+
+HabilidadesEntrenador habilidadesDe(Entrenador e) => perfilInicialDeEntrenador(
+      id: e.id,
+      ataque: e.atrAtaque,
+      defensa: e.atrDefensa,
+      desarrollo: e.atrDesarrollo,
+    );
+
+sim.EntrenadorEnPartido _entrenadorEnPartido(Entrenador e) =>
+    sim.EntrenadorEnPartido(
+      ataque: e.atrAtaque,
+      defensa: e.atrDefensa,
+      preferencia: preferenciaTacticaDe(
+          habilidades: habilidadesDe(e), id: e.id,
+          ataque: e.atrAtaque, defensa: e.atrDefensa),
+    );
 
 /// El entrenador de [equipo], o null si el banquillo está vacío (te acabas
 /// de cargar al anterior, o la partida es de antes de que existieran los
@@ -78,7 +96,7 @@ Future<sim.EntrenadorEnPartido?> entrenadorEnPartidoDe(
 ) async {
   final e = await leerEntrenadorDe(db, equipo);
   if (e == null) return null;
-  return sim.EntrenadorEnPartido(ataque: e.atrAtaque, defensa: e.atrDefensa);
+  return _entrenadorEnPartido(e);
 }
 
 /// Los entrenadores de TODA la liga de una vez, indexados por equipo.
@@ -94,8 +112,7 @@ Future<Map<String, sim.EntrenadorEnPartido>> leerEntrenadoresDeLaLiga(
   return {
     for (final e in todos)
       if (esFranquicia(e.equipo))
-        e.equipo: sim.EntrenadorEnPartido(
-            ataque: e.atrAtaque, defensa: e.atrDefensa),
+        e.equipo: _entrenadorEnPartido(e),
   };
 }
 

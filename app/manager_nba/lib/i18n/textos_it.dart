@@ -129,6 +129,30 @@ class TextosIt extends Textos {
   @override
   String get desarrollo => 'Sviluppo';
   @override
+  String get habilidadesDelEntrenador => 'Abilità dell’allenatore';
+  @override
+  String get afinidadHistorica => 'Affinità storica';
+  @override
+  String get filosofiaHistorica => 'Filosofia storica';
+  @override
+  String get filosofiaFlexible => 'Flessibile';
+  @override
+  String nombreHabilidadEntrenador(HabilidadEntrenador habilidad) =>
+      switch (habilidad) {
+        HabilidadEntrenador.labia => 'Influenza sulla dirigenza',
+        HabilidadEntrenador.liderazgo => 'Leadership',
+        HabilidadEntrenador.preparacionFisica => 'Preparazione fisica',
+        HabilidadEntrenador.desarrolloJuvenil => 'Sviluppo dei giovani',
+        HabilidadEntrenador.tecnicaIndividual => 'Tiro e tecnica individuale',
+        HabilidadEntrenador.entrenamientoDefensivo => 'Allenamento difensivo',
+        HabilidadEntrenador.tiroExterior => 'Tiro da fuori',
+        HabilidadEntrenador.juegoInterior => 'Gioco interno',
+        HabilidadEntrenador.juegoColectivo => 'Gioco collettivo',
+        HabilidadEntrenador.defensaExterior => 'Difesa perimetrale',
+        HabilidadEntrenador.defensaInterior => 'Difesa interna',
+        HabilidadEntrenador.controlDelRitmo => 'Controllo del ritmo',
+      };
+  @override
   String get equilibrado => 'Equilibrato';
   @override
   String get especialistaAtaque => 'Specialista d\'attacco';
