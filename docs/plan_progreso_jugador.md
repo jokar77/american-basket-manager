@@ -70,3 +70,8 @@ Nueva pantalla de logros de jugador con pestañas globales, individuales y galer
 ## Quinta entrega: base del patrimonio
 
 Separación de ingresos históricos, liquidados al retiro, disponibles y gastados. Compra única y transaccional de academia (3.000 M$), centro (5.000 M$), museo (8.000 M$) y ciudad (15.000 M$). Los precios quedan pendientes de calibración con carreras reales. La migración 38 agrega solamente la tabla de compras. Sin ventajas deportivas automáticas. Pendiente interfaz de compra y equipamiento personal durante la carrera.
+
+
+## Museo modular (acordado con el dueño)
+
+Ocho salas comprables por separado: campeones, premios, Hall of Fame, récords, camisetas, internacional, temporadas e inmortalidad. Tres niveles por sala (1.000, 2.000 y 4.000 M$ adicionales): 8.000 M$ para inaugurar todo y 56.000 M$ para completar. El nivel 1 exhibe tres piezas, el 2 diez y el 3 toda la colección paginada. Compra previa del museo monolítico se conserva como ocho niveles iniciales. Se guardan los detalles auténticos de temporadas, equipos, anillos, copas, MVP, MVP de Finales, medallas y dorsal último en el JSON existente; no hay otra migración. Fotos antiguas sin detalle conservan sus totales; no se inventan piezas. Estatuas con Hall of Fame y 5 anillos, 3 MVP o 30.000 puntos (requisitos provisionales). Acceso desde Logros de jugador > Museo. Los logros del museo muestran apertura de salas, nivel completo, anillos y estatuas. La galería sigue siendo gratuita. Sin ventajas deportivas. Caché provisional v25; reconciliar al integrar.

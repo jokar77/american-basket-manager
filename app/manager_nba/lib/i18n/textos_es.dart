@@ -1721,6 +1721,66 @@ class TextosEs extends Textos {
   String get logrosModoJugador => 'Logros de jugador';
 
   @override
+  String get museoJugador => 'Museo';
+
+  @override
+  String get museoSaldoJugador => 'Saldo disponible';
+
+  @override
+  String get museoSalasJugador => 'Salas abiertas';
+
+  @override
+  String get museoNivelJugador => 'Nivel';
+
+  @override
+  String get museoAbrirJugador => 'Inaugurar';
+
+  @override
+  String get museoAmpliarJugador => 'Ampliar';
+
+  @override
+  String get museoCompletoJugador => 'Nivel máximo';
+
+  @override
+  String get museoSinPiezasJugador => 'Aún no hay piezas para exponer.';
+
+  @override
+  String get museoFondosJugador => 'Saldo insuficiente';
+
+  @override
+  String get museoPiezasJugador => 'Piezas expuestas';
+
+  @override
+  String get museoCampeonesJugador => 'Sala de campeones';
+
+  @override
+  String get museoPremiosJugador => 'Premios individuales';
+
+  @override
+  String get museoFamaJugador => 'Salón de la Fama';
+
+  @override
+  String get museoRecordsJugador => 'Sala de récords';
+
+  @override
+  String get museoCamisetasJugador => 'Camisetas legendarias';
+
+  @override
+  String get museoInternacionalJugador => 'Sala internacional';
+
+  @override
+  String get museoTemporadasJugador => 'Grandes temporadas';
+
+  @override
+  String get museoInmortalidadJugador => 'Salón de la inmortalidad';
+
+  @override
+  String get museoRequisitoEstatuaJugador => 'Hall of Fame y 5 anillos, 3 MVP o 30.000 puntos.';
+
+  @override
+  String get museoCopaJugador => 'Copa';
+
+  @override
   String get logrosGlobalesJugador => 'Globales';
 
   @override

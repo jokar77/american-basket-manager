@@ -7,6 +7,7 @@ import 'progreso_global_jugador_repository.dart';
 enum ActivoLegadoJugador {
   academia(3000000000),
   centro(5000000000),
+  // Conservado para interpretar compras de versiones de desarrollo.
   museo(8000000000),
   ciudad(15000000000);
 
@@ -31,9 +32,31 @@ class PatrimonioJugador {
   int get disponible =>
       gananciasLiquidadas > gastado ? gananciasLiquidadas - gastado : 0;
   bool posee(ActivoLegadoJugador activo) => compras.containsKey(activo.name);
+
+  /// La compra antigua de museo completo equivale a las ocho salas básicas.
+  int nivelSala(SalaMuseoJugador sala) {
+    var nivel = posee(ActivoLegadoJugador.museo) ? 1 : 0;
+    while (nivel < SalaMuseoJugador.precios.length &&
+        compras.containsKey(sala.clave(nivel + 1))) {
+      nivel++;
+    }
+    return nivel;
+  }
+
+  int get salasAbiertas => SalaMuseoJugador.values.where((s) => nivelSala(s) > 0).length;
+  int get nivelesMuseo => SalaMuseoJugador.values.fold(0, (n, s) => n + nivelSala(s));
 }
 
 enum ResultadoCompraLegado { comprado, yaComprado, fondosInsuficientes }
+
+/// El museo es modular: tres niveles por sala, con coste de ampliación.
+enum SalaMuseoJugador {
+  campeones, premios, fama, records, camisetas, internacional, temporadas, inmortalidad;
+
+  static const precios = [1000000000, 2000000000, 4000000000];
+  String clave(int nivel) => 'museo_${name}_$nivel';
+}
+
 
 Future<PatrimonioJugador> leerPatrimonioJugador(AppDatabase db) =>
     db.transaction(() async {
@@ -61,13 +84,41 @@ Future<ResultadoCompraLegado> comprarActivoLegadoJugador(
 ) =>
     db.transaction(() async {
       final patrimonio = await leerPatrimonioJugador(db);
-      if (patrimonio.posee(activo)) return ResultadoCompraLegado.yaComprado;
+      // El museo monolítico ya no se vende: se amplían las salas.
+      if (activo == ActivoLegadoJugador.museo || patrimonio.posee(activo)) {
+        return ResultadoCompraLegado.yaComprado;
+      }
       if (patrimonio.disponible < activo.precio) {
         return ResultadoCompraLegado.fondosInsuficientes;
       }
       await db.customStatement(
         'INSERT INTO patrimonio_jugador (clave, coste) VALUES (?, ?)',
         [activo.name, activo.precio],
+      );
+      return ResultadoCompraLegado.comprado;
+    });
+
+
+/// Compra solo el próximo nivel. Dos pulsaciones no compran dos niveles:
+/// el nivel esperado se envía desde la interfaz, no se recalcula al cobrar.
+Future<ResultadoCompraLegado> ampliarSalaMuseoJugador(
+  AppDatabase db,
+  SalaMuseoJugador sala,
+  int nivel,
+) =>
+    db.transaction(() async {
+      final patrimonio = await leerPatrimonioJugador(db);
+      if (nivel < 1 || nivel > SalaMuseoJugador.precios.length ||
+          nivel != patrimonio.nivelSala(sala) + 1) {
+        return ResultadoCompraLegado.yaComprado;
+      }
+      final precio = SalaMuseoJugador.precios[nivel - 1];
+      if (patrimonio.disponible < precio) {
+        return ResultadoCompraLegado.fondosInsuficientes;
+      }
+      await db.customStatement(
+        'INSERT INTO patrimonio_jugador (clave, coste) VALUES (?, ?)',
+        [sala.clave(nivel), precio],
       );
       return ResultadoCompraLegado.comprado;
     });

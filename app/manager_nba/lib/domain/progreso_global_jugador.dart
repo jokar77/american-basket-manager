@@ -1,6 +1,45 @@
 /// Progreso de una carrera y de todas las carreras del usuario.
 library;
 
+/// Detalles originales de una temporada cerrada para las vitrinas.
+class TemporadaMuseoJugador {
+  const TemporadaMuseoJugador({
+    required this.numero, required this.equipo, required this.puntos,
+    required this.asistencias, required this.rebotes, required this.partidos,
+    this.anillo = false, this.copa = false, this.mvp = false,
+    this.mvpFinales = false,
+  });
+  final int numero, puntos, asistencias, rebotes, partidos;
+  final String equipo;
+  final bool anillo, copa, mvp, mvpFinales;
+
+  Map<String, Object?> toJson() => {
+    'numero': numero, 'equipo': equipo, 'puntos': puntos,
+    'asistencias': asistencias, 'rebotes': rebotes, 'partidos': partidos,
+    'anillo': anillo, 'copa': copa, 'mvp': mvp, 'mvpFinales': mvpFinales,
+  };
+
+  factory TemporadaMuseoJugador.fromJson(Map<String, Object?> j) =>
+      TemporadaMuseoJugador(
+        numero: j['numero'] as int, equipo: j['equipo'] as String,
+        puntos: j['puntos'] as int, asistencias: j['asistencias'] as int,
+        rebotes: j['rebotes'] as int, partidos: j['partidos'] as int,
+        anillo: j['anillo'] as bool, copa: j['copa'] as bool,
+        mvp: j['mvp'] as bool, mvpFinales: j['mvpFinales'] as bool,
+      );
+}
+
+class MedallaMuseoJugador {
+  const MedallaMuseoJugador(this.torneo, this.puesto, this.anio);
+  final String torneo, puesto;
+  final int anio;
+  Map<String, Object?> toJson() =>
+      {'torneo': torneo, 'puesto': puesto, 'anio': anio};
+  factory MedallaMuseoJugador.fromJson(Map<String, Object?> j) =>
+      MedallaMuseoJugador(j['torneo'] as String, j['puesto'] as String, j['anio'] as int);
+}
+
+
 /// Son datos de temporadas cerradas, no estimaciones ni potencial oculto.
 /// El identificador se asigna al crear la partida y no es el número de ranura.
 class ResumenJugadorGlobal {
@@ -23,6 +62,9 @@ class ResumenJugadorGlobal {
     this.puestoDraft,
     this.retirado = false,
     this.hallDeLaFama = false,
+    this.dorsal,
+    this.vitrinaTemporadas = const [],
+    this.vitrinaMedallas = const [],
   });
 
   final String id;
@@ -44,6 +86,9 @@ class ResumenJugadorGlobal {
   final int? puestoDraft;
   final bool retirado;
   final bool hallDeLaFama;
+  final int? dorsal;
+  final List<TemporadaMuseoJugador> vitrinaTemporadas;
+  final List<MedallaMuseoJugador> vitrinaMedallas;
 
   Map<String, Object?> toJson() => {
         'id': id,
@@ -64,6 +109,9 @@ class ResumenJugadorGlobal {
         'puestoDraft': puestoDraft,
         'retirado': retirado,
         'hallDeLaFama': hallDeLaFama,
+        'dorsal': dorsal,
+        'vitrinaTemporadas': [for (final t in vitrinaTemporadas) t.toJson()],
+        'vitrinaMedallas': [for (final m in vitrinaMedallas) m.toJson()],
       };
 
   factory ResumenJugadorGlobal.fromJson(Map<String, Object?> datos) =>
@@ -86,6 +134,11 @@ class ResumenJugadorGlobal {
         puestoDraft: datos['puestoDraft'] as int?,
         retirado: datos['retirado'] as bool,
         hallDeLaFama: datos['hallDeLaFama'] as bool,
+        dorsal: datos['dorsal'] as int?,
+        vitrinaTemporadas: [for (final t in (datos['vitrinaTemporadas'] as List? ?? const []))
+          TemporadaMuseoJugador.fromJson(Map<String, Object?>.from(t as Map))],
+        vitrinaMedallas: [for (final m in (datos['vitrinaMedallas'] as List? ?? const []))
+          MedallaMuseoJugador.fromJson(Map<String, Object?>.from(m as Map))],
       );
 }
 

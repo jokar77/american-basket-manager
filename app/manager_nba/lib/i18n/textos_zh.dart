@@ -1642,6 +1642,66 @@ class TextosZh extends Textos {
   String get logrosModoJugador => '球员成就';
 
   @override
+  String get museoJugador => '博物馆';
+
+  @override
+  String get museoSaldoJugador => '可用余额';
+
+  @override
+  String get museoSalasJugador => '已开放展厅';
+
+  @override
+  String get museoNivelJugador => '等级';
+
+  @override
+  String get museoAbrirJugador => '开放展厅';
+
+  @override
+  String get museoAmpliarJugador => '扩建';
+
+  @override
+  String get museoCompletoJugador => '最高等级';
+
+  @override
+  String get museoSinPiezasJugador => '暂无展品。';
+
+  @override
+  String get museoFondosJugador => '余额不足';
+
+  @override
+  String get museoPiezasJugador => '展出藏品';
+
+  @override
+  String get museoCampeonesJugador => '冠军展厅';
+
+  @override
+  String get museoPremiosJugador => '个人荣誉';
+
+  @override
+  String get museoFamaJugador => '名人堂';
+
+  @override
+  String get museoRecordsJugador => '纪录展厅';
+
+  @override
+  String get museoCamisetasJugador => '传奇球衣';
+
+  @override
+  String get museoInternacionalJugador => '国际展厅';
+
+  @override
+  String get museoTemporadasJugador => '伟大赛季';
+
+  @override
+  String get museoInmortalidadJugador => '不朽传奇大厅';
+
+  @override
+  String get museoRequisitoEstatuaJugador => '入选名人堂，并获得5次冠军、3次MVP或30,000分。';
+
+  @override
+  String get museoCopaJugador => '杯赛';
+
+  @override
   String get logrosGlobalesJugador => '全局';
 
   @override

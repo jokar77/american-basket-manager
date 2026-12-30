@@ -1735,6 +1735,66 @@ class TextosDe extends Textos {
   String get logrosModoJugador => 'Spielererfolge';
 
   @override
+  String get museoJugador => 'Museum';
+
+  @override
+  String get museoSaldoJugador => 'Verfügbares Guthaben';
+
+  @override
+  String get museoSalasJugador => 'Offene Räume';
+
+  @override
+  String get museoNivelJugador => 'Stufe';
+
+  @override
+  String get museoAbrirJugador => 'Eröffnen';
+
+  @override
+  String get museoAmpliarJugador => 'Ausbauen';
+
+  @override
+  String get museoCompletoJugador => 'Maximale Stufe';
+
+  @override
+  String get museoSinPiezasJugador => 'Noch keine Ausstellungsstücke.';
+
+  @override
+  String get museoFondosJugador => 'Zu wenig Guthaben';
+
+  @override
+  String get museoPiezasJugador => 'Ausgestellte Stücke';
+
+  @override
+  String get museoCampeonesJugador => 'Meisterschaftssaal';
+
+  @override
+  String get museoPremiosJugador => 'Einzelauszeichnungen';
+
+  @override
+  String get museoFamaJugador => 'Hall of Fame';
+
+  @override
+  String get museoRecordsJugador => 'Rekordsaal';
+
+  @override
+  String get museoCamisetasJugador => 'Legendäre Trikots';
+
+  @override
+  String get museoInternacionalJugador => 'Internationaler Saal';
+
+  @override
+  String get museoTemporadasJugador => 'Große Saisons';
+
+  @override
+  String get museoInmortalidadJugador => 'Halle der Unsterblichen';
+
+  @override
+  String get museoRequisitoEstatuaJugador => 'Hall of Fame und 5 Titel, 3 MVPs oder 30.000 Punkte.';
+
+  @override
+  String get museoCopaJugador => 'Pokal';
+
+  @override
   String get logrosGlobalesJugador => 'Global';
 
   @override

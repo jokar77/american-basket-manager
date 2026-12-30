@@ -19,6 +19,9 @@ Future<ResumenJugadorGlobal?> leerResumenJugadorGlobal(
       final id = estado.jugadorId;
       final carrera = id == null ? null : await leerCarreraParaFicha(db, id);
       final extras = await leerExtrasDeCarrera(db);
+      final temporadas = id == null ? <TemporadaDeCarrera>[] :
+          await (db.select(db.historialEstadisticasJugador)
+              ..where((t) => t.jugadorId.equals(id))).get();
       final retirado = estado.fase == FaseCarrera.retirado;
       final hall = retirado && id != null &&
           (await (db.select(db.hallDeLaFama)
@@ -46,6 +49,21 @@ Future<ResumenJugadorGlobal?> leerResumenJugadorGlobal(
         puestoDraft: estado.puestoDraft,
         retirado: retirado,
         hallDeLaFama: hall,
+        dorsal: estado.dorsal,
+        vitrinaTemporadas: [
+          for (final t in temporadas)
+            TemporadaMuseoJugador(
+              numero: t.temporada, equipo: t.equipo,
+              puntos: t.puntosTotales, asistencias: t.asistenciasTotales,
+              rebotes: t.rebotesTotales, partidos: t.partidosJugados,
+              anillo: carrera?.anillos.contains(t.temporada) ?? false,
+              copa: carrera?.copas.contains(t.temporada) ?? false,
+              mvp: carrera?.temporadasDeGano(TipoPremio.mvp).contains(t.temporada) ?? false,
+              mvpFinales: carrera?.temporadasDeGano(TipoPremio.mvpFinales).contains(t.temporada) ?? false,
+            ),
+        ],
+        vitrinaMedallas: [for (final m in extras.medallero)
+          MedallaMuseoJugador(m.torneo.name, m.puesto.name, m.anio)],
       );
     });
 
