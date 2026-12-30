@@ -11,6 +11,7 @@ import 'dorsales_repository.dart';
 import 'entrenadores_repository.dart';
 import 'equipos_especiales.dart';
 import 'eventos_narrativos_repository.dart' show multiplicadorDeEventos;
+import 'entrenador_usuario_repository.dart';
 import 'forma_repository.dart';
 import 'jugador_mapping.dart';
 import 'lesiones_repository.dart';
@@ -522,6 +523,10 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
   // Y solo aquí: los eventos son decisiones tuyas y los otros 29 equipos no
   // las tienen, así que sus alineaciones no lo miran.
   final animo = await multiplicadorDeEventos(db);
+  final tecnicoUsuario = await leerEntrenadorUsuario(db);
+  final vestuario = tecnicoUsuario?.equipo == equipoUsuario &&
+      tecnicoUsuario?.bandeja.equipoRevision == equipoUsuario
+      ? tecnicoUsuario?.bandeja : null;
   final plantilla = await (db.select(db.jugadores)
         ..where((t) => t.equipo.equals(equipoUsuario)))
       .get();
@@ -544,7 +549,7 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
       esSextoHombre: esSextoHombre,
       factorForma: (formas[jugadorRow.id] ?? 1.0) *
           (penalizacionLeve[jugadorRow.id] ?? 1.0) *
-          animo,
+          animo * (vestuario?.relacionDe(jugadorRow.id).factorRendimiento ?? 1.0),
     );
   }
 

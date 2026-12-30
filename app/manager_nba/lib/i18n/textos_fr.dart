@@ -192,6 +192,68 @@ class TextosFr extends Textos {
   @override
   String get avisoDespidoTecnico => "La direction a mis fin à ton contrat. Tu peux chercher un autre poste.";
   @override
+  String get bandejaTecnico => "Boîte de réception";
+  @override
+  String get vestuarioTecnico => "Vestiaire";
+  @override
+  String get satisfaccionTecnico => "Satisfaction";
+  @override
+  String get relacionTecnico => "Relation avec toi";
+  @override
+  String get mensajesVaciosTecnico => "Aucun message.";
+  @override
+  String get marcarLeidoTecnico => "Marquer comme lu";
+  @override
+  String get respuestaGuardadaTecnico => "Réponse enregistrée";
+  @override
+  String get mensajeArchivoTecnico => "Message archivé";
+  @override
+  String get mensajeNuevoTecnico => "Nouveau message";
+  @override
+  String get bienvenidaTecnico => "La direction te souhaite la bienvenue.";
+  @override
+  String get cierreTraspasosTecnico => "La date limite des transferts approche. Faut-il chercher des renforts ?";
+  @override
+  String get cierreAgenciaTecnico => "La période des agents libres touche à sa fin. Faut-il chercher des renforts ?";
+  @override
+  String get pedirRefuerzoTecnico => "Demander des renforts";
+  @override
+  String get mantenerPlantillaTecnico => "Conserver l’effectif";
+  @override
+  String get quejaMinutosTecnico => "Juge son rôle dans la rotation insuffisant.";
+  @override
+  String get peleaTecnico => "Les tensions liées aux rôles et aux résultats ont provoqué une dispute.";
+  @override
+  String get criticaTecnico => "Remet en question l’approche après les mauvais résultats.";
+  @override
+  String get prensaTecnico => "La presse interroge sur la bonne série.";
+  @override
+  String get revisarMinutosTecnico => "Écouter et revoir les minutes (+ relation)";
+  @override
+  String get mantenerRolTecnico => "Maintenir le rôle (relation potentiellement dégradée)";
+  @override
+  String get mediarTecnico => "Médier entre les deux (+ relation)";
+  @override
+  String get apoyarPrimeroTecnico => "Soutenir le premier (l’autre peut se vexer)";
+  @override
+  String get escucharCriticaTecnico => "Écouter et envisager des ajustements (+ relation)";
+  @override
+  String get defenderSistemaTecnico => "Défendre le système (risque de mécontentement)";
+  @override
+  String get repartirMeritoTecnico => "Féliciter l’équipe (+ confiance)";
+  @override
+  String get asumirMeritoTecnico => "Mettre en avant ton travail (risque de confiance)";
+  @override
+  String get abrirBandejaTecnico => "Ouvrir la messagerie";
+  @override
+  String get avisoMercadoTecnico => "La direction souhaite ton avis avant la clôture du marché.";
+  @override
+  String get avisoVestuarioTecnico => "Une situation au vestiaire mérite ton attention.";
+  @override
+  String get pausarMercadoTecnico => "Prévenir avant la fermeture du marché";
+  @override
+  String get pausarGravesTecnico => "Prévenir des conflits graves";
+  @override
   String get diferenciaObjetivoEntrenador => 'Écart par rapport à l’objectif';
   @override
   String get negociarObjetivoEntrenador => 'Négocier l’objectif';

@@ -189,6 +189,68 @@ class TextosEs extends Textos {
   @override
   String get avisoDespidoTecnico => "La directiva ha decidido terminar tu contrato. Puedes buscar otro banquillo.";
   @override
+  String get bandejaTecnico => "Bandeja de entrada";
+  @override
+  String get vestuarioTecnico => "Vestuario";
+  @override
+  String get satisfaccionTecnico => "Satisfacción";
+  @override
+  String get relacionTecnico => "Relación contigo";
+  @override
+  String get mensajesVaciosTecnico => "No hay mensajes.";
+  @override
+  String get marcarLeidoTecnico => "Marcar como leído";
+  @override
+  String get respuestaGuardadaTecnico => "Respuesta guardada";
+  @override
+  String get mensajeArchivoTecnico => "Mensaje archivado";
+  @override
+  String get mensajeNuevoTecnico => "Nuevo mensaje";
+  @override
+  String get bienvenidaTecnico => "La directiva te da la bienvenida al proyecto.";
+  @override
+  String get cierreTraspasosTecnico => "Se acerca el cierre de traspasos. ¿Quieres que busquemos refuerzos?";
+  @override
+  String get cierreAgenciaTecnico => "Se acerca el cierre de la agencia libre. ¿Quieres que busquemos refuerzos?";
+  @override
+  String get pedirRefuerzoTecnico => "Solicitar refuerzos";
+  @override
+  String get mantenerPlantillaTecnico => "Mantener la plantilla";
+  @override
+  String get quejaMinutosTecnico => "Considera insuficiente su papel en la rotación.";
+  @override
+  String get peleaTecnico => "La tensión por los roles y los resultados ha provocado una discusión en el vestuario.";
+  @override
+  String get criticaTecnico => "Cuestiona el planteamiento del equipo tras los malos resultados.";
+  @override
+  String get prensaTecnico => "La prensa pregunta por la buena racha del equipo.";
+  @override
+  String get revisarMinutosTecnico => "Escuchar y revisar sus minutos (+ relación)";
+  @override
+  String get mantenerRolTecnico => "Mantener el rol (puede empeorar la relación)";
+  @override
+  String get mediarTecnico => "Mediar entre ambos (+ relación)";
+  @override
+  String get apoyarPrimeroTecnico => "Respaldar al primero (el otro puede molestarse)";
+  @override
+  String get escucharCriticaTecnico => "Escuchar y valorar ajustes (+ relación)";
+  @override
+  String get defenderSistemaTecnico => "Defender el sistema (riesgo de malestar)";
+  @override
+  String get repartirMeritoTecnico => "Dar mérito al equipo (+ confianza)";
+  @override
+  String get asumirMeritoTecnico => "Destacar tu propio trabajo (riesgo de confianza)";
+  @override
+  String get abrirBandejaTecnico => "Ver bandeja";
+  @override
+  String get avisoMercadoTecnico => "La directiva solicita tu opinión antes del cierre del mercado.";
+  @override
+  String get avisoVestuarioTecnico => "Hay una situación de vestuario que debes valorar.";
+  @override
+  String get pausarMercadoTecnico => "Avisar antes del cierre de mercado";
+  @override
+  String get pausarGravesTecnico => "Avisar de conflictos graves";
+  @override
   String get diferenciaObjetivoEntrenador => 'Diferencia respecto al objetivo';
   @override
   String get negociarObjetivoEntrenador => 'Negociar objetivo';

@@ -11,6 +11,8 @@ import '../../domain/conferencias.dart';
 import '../../domain/contratos_repository.dart';
 import '../../domain/entrenadores_repository.dart';
 import '../../domain/entrenador_usuario_repository.dart';
+import '../../domain/bandeja_entrenador_repository.dart';
+import '../modo_entrenador/bandeja_entrenador_screen.dart';
 import '../../domain/franquicia_repository.dart' show leerEquipoFranquicia;
 import '../modo_entrenador/busqueda_entrenador_screen.dart';
 import '../../domain/eventos_narrativos_repository.dart';
@@ -95,6 +97,7 @@ class _EstadoDelHub {
   final bool temporadaCompleta;
   final bool copaSembrada;
   final int ofertas;
+  final int mensajesTecnico;
   final int temporada;
 
   /// El año de verdad de esta temporada ("2030-31"). "Temporada 5" no le
@@ -137,6 +140,7 @@ class _EstadoDelHub {
     required this.temporadaCompleta,
     required this.copaSembrada,
     required this.ofertas,
+    this.mensajesTecnico = 0,
     required this.temporada,
     required this.anioTemporada,
     required this.victorias,
@@ -214,6 +218,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   Future<_EstadoDelHub> _cargarEstado() async {
     if (widget.esEntrenador) {
       _equipo = await leerEquipoFranquicia(widget.db) ?? _equipo;
+      final fecha = await fechaActualDeLaLiga(widget.db);
+      if (fecha != null) await prepararMensajesDirectiva(widget.db, fecha, fecha);
     }
     final completa = await temporadaRegularCompleta(widget.db, _equipo);
     final copaSembrada = (await leerSeriesTorneo(widget.db)).isNotEmpty;
@@ -270,6 +276,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
       temporadaCompleta: completa,
       copaSembrada: copaSembrada,
       ofertas: ofertas,
+      mensajesTecnico: widget.esEntrenador
+          ? (await leerEntrenadorUsuario(widget.db))?.bandeja.sinLeer ?? 0 : 0,
       temporada: temporada.numero,
       victorias: record?.victorias ?? 0,
       derrotas: record?.derrotas ?? 0,
@@ -765,6 +773,15 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
           titulo: widget.esEntrenador ? textos.modoEntrenadorOpcion : textos.tuFranquiciaSeccion,
           acento: acento),
       const SizedBox(height: 10),
+      if (widget.esEntrenador) ...[
+        _Fila(destino: _Destino(
+          icono: Icons.mail_outline, color: const Color(0xFFE08A1E),
+          titulo: textos.bandejaTecnico, subtitulo: textos.vestuarioTecnico,
+          insignia: estado.mensajesTecnico == 0 ? null : "${estado.mensajesTecnico}",
+          onTap: () => _abrir((context) => BandejaEntrenadorScreen(db: widget.db)),
+        )),
+        const SizedBox(height: 9),
+      ],
       _rejilla(
         _principales(estado)
             .map((d) => _Ficha(destino: d, alto: altoFicha))

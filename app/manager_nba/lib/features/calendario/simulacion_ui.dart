@@ -18,6 +18,9 @@ import '../allstar/allstar_screen.dart';
 import '../../domain/entrenadores_repository.dart';
 import '../../domain/entrenador_usuario_repository.dart';
 import '../../domain/carrera_laboral_entrenador.dart';
+import '../../domain/bandeja_entrenador.dart';
+import '../../domain/bandeja_entrenador_repository.dart';
+import '../modo_entrenador/bandeja_entrenador_screen.dart';
 import '../../domain/ofertas_laborales_repository.dart';
 import '../../domain/eventos_narrativos_repository.dart';
 import '../logros/aviso_de_logros.dart';
@@ -239,6 +242,14 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
         ? diaObjetivo
         : cursor.add(pasoDeParada);
 
+    if (modoEntrenador != null && cursor != null) {
+      final mensajes = await prepararMensajesDirectiva(db, cursor, metaParcial);
+      if (mensajes.any((m) => m.requiereRespuesta) &&
+          (await leerEntrenadorUsuario(db))?.bandeja.pausarMercado == true && context.mounted) {
+        await _avisoBandeja(context, db, mercado: true);
+        if (!context.mounted) break;
+      }
+    }
     final tramo = await simularTramo(
       db,
       equipoUsuario,
@@ -305,6 +316,8 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
       final aviso = await revisarSituacionLaboral(db);
       if (aviso != AvisoLaboral.ninguno) {
         despedido = aviso == AvisoLaboral.despedido;
+        await registrarMensajeLaboral(db, equipoUsuario, cursor, despedido
+            ? TipoMensajeTecnico.despido : TipoMensajeTecnico.ultimatum);
         if (context.mounted) {
           await showDialog<void>(context: context, builder: (context) => AlertDialog(
             title: Text(t(context).confianzaDirectivaEntrenador),
@@ -313,6 +326,12 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
           ));
         }
         break;
+      }
+      final mensaje = await revisarVestuarioTecnico(db, cursor);
+      if (mensaje?.grave == true &&
+          (await leerEntrenadorUsuario(db))?.bandeja.pausarGraves == true && context.mounted) {
+        await _avisoBandeja(context, db, mercado: false);
+        if (!context.mounted) break;
       }
     }
 
@@ -345,10 +364,14 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
     }
     if (!context.mounted) break;
     final eventoBloqueante = tramo.eventoBloqueante!;
+    if (modoEntrenador != null) {
+      ignorar = eventoBloqueante.id;
+      continue;
+    }
     final esAgenciaLibre = esFechaLimiteDeAgenciaLibre(eventoBloqueante);
-    final seguir = await _mostrarDialogoDeadline(context, eventoBloqueante, entrenador: modoEntrenador != null);
+    final seguir = await _mostrarDialogoDeadline(context, eventoBloqueante);
     if (seguir != true) {
-      if (modoEntrenador == null && context.mounted) {
+      if (context.mounted) {
         await Navigator.of(context).push(MaterialPageRoute(
           builder: (context) => esAgenciaLibre
               ? AgenciaLibreScreen(db: db, equipoUsuario: equipoUsuario)
@@ -468,9 +491,8 @@ bool esFechaLimiteDeAgenciaLibre(EventosTemporadaData evento) =>
 
 Future<bool?> _mostrarDialogoDeadline(
   BuildContext context,
-  EventosTemporadaData evento, {
-  bool entrenador = false,
-}) {
+  EventosTemporadaData evento,
+) {
   final esAgenciaLibre = esFechaLimiteDeAgenciaLibre(evento);
   return showDialog<bool>(
     context: context,
@@ -482,7 +504,7 @@ Future<bool?> _mostrarDialogoDeadline(
       content: Text(t(context).preguntaSeguirSimulando),
       actions: [
         BotonDialogoSecundario(
-          texto: entrenador ? t(context).masTarde : esAgenciaLibre
+          texto: esAgenciaLibre
               ? t(context).irAAgenciaLibre
               : t(context).irATraspasos,
           onPressed: () => Navigator.of(context).pop(false),
@@ -630,3 +652,19 @@ Future<void> _avisarCampeonDeCopa(
 String _fechaCorta(BuildContext context, DateTime f) =>
     t(context).fechaCorta(f.day, f.month);
 
+
+Future<void> _avisoBandeja(BuildContext context, AppDatabase db, {required bool mercado}) async {
+  final abrir = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+    title: Text(t(context).mensajeNuevoTecnico),
+    content: Text(mercado ? t(context).avisoMercadoTecnico : t(context).avisoVestuarioTecnico),
+    actions: [
+      BotonDialogoSecundario(texto: t(context).masTarde, onPressed: () => Navigator.of(context).pop(false)),
+      BotonDialogoPrincipal(texto: t(context).abrirBandejaTecnico, onPressed: () => Navigator.of(context).pop(true)),
+    ],
+  ));
+  if (abrir == true && context.mounted) {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (context) => BandejaEntrenadorScreen(db: db),
+    ));
+  }
+}
