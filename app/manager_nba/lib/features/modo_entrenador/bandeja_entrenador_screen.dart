@@ -87,7 +87,8 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
                       padding: const EdgeInsets.all(14),
                       itemCount: bandeja.mensajes.length + 1,
                       itemBuilder: (context, i) {
-                        if (i == 0) return Column(children: [
+                        if (i == 0) {
+                          return Column(children: [
                           SwitchListTile(
                             title: Text(textos.pausarMercadoTecnico), value: bandeja.pausarMercado,
                             onChanged: (v) async {
@@ -103,7 +104,8 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
                             },
                           ),
                           if (bandeja.mensajes.isEmpty) Text(textos.mensajesVaciosTecnico),
-                        ]);
+                          ]);
+                        }
                         final m = bandeja.mensajes[i - 1];
                         return _tarjeta(m, m.equipo == estado.equipo &&
                             m.temporada == datos.temporada && !datos.cerrados.contains(m.tipo));
