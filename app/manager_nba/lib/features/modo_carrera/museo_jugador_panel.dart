@@ -150,27 +150,30 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
     ];
     return PanelCortado(
       fondo: e.panel,
-      child: ExpansionTile(
-        title: Text(t0.logros, style: titular(e)),
-        subtitle: Text(t0.nDeTotal(metas.where((m) => m.actual >= m.objetivo).length, metas.length)),
-        childrenPadding: const EdgeInsets.all(14),
-        children: [
-          for (final m in metas) ...[
-            Row(
-              children: [
-                Icon(m.actual >= m.objetivo ? Icons.check_circle : Icons.lock_outline,
-                    color: m.actual >= m.objetivo ? e.bien : e.textoTenue),
-                const SizedBox(width: 8),
-                Expanded(child: Text(m.label)),
-                Text('${m.actual} / ${m.objetivo}'),
-              ],
-            ),
-            const SizedBox(height: 4),
-            LinearProgressIndicator(value: (m.actual / m.objetivo).clamp(0, 1).toDouble(),
-                color: m.actual >= m.objetivo ? e.bien : e.marca),
-            const SizedBox(height: 10),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          title: Text(t0.logros, style: titular(e)),
+          subtitle: Text(t0.nDeTotal(metas.where((m) => m.actual >= m.objetivo).length, metas.length)),
+          childrenPadding: const EdgeInsets.all(14),
+          children: [
+            for (final m in metas) ...[
+              Row(
+                children: [
+                  Icon(m.actual >= m.objetivo ? Icons.check_circle : Icons.lock_outline,
+                      color: m.actual >= m.objetivo ? e.bien : e.textoTenue),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(m.label)),
+                  Text('${m.actual} / ${m.objetivo}'),
+                ],
+              ),
+              const SizedBox(height: 4),
+              LinearProgressIndicator(value: (m.actual / m.objetivo).clamp(0, 1).toDouble(),
+                  color: m.actual >= m.objetivo ? e.bien : e.marca),
+              const SizedBox(height: 10),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -186,73 +189,76 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
     final expuestas = piezas.take(limite).toList();
     return PanelCortado(
       fondo: nivel == 0 ? e.panelSuave : e.panel,
-      child: ExpansionTile(
-        key: PageStorageKey(sala.name),
-        leading: Icon(_icono(sala), size: 30,
-            color: nivel == 0 ? e.textoTenue : e.marca),
-        title: Text(_nombreSala(textos, sala), style: titular(e, tamano: 20)),
-        subtitle: Text(
-          nivel == 0
-              ? '${textos.museoAbrirJugador} · ${_dinero(proximo!)}'
-              : '${textos.museoNivelJugador} $nivel / 3 · '
-                  '${expuestas.length} / ${piezas.length} ${textos.museoPiezasJugador.toLowerCase()}',
-          style: TextStyle(color: e.textoTenue),
-        ),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (sala == SalaMuseoJugador.inmortalidad)
-            Padding(padding: const EdgeInsets.only(bottom: 8),
-                child: Text(textos.museoRequisitoEstatuaJugador)),
-          if (nivel > 0) ...[
-            if (piezas.isEmpty) Text(textos.museoSinPiezasJugador),
-            for (final pieza in expuestas)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: nivel == 3 ? e.marca : e.lineaFuerte),
-                    color: e.marcador,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Icon(_icono(sala), color: e.marca, size: nivel == 3 ? 36 : 28),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(pieza.titulo, style: titular(e, tamano: 18)),
-                            Text(pieza.detalle, style: TextStyle(color: e.textoTenue)),
-                          ],
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          key: PageStorageKey(sala.name),
+          leading: Icon(_icono(sala), size: 30,
+              color: nivel == 0 ? e.textoTenue : e.marca),
+          title: Text(_nombreSala(textos, sala), style: titular(e, tamano: 20)),
+          subtitle: Text(
+            nivel == 0
+                ? '${textos.museoAbrirJugador} · ${_dinero(proximo!)}'
+                : '${textos.museoNivelJugador} $nivel / 3 · '
+                    '${expuestas.length} / ${piezas.length} ${textos.museoPiezasJugador.toLowerCase()}',
+            style: TextStyle(color: e.textoTenue),
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (sala == SalaMuseoJugador.inmortalidad)
+              Padding(padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(textos.museoRequisitoEstatuaJugador)),
+            if (nivel > 0) ...[
+              if (piezas.isEmpty) Text(textos.museoSinPiezasJugador),
+              for (final pieza in expuestas)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: nivel == 3 ? e.marca : e.lineaFuerte),
+                      color: e.marcador,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Icon(_icono(sala), color: e.marca, size: nivel == 3 ? 36 : 28),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(pieza.titulo, style: titular(e, tamano: 18)),
+                              Text(pieza.detalle, style: TextStyle(color: e.textoTenue)),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+            ],
+            if (nivel == 3 && piezas.length > expuestas.length)
+              TextButton(
+                onPressed: () => setState(() => _limites[sala] = limite + 30),
+                child: Text('${textos.museoPiezasJugador} +30'),
               ),
+            const SizedBox(height: 10),
+            if (proximo == null) Text(textos.museoCompletoJugador)
+            else ...[
+              ElevatedButton(
+                onPressed: _comprando || p.disponible < proximo
+                    ? null : () => _ampliar(sala, nivel + 1),
+                child: Text('${nivel == 0 ? textos.museoAbrirJugador : textos.museoAmpliarJugador}'
+                    ' · ${_dinero(proximo)}'),
+              ),
+              if (p.disponible < proximo)
+                Text(textos.museoFondosJugador,
+                    style: TextStyle(color: e.textoTenue)),
+            ],
           ],
-          if (nivel == 3 && piezas.length > expuestas.length)
-            TextButton(
-              onPressed: () => setState(() => _limites[sala] = limite + 30),
-              child: Text('${textos.museoPiezasJugador} +30'),
-            ),
-          const SizedBox(height: 10),
-          if (proximo == null) Text(textos.museoCompletoJugador)
-          else ...[
-            ElevatedButton(
-              onPressed: _comprando || p.disponible < proximo
-                  ? null : () => _ampliar(sala, nivel + 1),
-              child: Text('${nivel == 0 ? textos.museoAbrirJugador : textos.museoAmpliarJugador}'
-                  ' · ${_dinero(proximo)}'),
-            ),
-            if (p.disponible < proximo)
-              Text(textos.museoFondosJugador,
-                  style: TextStyle(color: e.textoTenue)),
-          ],
-        ],
+        ),
       ),
     );
   }
