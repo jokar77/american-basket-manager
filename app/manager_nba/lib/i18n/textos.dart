@@ -922,6 +922,17 @@ abstract class Textos {
   ({String titulo, String texto}) consejo(PasoTutorial paso);
 
   String get logros;
+  String get logrosModoJugador;
+  String get logrosGlobalesJugador;
+  String get logrosPorCarreraJugador;
+  String get galeriaLeyendasJugador;
+  String get carrerasCompletadasJugador;
+  String get nacionalidadesCompletadasJugador;
+  String get temporadasCompletadasJugador;
+  String get sinCarrerasJugador;
+  String get sinLeyendasJugador;
+  String get campeonatosJugador;
+  String get elegirCarreraJugador;
   String get logrosDetalle;
 
   /// El aviso al conseguir uno ([n] == 1) o varios de golpe.

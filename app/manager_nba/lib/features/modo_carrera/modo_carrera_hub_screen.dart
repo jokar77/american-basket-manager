@@ -15,6 +15,7 @@ import '../../shared/momento_dialog.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
 import '../../shared/numeros.dart';
+import 'logros_jugador_screen.dart';
 
 /// El hub del Modo Carrera: una única pantalla que cambia de contenido y de
 /// botón según la fase de la partida (juvenil, predraft, nba, retirado), en
@@ -71,6 +72,26 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
       await accion();
     } finally {
       if (mounted) setState(() => _avanzando = false);
+    }
+  }
+
+  Future<void> _abrirLogrosJugador() async {
+    final compartido = widget.registroCompartido;
+    if (compartido == null) return;
+    try {
+      final resumen = await sincronizarProgresoJugador(widget.db, compartido);
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => LogrosJugadorScreen(
+          db: compartido, carreraInicial: resumen?.id,
+        ),
+      ));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(t(context).noSePudoCargarResumen(error.toString())),
+        ));
+      }
     }
   }
 
@@ -540,6 +561,14 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                   ),
                 ],
                 const SizedBox(height: 24),
+                if (widget.registroCompartido != null) ...[
+                  TextButton.icon(
+                    onPressed: _avanzando ? null : () => _accionar(_abrirLogrosJugador),
+                    icon: const Icon(Icons.workspace_premium),
+                    label: Text(textos.logrosModoJugador),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 _LineaDeTiempo(lineaDeTiempo: _lineaDeTiempo),
               ],
             ),

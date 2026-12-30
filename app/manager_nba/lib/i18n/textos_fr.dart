@@ -1736,6 +1736,39 @@ class TextosFr extends Textos {
 
   @override
   String get logros => 'Succès';
+
+  @override
+  String get logrosModoJugador => 'Succès joueur';
+
+  @override
+  String get logrosGlobalesJugador => 'Globaux';
+
+  @override
+  String get logrosPorCarreraJugador => 'Par carrière';
+
+  @override
+  String get galeriaLeyendasJugador => 'Galerie des légendes';
+
+  @override
+  String get carrerasCompletadasJugador => 'Carrières terminées';
+
+  @override
+  String get nacionalidadesCompletadasJugador => 'Nationalités représentées';
+
+  @override
+  String get temporadasCompletadasJugador => 'Saisons terminées';
+
+  @override
+  String get sinCarrerasJugador => 'Aucune carrière de joueur.';
+
+  @override
+  String get sinLeyendasJugador => 'Prenez votre retraite pour inaugurer la galerie.';
+
+  @override
+  String get campeonatosJugador => 'Titres';
+
+  @override
+  String get elegirCarreraJugador => 'Choisir une carrière';
   @override
   String get logrosDetalle => 'Des médailles pour tes exploits dans toutes tes parties';
   @override

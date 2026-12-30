@@ -1720,6 +1720,39 @@ class TextosPt extends Textos {
 
   @override
   String get logros => 'Conquistas';
+
+  @override
+  String get logrosModoJugador => 'Conquistas de jogador';
+
+  @override
+  String get logrosGlobalesJugador => 'Globais';
+
+  @override
+  String get logrosPorCarreraJugador => 'Por carreira';
+
+  @override
+  String get galeriaLeyendasJugador => 'Galeria de lendas';
+
+  @override
+  String get carrerasCompletadasJugador => 'Carreiras concluídas';
+
+  @override
+  String get nacionalidadesCompletadasJugador => 'Nacionalidades concluídas';
+
+  @override
+  String get temporadasCompletadasJugador => 'Temporadas concluídas';
+
+  @override
+  String get sinCarrerasJugador => 'Ainda não há carreiras de jogador.';
+
+  @override
+  String get sinLeyendasJugador => 'Aposente um jogador para inaugurar a galeria.';
+
+  @override
+  String get campeonatosJugador => 'Campeonatos';
+
+  @override
+  String get elegirCarreraJugador => 'Escolher carreira';
   @override
   String get logrosDetalle => 'Medalhas pelo que você fizer em qualquer jogo salvo';
   @override

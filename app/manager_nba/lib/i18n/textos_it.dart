@@ -1723,6 +1723,39 @@ class TextosIt extends Textos {
 
   @override
   String get logros => 'Obiettivi';
+
+  @override
+  String get logrosModoJugador => 'Traguardi giocatore';
+
+  @override
+  String get logrosGlobalesJugador => 'Globali';
+
+  @override
+  String get logrosPorCarreraJugador => 'Per carriera';
+
+  @override
+  String get galeriaLeyendasJugador => 'Galleria delle leggende';
+
+  @override
+  String get carrerasCompletadasJugador => 'Carriere completate';
+
+  @override
+  String get nacionalidadesCompletadasJugador => 'Nazionalità rappresentate';
+
+  @override
+  String get temporadasCompletadasJugador => 'Stagioni completate';
+
+  @override
+  String get sinCarrerasJugador => 'Nessuna carriera giocatore.';
+
+  @override
+  String get sinLeyendasJugador => 'Fai ritirare un giocatore per inaugurare la galleria.';
+
+  @override
+  String get campeonatosJugador => 'Titoli';
+
+  @override
+  String get elegirCarreraJugador => 'Scegli carriera';
   @override
   String get logrosDetalle => 'Medaglie per ciò che ottieni in qualsiasi partita';
   @override

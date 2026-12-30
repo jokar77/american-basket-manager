@@ -19,6 +19,7 @@ import '../../main.dart' show routeObserver;
 import '../ajustes/ajustes_screen.dart';
 import '../hub/home_hub_screen.dart';
 import '../modo_carrera/crear_jugador_screen.dart';
+import '../modo_carrera/logros_jugador_screen.dart';
 import '../modo_carrera/modo_carrera_hub_screen.dart';
 import '../modo_carrera/oferta_juvenil_screen.dart';
 import '../roster/roster_config_screen.dart';
@@ -724,6 +725,15 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
         color: e.texto,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (context) => const LogrosScreen(),
+        )),
+      ),
+      const SizedBox(height: 12),
+      BotonPerfilado(
+        texto: textos.logrosModoJugador,
+        icono: Icons.workspace_premium,
+        color: colorLegibleComoTexto(colorModoCarrera, context),
+        onTap: _procesando ? null : () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (context) => LogrosJugadorScreen(db: abrirAjustes()),
         )),
       ),
       const SizedBox(height: 12),

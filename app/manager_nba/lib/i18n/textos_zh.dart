@@ -1637,6 +1637,39 @@ class TextosZh extends Textos {
 
   @override
   String get logros => '成就';
+
+  @override
+  String get logrosModoJugador => '球员成就';
+
+  @override
+  String get logrosGlobalesJugador => '全局';
+
+  @override
+  String get logrosPorCarreraJugador => '单次生涯';
+
+  @override
+  String get galeriaLeyendasJugador => '传奇名人堂';
+
+  @override
+  String get carrerasCompletadasJugador => '已完成生涯';
+
+  @override
+  String get nacionalidadesCompletadasJugador => '已完成的国籍';
+
+  @override
+  String get temporadasCompletadasJugador => '已完成赛季';
+
+  @override
+  String get sinCarrerasJugador => '暂无球员生涯。';
+
+  @override
+  String get sinLeyendasJugador => '让一名球员退役以开启传奇名人堂。';
+
+  @override
+  String get campeonatosJugador => '总冠军';
+
+  @override
+  String get elegirCarreraJugador => '选择生涯';
   @override
   String get logrosDetalle => '在任何存档中达成目标都能获得奖牌';
   @override
