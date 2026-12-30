@@ -188,6 +188,68 @@ class TextosEn extends Textos {
   @override
   String get avisoDespidoTecnico => "The board has ended your contract. You can look for another job.";
   @override
+  String get bandejaTecnico => "Inbox";
+  @override
+  String get vestuarioTecnico => "Locker room";
+  @override
+  String get satisfaccionTecnico => "Satisfaction";
+  @override
+  String get relacionTecnico => "Relationship with you";
+  @override
+  String get mensajesVaciosTecnico => "No messages.";
+  @override
+  String get marcarLeidoTecnico => "Mark as read";
+  @override
+  String get respuestaGuardadaTecnico => "Response saved";
+  @override
+  String get mensajeArchivoTecnico => "Archived message";
+  @override
+  String get mensajeNuevoTecnico => "New message";
+  @override
+  String get bienvenidaTecnico => "The board welcomes you to the project.";
+  @override
+  String get cierreTraspasosTecnico => "The trade deadline is approaching. Should we look for reinforcements?";
+  @override
+  String get cierreAgenciaTecnico => "Free agency is about to close. Should we look for reinforcements?";
+  @override
+  String get pedirRefuerzoTecnico => "Request reinforcements";
+  @override
+  String get mantenerPlantillaTecnico => "Keep the roster";
+  @override
+  String get quejaMinutosTecnico => "Feels their role in the rotation is too small.";
+  @override
+  String get peleaTecnico => "Tension over roles and results has led to an argument in the locker room.";
+  @override
+  String get criticaTecnico => "Questions the team approach after poor results.";
+  @override
+  String get prensaTecnico => "The press asks about the team’s winning run.";
+  @override
+  String get revisarMinutosTecnico => "Listen and review minutes (+ relationship)";
+  @override
+  String get mantenerRolTecnico => "Keep the role (relationship may worsen)";
+  @override
+  String get mediarTecnico => "Mediate between both (+ relationship)";
+  @override
+  String get apoyarPrimeroTecnico => "Back the first player (the other may be upset)";
+  @override
+  String get escucharCriticaTecnico => "Listen and consider adjustments (+ relationship)";
+  @override
+  String get defenderSistemaTecnico => "Defend the system (risk of discontent)";
+  @override
+  String get repartirMeritoTecnico => "Credit the team (+ trust)";
+  @override
+  String get asumirMeritoTecnico => "Highlight your own work (trust risk)";
+  @override
+  String get abrirBandejaTecnico => "Open inbox";
+  @override
+  String get avisoMercadoTecnico => "The board wants your input before the market closes.";
+  @override
+  String get avisoVestuarioTecnico => "There is a locker room situation to address.";
+  @override
+  String get pausarMercadoTecnico => "Notify before market deadlines";
+  @override
+  String get pausarGravesTecnico => "Notify about serious conflicts";
+  @override
   String get diferenciaObjetivoEntrenador => 'Difference from target';
   @override
   String get negociarObjetivoEntrenador => 'Negotiate target';

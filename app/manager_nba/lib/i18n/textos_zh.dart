@@ -195,6 +195,68 @@ class TextosZh extends Textos {
   @override
   String get avisoDespidoTecnico => "管理层已终止你的合同。你可以寻找新的执教机会。";
   @override
+  String get bandejaTecnico => "收件箱";
+  @override
+  String get vestuarioTecnico => "更衣室";
+  @override
+  String get satisfaccionTecnico => "满意度";
+  @override
+  String get relacionTecnico => "与教练关系";
+  @override
+  String get mensajesVaciosTecnico => "暂无消息。";
+  @override
+  String get marcarLeidoTecnico => "标记为已读";
+  @override
+  String get respuestaGuardadaTecnico => "回复已保存";
+  @override
+  String get mensajeArchivoTecnico => "已归档消息";
+  @override
+  String get mensajeNuevoTecnico => "新消息";
+  @override
+  String get bienvenidaTecnico => "管理层欢迎你加入球队。";
+  @override
+  String get cierreTraspasosTecnico => "交易截止日临近。是否需要寻找补强？";
+  @override
+  String get cierreAgenciaTecnico => "自由球员市场即将关闭。是否需要寻找补强？";
+  @override
+  String get pedirRefuerzoTecnico => "请求补强";
+  @override
+  String get mantenerPlantillaTecnico => "保留阵容";
+  @override
+  String get quejaMinutosTecnico => "认为自己在轮换中的角色不足。";
+  @override
+  String get peleaTecnico => "角色与战绩引发了更衣室争执。";
+  @override
+  String get criticaTecnico => "因战绩不佳而质疑球队打法。";
+  @override
+  String get prensaTecnico => "媒体询问球队的连胜表现。";
+  @override
+  String get revisarMinutosTecnico => "倾听并检查上场时间（关系提升）";
+  @override
+  String get mantenerRolTecnico => "维持角色（关系可能恶化）";
+  @override
+  String get mediarTecnico => "调解双方（关系提升）";
+  @override
+  String get apoyarPrimeroTecnico => "支持第一位球员（另一位可能不满）";
+  @override
+  String get escucharCriticaTecnico => "倾听并考虑调整（关系提升）";
+  @override
+  String get defenderSistemaTecnico => "坚持体系（可能引起不满）";
+  @override
+  String get repartirMeritoTecnico => "肯定球队（信任提升）";
+  @override
+  String get asumirMeritoTecnico => "强调个人工作（信任风险）";
+  @override
+  String get abrirBandejaTecnico => "打开收件箱";
+  @override
+  String get avisoMercadoTecnico => "管理层希望在市场关闭前听取你的意见。";
+  @override
+  String get avisoVestuarioTecnico => "更衣室出现需要处理的情况。";
+  @override
+  String get pausarMercadoTecnico => "市场截止前提醒";
+  @override
+  String get pausarGravesTecnico => "严重冲突提醒";
+  @override
   String get diferenciaObjetivoEntrenador => '与目标的差距';
   @override
   String get negociarObjetivoEntrenador => '协商目标';
