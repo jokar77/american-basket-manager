@@ -1642,6 +1642,25 @@ class TextosZh extends Textos {
   String get logrosModoJugador => '球员成就';
 
   @override
+  String get hazanasJugador => '传奇成就';
+
+  @override
+  ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana) => switch (hazana) {
+    HazanaJugador.roboDraft => (titulo: '选秀遗珠', detalle: '次轮被选中后进入名人堂。'),
+    HazanaJugador.lealtad => (titulo: '一人一城', detalle: '只效力一支球队至少10个赛季后退役。'),
+    HazanaJugador.regreso => (titulo: '回归故里', detalle: '效力其他球队后回到首个赛季的球队。'),
+    HazanaJugador.novatoCampeon => (titulo: '冠军新秀', detalle: '在首个赛季赢得总冠军。'),
+    HazanaJugador.dinastia => (titulo: '王朝', detalle: '在同一球队连续赢得三次总冠军。'),
+    HazanaJugador.tripleCorona => (titulo: '三冠王', detalle: '同一赛季赢得总冠军、MVP和总决赛MVP。'),
+    HazanaJugador.doblete => (titulo: '双冠王', detalle: '同一赛季赢得杯赛和总冠军。'),
+    HazanaJugador.renacer => (titulo: '涅槃重生', detalle: '经历严重伤病赛季后赢得总冠军或MVP。'),
+    HazanaJugador.oro => (titulo: '国家队金牌', detalle: '代表国家队获得金牌。'),
+    HazanaJugador.longevidad => (titulo: '不老传奇', detalle: '在联盟效力后年满40岁退役。'),
+    HazanaJugador.tripleDoble => (titulo: '场均三双', detalle: '至少出战50场的赛季场均得到10分、10助攻和10篮板。'),
+    HazanaJugador.tresCoronas => (titulo: '三支冠军球队', detalle: '随三支不同球队赢得总冠军。'),
+  };
+
+  @override
   String get museoJugador => '博物馆';
 
   @override

@@ -43,6 +43,7 @@ class ModoCarreraHubScreen extends StatefulWidget {
 class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   late EstadoCarrera _estado = widget.estadoInicial;
   bool _avanzando = false;
+  int _logrosNuevos = 0;
   final _rng = Random();
   late Future<List<FilaLineaDeTiempo>> _lineaDeTiempo =
       leerLineaDeTiempo(widget.db);
@@ -71,7 +72,15 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     try {
       await accion();
     } finally {
-      if (mounted) setState(() => _avanzando = false);
+      if (mounted) {
+        setState(() => _avanzando = false);
+        if (_logrosNuevos > 0) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(t(context).logroConseguido(_logrosNuevos)),
+          ));
+        }
+      }
+      _logrosNuevos = 0;
     }
   }
 
@@ -111,7 +120,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
       // No repetir el cierre deportivo si falla el registro compartido:
       // sigue guardado en la ranura y el menú volverá a intentar rescatarlo.
       try {
-        await sincronizarProgresoJugador(widget.db, compartido);
+        _logrosNuevos += await sincronizarYContarLogrosJugador(widget.db, compartido);
       } catch (error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(

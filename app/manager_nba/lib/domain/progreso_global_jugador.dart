@@ -8,15 +8,17 @@ class TemporadaMuseoJugador {
     required this.asistencias, required this.rebotes, required this.partidos,
     this.anillo = false, this.copa = false, this.mvp = false,
     this.mvpFinales = false,
+    this.lesionGrave = false,
   });
   final int numero, puntos, asistencias, rebotes, partidos;
   final String equipo;
-  final bool anillo, copa, mvp, mvpFinales;
+  final bool anillo, copa, mvp, mvpFinales, lesionGrave;
 
   Map<String, Object?> toJson() => {
     'numero': numero, 'equipo': equipo, 'puntos': puntos,
     'asistencias': asistencias, 'rebotes': rebotes, 'partidos': partidos,
     'anillo': anillo, 'copa': copa, 'mvp': mvp, 'mvpFinales': mvpFinales,
+    'lesionGrave': lesionGrave,
   };
 
   factory TemporadaMuseoJugador.fromJson(Map<String, Object?> j) =>
@@ -26,6 +28,7 @@ class TemporadaMuseoJugador {
         rebotes: j['rebotes'] as int, partidos: j['partidos'] as int,
         anillo: j['anillo'] as bool, copa: j['copa'] as bool,
         mvp: j['mvp'] as bool, mvpFinales: j['mvpFinales'] as bool,
+        lesionGrave: j['lesionGrave'] as bool? ?? false,
       );
 }
 
@@ -312,4 +315,112 @@ List<ProgresoLogroJugador> proximosLogrosJugador(
     }
   }
   return porFamilia.values.toList();
+}
+
+
+/// Hazañas de contexto: no se deducen de un total si hacen falta fechas o
+/// equipos. Las carreras antiguas sin detalle conservan sus otros logros.
+enum HazanaJugador {
+  roboDraft,
+  lealtad,
+  regreso,
+  novatoCampeon,
+  dinastia,
+  tripleCorona,
+  doblete,
+  renacer,
+  oro,
+  longevidad,
+  tripleDoble,
+  tresCoronas,
+}
+
+Set<HazanaJugador> hazanasDeJugador(ResumenJugadorGlobal r) {
+  final temporadas = r.vitrinaTemporadas.toList()
+    ..sort((a,b) => a.numero.compareTo(b.numero));
+  final resultado = <HazanaJugador>{};
+  if (r.retirado && r.hallDeLaFama && (r.puestoDraft ?? 0) > 30) {
+    resultado.add(HazanaJugador.roboDraft);
+  }
+  if (r.retirado && r.edad >= 40 && r.temporadas > 0) {
+    resultado.add(HazanaJugador.longevidad);
+  }
+  if (r.retirado && temporadas.length >= 10 &&
+      temporadas.length == r.temporadas &&
+      temporadas.first.numero == 1 && temporadas.last.numero == r.temporadas &&
+      temporadas.map((t) => t.numero).toSet().length == temporadas.length &&
+      temporadas.map((t) => t.equipo).toSet().length == 1) {
+    resultado.add(HazanaJugador.lealtad);
+  }
+  if (r.vitrinaMedallas.any((m) => m.puesto == 'oro')) {
+    resultado.add(HazanaJugador.oro);
+  }
+  if (temporadas.isEmpty) return resultado;
+  final origen = temporadas.first.equipo;
+  var salio = false;
+  var lesionPrevia = false;
+  var rachaAnillos = 0;
+  TemporadaMuseoJugador? anterior;
+  final equiposCampeones = <String>{};
+  for (final t in temporadas) {
+    if (t.equipo != origen) {
+      salio = true;
+    } else if (salio && temporadas.first.numero == 1) {
+      resultado.add(HazanaJugador.regreso);
+    }
+    if (t.anillo) {
+      equiposCampeones.add(t.equipo);
+      if (t.numero == 1) resultado.add(HazanaJugador.novatoCampeon);
+      rachaAnillos = anterior != null && anterior.anillo &&
+          anterior.numero == t.numero - 1 && anterior.equipo == t.equipo
+          ? rachaAnillos + 1 : 1;
+      if (rachaAnillos >= 3) resultado.add(HazanaJugador.dinastia);
+      if (t.mvp && t.mvpFinales) resultado.add(HazanaJugador.tripleCorona);
+      if (t.copa) resultado.add(HazanaJugador.doblete);
+    } else {
+      rachaAnillos = 0;
+    }
+    if (lesionPrevia && (t.anillo || t.mvp)) {
+      resultado.add(HazanaJugador.renacer);
+    }
+    if (t.lesionGrave) lesionPrevia = true;
+    if (t.partidos >= 50 && t.puntos >= t.partidos * 10 &&
+        t.asistencias >= t.partidos * 10 && t.rebotes >= t.partidos * 10) {
+      resultado.add(HazanaJugador.tripleDoble);
+    }
+    anterior = t;
+  }
+  if (equiposCampeones.length >= 3) resultado.add(HazanaJugador.tresCoronas);
+  return resultado;
+}
+
+const metasHazanasGlobales = [1, 5, 10];
+
+Map<HazanaJugador, int> recuentoHazanasJugador(RegistroJugadores registro) {
+  final resultado = {for (final h in HazanaJugador.values) h: 0};
+  for (final r in registro.carreras) {
+    for (final h in hazanasDeJugador(r)) {
+      resultado[h] = resultado[h]! + 1;
+    }
+  }
+  return resultado;
+}
+
+/// Las claves sirven para reconocer únicamente los desbloqueos nuevos tras
+/// el cierre de una temporada, incluidos los globales de varias carreras.
+Set<String> clavesLogrosJugador(RegistroJugadores registro, String idCarrera) {
+  final carrera = registro._porId[idCarrera];
+  final hazanas = recuentoHazanasJugador(registro);
+  return {
+    for (final p in progresoGlobalJugador(registro))
+      if (p.conseguido) p.clave,
+    if (carrera != null) ...[
+      for (final p in progresoIndividualJugador(carrera))
+        if (p.conseguido) p.clave,
+      for (final h in hazanasDeJugador(carrera)) 'jugador_hazana_carrera_${h.name}',
+    ],
+    for (final h in HazanaJugador.values)
+      for (final objetivo in metasHazanasGlobales)
+        if (hazanas[h]! >= objetivo) 'jugador_hazana_global_${h.name}_$objetivo',
+  };
 }

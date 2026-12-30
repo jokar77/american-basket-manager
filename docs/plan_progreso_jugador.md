@@ -75,3 +75,8 @@ Separación de ingresos históricos, liquidados al retiro, disponibles y gastado
 ## Museo modular (acordado con el dueño)
 
 Ocho salas comprables por separado: campeones, premios, Hall of Fame, récords, camisetas, internacional, temporadas e inmortalidad. Tres niveles por sala (1.000, 2.000 y 4.000 M$ adicionales): 8.000 M$ para inaugurar todo y 56.000 M$ para completar. El nivel 1 exhibe tres piezas, el 2 diez y el 3 toda la colección paginada. Compra previa del museo monolítico se conserva como ocho niveles iniciales. Se guardan los detalles auténticos de temporadas, equipos, anillos, copas, MVP, MVP de Finales, medallas y dorsal último en el JSON existente; no hay otra migración. Fotos antiguas sin detalle conservan sus totales; no se inventan piezas. Estatuas con Hall of Fame y 5 anillos, 3 MVP o 30.000 puntos (requisitos provisionales). Acceso desde Logros de jugador > Museo. Los logros del museo muestran apertura de salas, nivel completo, anillos y estatuas. La galería sigue siendo gratuita. Sin ventajas deportivas. Caché provisional v25; reconciliar al integrar.
+
+
+## Hazañas y avisos
+
+12 logros de contexto (robo del draft, lealtad, regreso, novato campeón, dinastía, triple corona, doblete, renacer, oro nacional, longevidad, triple doble, tres equipos campeones), con objetivos globales de 1, 5 y 10 personajes distintos. La lesión grave se conserva en las fotos de temporadas ya cerradas. Las fotos antiguas sin historia no inventan hazañas. Una sección expandible en los logros individuales/globales enseña condiciones, peldaños y barras. Los avisos agrupan los desbloqueos estadísticos y contextuales nuevos de cada tanda; se comparan las claves antes y después de guardar en una transacción compartida. Sin nueva migración; caché provisional v26.
