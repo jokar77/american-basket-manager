@@ -251,6 +251,52 @@ class TextosEs extends Textos {
   @override
   String get pausarGravesTecnico => "Avisar de conflictos graves";
   @override
+  String get directorDeportivoTecnico => "Dirección deportiva";
+  @override
+  String get peticionesTecnico => "Peticiones";
+  @override
+  String get solicitudFichajeTecnico => "Solicitar fichaje";
+  @override
+  String get solicitudPuestoTecnico => "Refuerzo por posición";
+  @override
+  String get solicitudSalidaTecnico => "Sugerir salida";
+  @override
+  String get solicitudRenovarTecnico => "Solicitar renovación";
+  @override
+  String get solicitudImprescindibleTecnico => "Marcar imprescindible";
+  @override
+  String get solicitudDraftTecnico => "Prioridad para el draft";
+  @override
+  String get buscarJugadorTecnico => "Buscar jugador";
+  @override
+  String get enviarPeticionTecnico => "Enviar petición";
+  @override
+  String get confirmarPeticionTecnico => "La directiva estudiará la petición y podrá cerrar una operación si es viable.";
+  @override
+  String get peticionRealizadaTecnico => "Operación realizada";
+  @override
+  String get peticionPrioridadTecnico => "Prioridad aceptada";
+  @override
+  String get peticionPresupuestoTecnico => "No hay presupuesto suficiente";
+  @override
+  String get peticionAcuerdoTecnico => "No hay un acuerdo viable";
+  @override
+  String get peticionNoPrioridadTecnico => "No es una prioridad de la directiva";
+  @override
+  String get peticionMercadoCerradoTecnico => "El mercado está cerrado";
+  @override
+  String get peticionPlantillaTecnico => "La plantilla está completa";
+  @override
+  String get peticionJugadorTecnico => "El jugador no está disponible para esta operación";
+  @override
+  String get peticionProtegidoTecnico => "La directiva acordó conservar al jugador";
+  @override
+  String get peticionPendienteTecnico => "Pendiente de respuesta";
+  @override
+  String get sinPeticionesTecnico => "Aún no has enviado peticiones.";
+  @override
+  String get peticionNoAprobadaTecnico => "La directiva no ha aprobado tu petición.";
+  @override
   String get diferenciaObjetivoEntrenador => 'Diferencia respecto al objetivo';
   @override
   String get negociarObjetivoEntrenador => 'Negociar objetivo';

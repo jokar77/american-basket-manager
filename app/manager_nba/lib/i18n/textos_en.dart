@@ -250,6 +250,52 @@ class TextosEn extends Textos {
   @override
   String get pausarGravesTecnico => "Notify about serious conflicts";
   @override
+  String get directorDeportivoTecnico => "Front office";
+  @override
+  String get peticionesTecnico => "Requests";
+  @override
+  String get solicitudFichajeTecnico => "Request a player";
+  @override
+  String get solicitudPuestoTecnico => "Reinforce a position";
+  @override
+  String get solicitudSalidaTecnico => "Suggest a departure";
+  @override
+  String get solicitudRenovarTecnico => "Request renewal";
+  @override
+  String get solicitudImprescindibleTecnico => "Mark as essential";
+  @override
+  String get solicitudDraftTecnico => "Draft priority";
+  @override
+  String get buscarJugadorTecnico => "Search players";
+  @override
+  String get enviarPeticionTecnico => "Send request";
+  @override
+  String get confirmarPeticionTecnico => "The front office will review your request and may complete a deal if viable.";
+  @override
+  String get peticionRealizadaTecnico => "Deal completed";
+  @override
+  String get peticionPrioridadTecnico => "Priority accepted";
+  @override
+  String get peticionPresupuestoTecnico => "Insufficient budget";
+  @override
+  String get peticionAcuerdoTecnico => "No viable deal";
+  @override
+  String get peticionNoPrioridadTecnico => "Not a front-office priority";
+  @override
+  String get peticionMercadoCerradoTecnico => "The market is closed";
+  @override
+  String get peticionPlantillaTecnico => "The roster is full";
+  @override
+  String get peticionJugadorTecnico => "Player unavailable for this deal";
+  @override
+  String get peticionProtegidoTecnico => "The front office agreed to retain the player";
+  @override
+  String get peticionPendienteTecnico => "Awaiting response";
+  @override
+  String get sinPeticionesTecnico => "No requests yet.";
+  @override
+  String get peticionNoAprobadaTecnico => "The front office has declined your request.";
+  @override
   String get diferenciaObjetivoEntrenador => 'Difference from target';
   @override
   String get negociarObjetivoEntrenador => 'Negotiate target';

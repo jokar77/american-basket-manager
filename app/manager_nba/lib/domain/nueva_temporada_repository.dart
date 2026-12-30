@@ -11,6 +11,7 @@ import 'contratos_repository.dart';
 import 'dorsales_repository.dart';
 import 'entrenadores_repository.dart';
 import 'entrenador_usuario_repository.dart';
+import 'peticiones_entrenador_repository.dart' show jugadoresImprescindibles;
 import 'leyendas.dart';
 import 'draft_repository.dart';
 import 'equipos_especiales.dart';
@@ -348,7 +349,9 @@ Future<ResumenPretemporada> _finalizarPretemporada(
   // roto por un traspaso hecho sobre una foto vieja.
   final usuarioEntrenador = await leerEntrenadorUsuario(db);
   final traspasosDeLaLiga = await ejecutarTraspasosDeLaCpu(db,
-      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '', random: rng);
+      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '',
+      protegidos: jugadoresImprescindibles(usuarioEntrenador, equipoUsuario, cierre.temporadaCerrada),
+      random: rng);
 
   // Las ofertas de la temporada pasada ya no valen.
   await borrarOfertas(db);

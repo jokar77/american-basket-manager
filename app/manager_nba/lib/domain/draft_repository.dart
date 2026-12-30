@@ -5,6 +5,8 @@ import 'package:drift/drift.dart';
 import '../data/database/app_database.dart';
 import 'curva_estadisticas.dart';
 import 'equipos_especiales.dart';
+import 'entrenador_usuario_repository.dart';
+import 'peticiones_entrenador.dart';
 import 'franquicia_repository.dart' show leerEquipoFranquicia;
 import 'picks_repository.dart';
 import 'posiciones.dart';
@@ -486,11 +488,19 @@ Future<RookieElegido?> elegirPorLaCpu(AppDatabase db) async {
       if (plantilla.where((j) => juegaComodoDe(j, puesto)).length < 2) puesto,
   };
 
+  final tecnico = await leerEntrenadorUsuario(db);
+  final temporada = tecnico?.equipo == equipo ? await db.select(db.temporada).getSingleOrNull() : null;
+  final puestoPreferido = tecnico?.equipo == equipo
+      ? tecnico?.peticiones.where((p) => p.tipo == TipoPeticionTecnica.draft &&
+          p.estado == EstadoPeticionTecnica.aceptada && p.equipo == equipo &&
+          p.temporada == temporada?.numero).firstOrNull?.objetivo : null;
+
   double valor(Jugador j) {
     final base = j.potencial * 0.6 + j.media * 0.4;
     final cubreHueco = puestosCortos.contains(j.posicion) ||
         puestosCortos.contains(j.posicionSecundaria);
-    return cubreHueco ? base + 6 : base;
+    final preferencia = puestoPreferido != null && juegaComodoDe(j, puestoPreferido) ? 4 : 0;
+    return base + (cubreHueco ? 6 : 0) + preferencia;
   }
 
   final elegido = disponibles.reduce((a, b) => valor(a) >= valor(b) ? a : b);

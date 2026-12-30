@@ -11,6 +11,7 @@ import '../../domain/nueva_temporada_repository.dart';
 import '../../domain/partida_entrenador.dart';
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
+import 'direccion_deportiva_screen.dart';
 
 class BandejaEntrenadorScreen extends StatefulWidget {
   final AppDatabase db;
@@ -56,6 +57,13 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
         await responderMensajeTecnico(widget.db, m.id, opcion);
       }
       if (mounted) setState(() => _datos = _cargar());
+      if (mounted && opcion == 0 && (m.tipo == TipoMensajeTecnico.traspasos ||
+          m.tipo == TipoMensajeTecnico.agenciaLibre)) {
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (context) => DireccionDeportivaScreen(db: widget.db),
+        ));
+        if (mounted) setState(() => _datos = _cargar());
+      }
     } finally {
       if (mounted) setState(() => _guardando = false);
     }
@@ -164,6 +172,8 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
       TipoMensajeTecnico.prensa => textos.prensaTecnico,
       TipoMensajeTecnico.ultimatum => textos.avisoUltimatumTecnico,
       TipoMensajeTecnico.despido => textos.avisoDespidoTecnico,
+      TipoMensajeTecnico.peticionAceptada => textos.peticionPrioridadTecnico,
+      TipoMensajeTecnico.peticionRechazada => textos.peticionNoAprobadaTecnico,
     };
     final opciones = switch (m.tipo) {
       TipoMensajeTecnico.traspasos || TipoMensajeTecnico.agenciaLibre =>
@@ -192,6 +202,15 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
             if (m.nombres.isNotEmpty)
               Text(m.nombres.join(' · '), style: titular(estilo, tamano: 17)),
             Text(contenido),
+            if (m.tipo == TipoMensajeTecnico.peticionAceptada || m.tipo == TipoMensajeTecnico.peticionRechazada)
+              TextButton(onPressed: () async {
+                await leerMensajeTecnico(widget.db, m.id);
+                if (!context.mounted) return;
+                await Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (context) => DireccionDeportivaScreen(db: widget.db),
+                ));
+                if (mounted) setState(() => _datos = _cargar());
+              }, child: Text(textos.directorDeportivoTecnico)),
             if (m.respuesta != null && opciones.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),

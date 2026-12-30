@@ -2,7 +2,7 @@ import 'dart:math';
 
 enum TipoMensajeTecnico {
   bienvenida, traspasos, agenciaLibre, minutos, pelea, critica, prensa,
-  ultimatum, despido,
+  ultimatum, despido, peticionAceptada, peticionRechazada,
 }
 
 class MensajeTecnico {

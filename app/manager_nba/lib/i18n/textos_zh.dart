@@ -257,6 +257,52 @@ class TextosZh extends Textos {
   @override
   String get pausarGravesTecnico => "严重冲突提醒";
   @override
+  String get directorDeportivoTecnico => "球队管理层";
+  @override
+  String get peticionesTecnico => "请求";
+  @override
+  String get solicitudFichajeTecnico => "请求签约球员";
+  @override
+  String get solicitudPuestoTecnico => "指定位置补强";
+  @override
+  String get solicitudSalidaTecnico => "建议送走球员";
+  @override
+  String get solicitudRenovarTecnico => "请求续约";
+  @override
+  String get solicitudImprescindibleTecnico => "标记核心球员";
+  @override
+  String get solicitudDraftTecnico => "选秀优先位置";
+  @override
+  String get buscarJugadorTecnico => "搜索球员";
+  @override
+  String get enviarPeticionTecnico => "发送请求";
+  @override
+  String get confirmarPeticionTecnico => "管理层将评估请求，并在可行时完成交易。";
+  @override
+  String get peticionRealizadaTecnico => "交易已完成";
+  @override
+  String get peticionPrioridadTecnico => "已接受优先要求";
+  @override
+  String get peticionPresupuestoTecnico => "预算不足";
+  @override
+  String get peticionAcuerdoTecnico => "没有可行交易";
+  @override
+  String get peticionNoPrioridadTecnico => "并非管理层优先事项";
+  @override
+  String get peticionMercadoCerradoTecnico => "市场已关闭";
+  @override
+  String get peticionPlantillaTecnico => "阵容已满";
+  @override
+  String get peticionJugadorTecnico => "该球员无法参与此交易";
+  @override
+  String get peticionProtegidoTecnico => "管理层已同意保留球员";
+  @override
+  String get peticionPendienteTecnico => "等待回复";
+  @override
+  String get sinPeticionesTecnico => "尚未发送请求。";
+  @override
+  String get peticionNoAprobadaTecnico => "管理层未批准你的请求。";
+  @override
   String get diferenciaObjetivoEntrenador => '与目标的差距';
   @override
   String get negociarObjetivoEntrenador => '协商目标';
