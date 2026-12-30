@@ -89,6 +89,7 @@ flutter:
     - assets/data/hof_players_simple.json
     - assets/data/legado_real_scoring.json
     - assets/data/camisetas_futuras.json
+    - assets/images/museo_leyendas.jpg
 
     # Los 386 logos de patrocinadores, uno por marca del catálogo (ver
     # lib/domain/patrocinadores.dart). Se declara la carpeta entera y no

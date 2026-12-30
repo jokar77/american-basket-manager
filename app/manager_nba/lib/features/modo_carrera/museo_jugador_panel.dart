@@ -82,6 +82,15 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/museo_leyendas.jpg',
+                    width: double.infinity, height: 150, fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 PanelCortado(
                   fondo: e.panel,
                   child: Padding(
