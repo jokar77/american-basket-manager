@@ -6,6 +6,7 @@ import '../../domain/progreso_global_jugador_repository.dart';
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 import '../../shared/numeros.dart';
+import 'museo_jugador_panel.dart';
 
 class LogrosJugadorScreen extends StatefulWidget {
   const LogrosJugadorScreen({super.key, required this.db, this.carreraInicial});
@@ -25,7 +26,7 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
     final textos = t(context);
     final e = Estilo.de(context);
     return DefaultTabController(
-      length: 3,
+      length: 4,
       initialIndex: widget.carreraInicial == null ? 0 : 1,
       child: Scaffold(
         backgroundColor: e.fondo,
@@ -49,6 +50,7 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
                     Tab(text: textos.logrosGlobalesJugador),
                     Tab(text: textos.logrosPorCarreraJugador),
                     Tab(text: textos.galeriaLeyendasJugador),
+                    Tab(text: textos.museoJugador),
                   ],
                 ),
                 Expanded(
@@ -57,6 +59,7 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
                       _listaLogros(context, progresoGlobalJugador(registro)),
                       _porCarrera(context, registro),
                       _galeria(context, registro),
+                      MuseoJugadorPanel(db: widget.db, registro: registro),
                     ],
                   ),
                 ),

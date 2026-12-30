@@ -923,6 +923,26 @@ abstract class Textos {
 
   String get logros;
   String get logrosModoJugador;
+  String get museoJugador;
+  String get museoSaldoJugador;
+  String get museoSalasJugador;
+  String get museoNivelJugador;
+  String get museoAbrirJugador;
+  String get museoAmpliarJugador;
+  String get museoCompletoJugador;
+  String get museoSinPiezasJugador;
+  String get museoFondosJugador;
+  String get museoPiezasJugador;
+  String get museoCampeonesJugador;
+  String get museoPremiosJugador;
+  String get museoFamaJugador;
+  String get museoRecordsJugador;
+  String get museoCamisetasJugador;
+  String get museoInternacionalJugador;
+  String get museoTemporadasJugador;
+  String get museoInmortalidadJugador;
+  String get museoRequisitoEstatuaJugador;
+  String get museoCopaJugador;
   String get logrosGlobalesJugador;
   String get logrosPorCarreraJugador;
   String get galeriaLeyendasJugador;

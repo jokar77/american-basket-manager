@@ -1728,6 +1728,66 @@ class TextosIt extends Textos {
   String get logrosModoJugador => 'Traguardi giocatore';
 
   @override
+  String get museoJugador => 'Museo';
+
+  @override
+  String get museoSaldoJugador => 'Saldo disponibile';
+
+  @override
+  String get museoSalasJugador => 'Sale aperte';
+
+  @override
+  String get museoNivelJugador => 'Livello';
+
+  @override
+  String get museoAbrirJugador => 'Inaugura';
+
+  @override
+  String get museoAmpliarJugador => 'Amplia';
+
+  @override
+  String get museoCompletoJugador => 'Livello massimo';
+
+  @override
+  String get museoSinPiezasJugador => 'Non ci sono ancora pezzi da esporre.';
+
+  @override
+  String get museoFondosJugador => 'Saldo insufficiente';
+
+  @override
+  String get museoPiezasJugador => 'Pezzi esposti';
+
+  @override
+  String get museoCampeonesJugador => 'Sala dei campioni';
+
+  @override
+  String get museoPremiosJugador => 'Premi individuali';
+
+  @override
+  String get museoFamaJugador => 'Hall of Fame';
+
+  @override
+  String get museoRecordsJugador => 'Sala dei record';
+
+  @override
+  String get museoCamisetasJugador => 'Maglie leggendarie';
+
+  @override
+  String get museoInternacionalJugador => 'Sala internazionale';
+
+  @override
+  String get museoTemporadasJugador => 'Grandi stagioni';
+
+  @override
+  String get museoInmortalidadJugador => 'Sala degli immortali';
+
+  @override
+  String get museoRequisitoEstatuaJugador => 'Hall of Fame e 5 titoli, 3 MVP o 30.000 punti.';
+
+  @override
+  String get museoCopaJugador => 'Coppa';
+
+  @override
   String get logrosGlobalesJugador => 'Globali';
 
   @override
