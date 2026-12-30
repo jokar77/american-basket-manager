@@ -41,6 +41,7 @@ void main() {
     );
     await db.into(db.partidaCarrera).insert(
       PartidaCarreraCompanion.insert(
+        id: const Value(0),
         apellido: 'Prueba',
         dorsal: 7,
         posicion: 'PG',
