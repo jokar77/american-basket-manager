@@ -1,0 +1,52 @@
+# Modo Jugador: progresión entre carreras (diciembre de 2026)
+
+Propuesta acordada con el dueño. El ciclo actual (simular 1, 2 o 3 años,
+decisiones rápidas, retiro) permanece. No hay un modo Retos aparte: los
+retos son logros. El techo sigue oculto.
+
+## Entregas
+
+1. Base de estadísticas y catálogo de metas individuales/globales. Una
+   foto por carrera, no sumar al volver a abrir. Una carrera nueva debe tener
+   una identidad única, aunque reutilice la misma ranura/nombre. Puntos,
+   asistencias, rebotes, anillos, MVP, All-Star y salarios ya cobrados se
+   leen de los historiales existentes; las carreras y nacionalidades se
+   cuentan al retirarse. Guardar la foto cada temporada cerrada, incluso las
+   simuladas sin diálogo, y al retiro; rescatar las ranuras existentes al
+   abrir o antes de borrar. Borrar una ranura no borra el historial global.
+2. Persistencia SQLite en el registro compartido; migración aditiva y
+   coordenada con las ramas de Entrenador. Identificador persistente de la
+   partida en su base propia. Transacciones, recuperación tras reabrir,
+   pruebas de borrado/reutilización de ranura y no duplicación.
+3. Pantalla de logros con filtros individuales/globales, barras, cada
+   peldaño desbloqueado y siguiente hito; siete idiomas. Logros de contexto
+   (segunda ronda y Hall of Fame, lealtad, retiro a los 40, volver a
+   franquicia de origen, remontar lesiones, etc.).
+4. Galería de Leyendas de las carreras retiradas, récords y temporadas
+   extraordinarias. Comparar por categorías y no solo por una puntuación.
+5. Equipo personal durante carrera: recuperación, entrenamiento,
+   representación y longevidad, con costes significativos y efectos
+   moderados. No superar potencial oculto ni alterar dificultad de base.
+6. Patrimonio común: ganancias históricas, disponible y gasto separados.
+   Compras de legado para muchas carreras (precios iniciales orientativos:
+   academia 3.000 M$, centro 5.000 M$, museo 8.000 M$, ciudad 15.000 M$).
+   Calibrar según distribución observada de salarios; no dar ventajas
+   dominantes ni completar todo en una sola carrera. Las rutas alternativas
+   no deben convertir las carreras siguientes en superestrellas garantizadas.
+7. Decisiones y eventos que enlazan años sin más ventanas de interrupción.
+8. Calibración, migraciones, 7 idiomas, pruebas móviles y compilación web.
+
+## Estado de esta rama
+
+Base en `progreso_global_jugador.dart` y adaptador de lectura en
+`progreso_global_jugador_repository.dart`. Incluye los escalones de
+50.000–1.000.000 puntos, 10–250 anillos y 1.000–50.000 millones de
+dólares entre carreras, entre otros. Cada escalón tiene una clave estable
+y conserva su propia barra. El modelo puede serializarse y volver a
+cargarse sin sumar dos veces el mismo personaje.
+
+Esta primera entrega es solo dominio y pruebas; no se conecta aún al ciclo
+de partida ni escribe en la base. La persistencia requiere coordinar el
+esquema y los puntos de guardado con PR #13, #14 y #16; no se debe
+improvisar una migración ni tocar la versión de caché hasta la integración
+jugable. No se toca main.
