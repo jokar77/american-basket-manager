@@ -12,6 +12,7 @@ import '../../domain/entrenadores_repository.dart';
 import '../../domain/entrenador_usuario_repository.dart';
 import '../../domain/modo_entrenador_repository.dart';
 import '../../domain/partida_entrenador.dart';
+import '../../domain/verano_repository.dart';
 import '../../domain/equipos_info.dart';
 import '../../domain/franquicia_repository.dart';
 import '../../domain/legado_historico_repository.dart';
@@ -362,7 +363,8 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     EstadoEntrenadorUsuario estado,
   ) async {
     var actual = estado;
-    if (actual.equipo == null) {
+    if (actual.equipo == null && await leerVeranoPendiente(db) == null) {
+      if (!mounted) return;
       final contratado = await Navigator.of(context).push<EstadoEntrenadorUsuario>(
         MaterialPageRoute(
           builder: (context) => BusquedaEntrenadorScreen(db: db, estado: actual),
@@ -371,10 +373,12 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
       if (!mounted || contratado == null) return;
       actual = contratado;
     }
+    final equipo = actual.equipo ?? await leerEquipoFranquicia(db);
+    if (!mounted || equipo == null) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       settings: const RouteSettings(name: RutasPrincipales.hub),
       builder: (context) => HomeHubScreen(
-        db: db, equipo: actual.equipo!, esEntrenador: true,
+        db: db, equipo: equipo, esEntrenador: true,
       ),
     ));
   }

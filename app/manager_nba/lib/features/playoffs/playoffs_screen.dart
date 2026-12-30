@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logros/aviso_de_logros.dart';
 import '../../data/database/app_database.dart';
+import '../../domain/entrenador_usuario_repository.dart';
+import '../../shared/navegacion.dart' show volverAlMenuPrincipal;
 import '../../domain/equipos_info.dart';
 import '../../i18n/textos.dart';
 import '../../shared/momento_dialog.dart';
@@ -122,6 +124,12 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
     if (!mounted) return;
     if (!hecho) {
       setState(() => _procesando = false);
+      return;
+    }
+    final usuario = await leerEntrenadorUsuario(widget.db);
+    if (!mounted) return;
+    if (usuario != null) {
+      volverAlMenuPrincipal(context);
       return;
     }
     // El bracket del año que viene todavía no existe: se siembra al acabar

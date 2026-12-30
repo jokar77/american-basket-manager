@@ -189,8 +189,16 @@ Future<CierreDeTemporada> _cerrarTemporada(
   final temporada = await leerTemporada(db);
   final ordenDeDraft = await _ordenDeDraft(db);
   final record = await recordDeEstaTemporada(db, equipoUsuario);
-  await premiarTemporadaEntrenador(db,
-      temporada: temporada.numero, victorias: record.victorias);
+  final usuarioEntrenador = await leerEntrenadorUsuario(db);
+  if (usuarioEntrenador != null) {
+    final titulo = await (db.select(db.historialCampeones)
+          ..where((c) => c.temporada.equals(temporada.numero) &
+              c.equipo.equals(equipoUsuario) & c.tipo.equals('nba')))
+        .getSingleOrNull();
+    await premiarTemporadaEntrenador(db,
+        temporada: temporada.numero, victorias: record.victorias,
+        titulo: titulo != null);
+  }
 
   // El verano entero se limpia AQUÍ, al cerrar, y no al rematar la
   // pretemporada: la pantalla donde eliges los patrocinadores del año nuevo
@@ -248,7 +256,7 @@ Future<CierreDeTemporada> _cerrarTemporada(
   // decidas tú en la pantalla de renovaciones.
   await descontarAnioDeContrato(db);
   await resolverVencimientosDeLaCpu(db,
-      equipoUsuario: equipoUsuario, random: rng);
+      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '', random: rng);
 
   await iniciarDraft(
     db,
@@ -338,8 +346,9 @@ Future<ResumenPretemporada> _finalizarPretemporada(
   // entre ellos antes de que arranque el año. Va después del draft y de la
   // agencia libre, con las plantillas ya cerradas, para que nadie se quede
   // roto por un traspaso hecho sobre una foto vieja.
-  final traspasosDeLaLiga =
-      await ejecutarTraspasosDeLaCpu(db, equipoUsuario: equipoUsuario, random: rng);
+  final usuarioEntrenador = await leerEntrenadorUsuario(db);
+  final traspasosDeLaLiga = await ejecutarTraspasosDeLaCpu(db,
+      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '', random: rng);
 
   // Las ofertas de la temporada pasada ya no valen.
   await borrarOfertas(db);
@@ -464,8 +473,9 @@ Future<void> _cerrarVentanaDeAgenciaLibre(
   int? claseDelDraft,
   Random? random,
 }) async {
+  final usuarioEntrenador = await leerEntrenadorUsuario(db);
   await completarPlantillasDeLaCpu(db,
-      equipoUsuario: equipoUsuario,
+      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '',
       claseDelDraft: claseDelDraft,
       random: random);
 

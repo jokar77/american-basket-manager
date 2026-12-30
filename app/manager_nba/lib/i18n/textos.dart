@@ -198,6 +198,17 @@ abstract class Textos {
   String get avanzarSemanaEntrenador;
   String get sinVacantesEntrenador;
   String get perfilEntrenadorUsuario;
+  String get ofertasVeranoEntrenador;
+  String get continuidadEntrenador;
+  String get buscarOtroBanquillo;
+  String get prestigioEntrenador;
+  String get confianzaDirectivaEntrenador;
+  String get avisoUltimatumTecnico;
+  String get avisoDespidoTecnico;
+  String get diferenciaObjetivoEntrenador;
+  String get negociarObjetivoEntrenador;
+  String get margenObjetivoEntrenador;
+  String get objetivoPropuestoEntrenador;
   String get afinidadHistorica;
   String get filosofiaHistorica;
   String get filosofiaFlexible;

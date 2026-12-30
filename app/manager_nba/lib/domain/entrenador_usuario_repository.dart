@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../data/database/app_database.dart';
 import 'habilidades_entrenador.dart';
+import 'carrera_laboral_entrenador.dart';
 import 'partida_entrenador.dart';
 
 Future<EstadoEntrenadorUsuario?> leerEntrenadorUsuario(AppDatabase db) async {
@@ -58,6 +59,7 @@ Future<void> premiarTemporadaEntrenador(
   AppDatabase db, {
   required int temporada,
   required int victorias,
+  bool titulo = false,
 }) =>
     db.transaction(() async {
       final estado = await leerEntrenadorUsuario(db);
@@ -69,9 +71,22 @@ Future<void> premiarTemporadaEntrenador(
         objetivoCumplido: victorias >= estado.objetivoVictorias,
         objetivoSuperado: victorias >= estado.objetivoVictorias + 8,
       );
+      final evaluacion = evaluarTemporadaTecnico(
+        prestigio: estado.prestigio,
+        confianza: estado.confianza,
+        objetivo: estado.objetivoVictorias,
+        victorias: victorias,
+        plazoCumplido: temporada >= estado.temporadaLimiteObjetivo,
+        titulo: titulo,
+      );
       await guardarEntrenadorUsuario(
         db,
         estado.copyWith(
+          prestigio: evaluacion.prestigio,
+          confianza: evaluacion.confianza,
+          diferenciaObjetivo: evaluacion.diferencia,
+          victoriasUltimoAnio: victorias,
+          bonusObjetivo: 0,
           puntosDisponibles: estado.puntosDisponibles + puntos,
           ultimaTemporadaPremiada: temporada,
         ),

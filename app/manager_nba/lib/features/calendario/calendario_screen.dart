@@ -9,6 +9,8 @@ import '../../shared/estilo.dart';
 
 import '../../data/calendario/generador_calendario.dart';
 import '../../data/database/app_database.dart';
+import '../../domain/entrenador_usuario_repository.dart';
+import '../../shared/navegacion.dart' show volverAlMenuPrincipal;
 import '../../domain/calendario_repository.dart';
 import '../../domain/equipos_info.dart';
 import '../../domain/fin_temporada_repository.dart';
@@ -227,6 +229,12 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
     if (!mounted) return;
 
     if (hecho) {
+      final usuario = await leerEntrenadorUsuario(widget.db);
+      if (!mounted) return;
+      if (usuario != null) {
+        volverAlMenuPrincipal(context);
+        return;
+      }
       _campeonPlayoffsYaVisto = false;
       await _recargarDatos(scrollearAlActual: true);
       if (!mounted) return;
@@ -277,6 +285,11 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
       }
     });
 
+    if (!mounted) return;
+    if (resultado.despedido) {
+      volverAlMenuPrincipal(context);
+      return;
+    }
     await _recargarDatos();
     if (!mounted) return;
     setState(() => _simulando = false);

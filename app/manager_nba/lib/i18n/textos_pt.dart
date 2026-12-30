@@ -175,6 +175,28 @@ class TextosPt extends Textos {
   @override
   String get perfilEntrenadorUsuario => 'O meu perfil';
   @override
+  String get ofertasVeranoEntrenador => 'Ofertas de verão';
+  @override
+  String get continuidadEntrenador => 'Continuar na equipa';
+  @override
+  String get buscarOtroBanquillo => 'Procurar outro clube';
+  @override
+  String get prestigioEntrenador => 'Prestígio';
+  @override
+  String get confianzaDirectivaEntrenador => 'Confiança da direção';
+  @override
+  String get avisoUltimatumTecnico => "A direção exige melhores resultados. Tens tempo para reagir.";
+  @override
+  String get avisoDespidoTecnico => "A direção terminou o teu contrato. Podes procurar outro clube.";
+  @override
+  String get diferenciaObjetivoEntrenador => 'Diferença para o objetivo';
+  @override
+  String get negociarObjetivoEntrenador => 'Negociar objetivo';
+  @override
+  String get margenObjetivoEntrenador => 'Margem salarial adicional';
+  @override
+  String get objetivoPropuestoEntrenador => 'Objetivo proposto';
+  @override
   String get afinidadHistorica => 'Afinidade histórica';
   @override
   String get filosofiaHistorica => 'Filosofia histórica';

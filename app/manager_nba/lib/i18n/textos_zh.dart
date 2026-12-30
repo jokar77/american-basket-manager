@@ -181,6 +181,28 @@ class TextosZh extends Textos {
   @override
   String get perfilEntrenadorUsuario => '我的资料';
   @override
+  String get ofertasVeranoEntrenador => '夏季执教邀约';
+  @override
+  String get continuidadEntrenador => '留在目前球队';
+  @override
+  String get buscarOtroBanquillo => '寻找其他执教机会';
+  @override
+  String get prestigioEntrenador => '声望';
+  @override
+  String get confianzaDirectivaEntrenador => '管理层信任';
+  @override
+  String get avisoUltimatumTecnico => "管理层要求改善战绩。你还有时间作出调整。";
+  @override
+  String get avisoDespidoTecnico => "管理层已终止你的合同。你可以寻找新的执教机会。";
+  @override
+  String get diferenciaObjetivoEntrenador => '与目标的差距';
+  @override
+  String get negociarObjetivoEntrenador => '协商目标';
+  @override
+  String get margenObjetivoEntrenador => '额外薪资空间';
+  @override
+  String get objetivoPropuestoEntrenador => '建议目标';
+  @override
   String get afinidadHistorica => '历史风格契合度';
   @override
   String get filosofiaHistorica => '球队历史理念';

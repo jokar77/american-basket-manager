@@ -16,6 +16,9 @@ import '../../domain/tipo_premio.dart';
 import '../../shared/campeon_dialog.dart';
 import '../allstar/allstar_screen.dart';
 import '../../domain/entrenadores_repository.dart';
+import '../../domain/entrenador_usuario_repository.dart';
+import '../../domain/carrera_laboral_entrenador.dart';
+import '../../domain/ofertas_laborales_repository.dart';
 import '../../domain/eventos_narrativos_repository.dart';
 import '../logros/aviso_de_logros.dart';
 import '../mercado/agencia_libre_screen.dart';
@@ -45,11 +48,13 @@ class ResultadoLoteSimulado {
   final List<PartidoSimuladoInfo> partidos;
   final List<LesionActivaInfo> lesionesActivas;
   final bool temporadaTerminada;
+  final bool despedido;
 
   const ResultadoLoteSimulado({
     required this.partidos,
     required this.lesionesActivas,
     required this.temporadaTerminada,
+    this.despedido = false,
   });
 }
 
@@ -179,7 +184,14 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
   // entrenador, aquí se te manda a buscar uno antes de seguir: es el mismo
   // listón que la plantilla mínima, y va a la agencia DE ENTRENADORES, no
   // a la de jugadores.
-  if (!await _asegurarQueHayEntrenador(context, db, equipoUsuario)) {
+  final modoEntrenador = await leerEntrenadorUsuario(db);
+  if (!context.mounted) {
+    return const ResultadoLoteSimulado(partidos: [], lesionesActivas: [], temporadaTerminada: false);
+  }
+  if (modoEntrenador != null && modoEntrenador.equipo != equipoUsuario) {
+    return const ResultadoLoteSimulado(partidos: [], lesionesActivas: [], temporadaTerminada: false, despedido: true);
+  }
+  if (modoEntrenador == null && !await _asegurarQueHayEntrenador(context, db, equipoUsuario)) {
     return const ResultadoLoteSimulado(
       partidos: [],
       lesionesActivas: [],
@@ -190,6 +202,7 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
   final acumulados = <PartidoSimuladoInfo>[];
   final lesionesAcumuladas = <NuevaLesion>[];
   var temporadaTerminada = false;
+  var despedido = false;
   var finalDeCopaYaAvisada = false;
   var campeonDeCopaYaAvisado = false;
   var allStarYaAvisado = false;
@@ -272,7 +285,7 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
     // por etapa. Igual que las ofertas: pararte en noviembre por algo que
     // pasa en noviembre, no soltarte cuatro diálogos seguidos al final de
     // un "simular hasta el final de temporada".
-    if (context.mounted && tramo.simulados.isNotEmpty) {
+    if (modoEntrenador == null && context.mounted && tramo.simulados.isNotEmpty) {
       await _plantearEventoNarrativo(
           context, db, equipoUsuario, tramo.simulados.length,
           random: random);
@@ -288,9 +301,24 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
     }
     cursor = ultimaFechaSimulada ?? metaParcial;
 
+    if (modoEntrenador != null && tramo.simulados.isNotEmpty) {
+      final aviso = await revisarSituacionLaboral(db);
+      if (aviso != AvisoLaboral.ninguno) {
+        despedido = aviso == AvisoLaboral.despedido;
+        if (context.mounted) {
+          await showDialog<void>(context: context, builder: (context) => AlertDialog(
+            title: Text(t(context).confianzaDirectivaEntrenador),
+            content: Text(despedido ? t(context).avisoDespidoTecnico : t(context).avisoUltimatumTecnico),
+            actions: [BotonDialogoPrincipal(texto: t(context).aceptar, onPressed: () => Navigator.of(context).pop())],
+          ));
+        }
+        break;
+      }
+    }
+
     // Los rivales se mueven mientras juegas: se generan aquí, etapa a
     // etapa, y no al final del lote.
-    if (tramo.simulados.isNotEmpty) {
+    if (modoEntrenador == null && tramo.simulados.isNotEmpty) {
       await generarOfertasEntrantes(
         db,
         equipoUsuario: equipoUsuario,
@@ -318,9 +346,9 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
     if (!context.mounted) break;
     final eventoBloqueante = tramo.eventoBloqueante!;
     final esAgenciaLibre = esFechaLimiteDeAgenciaLibre(eventoBloqueante);
-    final seguir = await _mostrarDialogoDeadline(context, eventoBloqueante);
+    final seguir = await _mostrarDialogoDeadline(context, eventoBloqueante, entrenador: modoEntrenador != null);
     if (seguir != true) {
-      if (context.mounted) {
+      if (modoEntrenador == null && context.mounted) {
         await Navigator.of(context).push(MaterialPageRoute(
           builder: (context) => esAgenciaLibre
               ? AgenciaLibreScreen(db: db, equipoUsuario: equipoUsuario)
@@ -337,7 +365,7 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
   // Las ofertas ya se han ido generando y avisando etapa a etapa dentro del
   // bucle; aquí solo se repesca lo que hubiera quedado sin mirar (por
   // ejemplo si el tramo terminó justo con una recién llegada).
-  if (context.mounted && !interrumpidoPorOferta) {
+  if (modoEntrenador == null && context.mounted && !interrumpidoPorOferta) {
     await _avisarDeOfertasEntrantes(context, db, equipoUsuario);
   }
 
@@ -376,6 +404,7 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
     partidos: acumulados,
     lesionesActivas: lesionesActivas,
     temporadaTerminada: temporadaTerminada,
+    despedido: despedido,
   );
 }
 
@@ -439,8 +468,9 @@ bool esFechaLimiteDeAgenciaLibre(EventosTemporadaData evento) =>
 
 Future<bool?> _mostrarDialogoDeadline(
   BuildContext context,
-  EventosTemporadaData evento,
-) {
+  EventosTemporadaData evento, {
+  bool entrenador = false,
+}) {
   final esAgenciaLibre = esFechaLimiteDeAgenciaLibre(evento);
   return showDialog<bool>(
     context: context,
@@ -452,7 +482,7 @@ Future<bool?> _mostrarDialogoDeadline(
       content: Text(t(context).preguntaSeguirSimulando),
       actions: [
         BotonDialogoSecundario(
-          texto: esAgenciaLibre
+          texto: entrenador ? t(context).masTarde : esAgenciaLibre
               ? t(context).irAAgenciaLibre
               : t(context).irATraspasos,
           onPressed: () => Navigator.of(context).pop(false),

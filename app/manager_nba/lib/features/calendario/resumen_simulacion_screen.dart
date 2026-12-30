@@ -73,6 +73,10 @@ class _ResumenSimulacionScreenState extends State<ResumenSimulacionScreen> {
       if (mounted) setState(() => _progresoSimulacion = hastaAhora);
     });
     if (!mounted) return;
+    if (nuevo.despedido) {
+      volverAlMenuPrincipal(context);
+      return;
+    }
     setState(() {
       _simulando = false;
       if (nuevo.partidos.isNotEmpty) _resultado = nuevo;

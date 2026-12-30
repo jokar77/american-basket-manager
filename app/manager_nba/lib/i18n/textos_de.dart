@@ -175,6 +175,28 @@ class TextosDe extends Textos {
   @override
   String get perfilEntrenadorUsuario => 'Mein Profil';
   @override
+  String get ofertasVeranoEntrenador => 'Sommerangebote';
+  @override
+  String get continuidadEntrenador => 'Beim Team bleiben';
+  @override
+  String get buscarOtroBanquillo => 'Neue Stelle suchen';
+  @override
+  String get prestigioEntrenador => 'Ansehen';
+  @override
+  String get confianzaDirectivaEntrenador => 'Vertrauen der Leitung';
+  @override
+  String get avisoUltimatumTecnico => "Der Vorstand verlangt bessere Ergebnisse. Du hast Zeit zu reagieren.";
+  @override
+  String get avisoDespidoTecnico => "Der Vorstand hat deinen Vertrag beendet. Du kannst eine neue Stelle suchen.";
+  @override
+  String get diferenciaObjetivoEntrenador => 'Abweichung vom Ziel';
+  @override
+  String get negociarObjetivoEntrenador => 'Ziel verhandeln';
+  @override
+  String get margenObjetivoEntrenador => 'Zusätzlicher Gehaltsspielraum';
+  @override
+  String get objetivoPropuestoEntrenador => 'Vorgeschlagenes Ziel';
+  @override
   String get afinidadHistorica => 'Historische Eignung';
   @override
   String get filosofiaHistorica => 'Historische Philosophie';

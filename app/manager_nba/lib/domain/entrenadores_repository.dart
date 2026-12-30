@@ -8,6 +8,7 @@ import 'contratos_repository.dart' show espacioSalarial, masaSalarial;
 import 'draft_repository.dart' show nombreFicticioUnico;
 import 'entrenadores.dart';
 import 'habilidades_entrenador.dart';
+import 'carrera_laboral_entrenador.dart';
 import 'entrenador_usuario_repository.dart';
 import 'partida_entrenador.dart';
 import 'filosofia_franquicia.dart';
@@ -626,12 +627,17 @@ Future<List<MovimientoDeEntrenador>> pasarElVeranoDeLosEntrenadores(
   //    o quince veranos se habrían retirado todos.
   await generarEntrenadoresSiFaltan(db, random: rng);
 
+  // La directiva reserva solo puestos que han quedado realmente vacantes.
+  final reservadas = usuario == null
+      ? <String>{}
+      : await _prepararOfertasLaborales(db, usuario, equipoUsuario);
+
   // 6. Los banquillos vacíos se llenan. El tuyo NO: que se te vaya el
   //    entrenador y aparezca otro puesto a dedo sería quitarte la decisión.
   final equipos = resultados.map((r) => r.equipo).where(esFranquicia).toList()
     ..sort();
   for (final equipo in equipos) {
-    if (equipo == equipoUsuario) continue;
+    if (equipo == equipoUsuario || reservadas.contains(equipo)) continue;
     if (await leerEntrenadorDe(db, equipo) != null) continue;
 
     final fichado = await _contratarAlMejorQueAcepte(db, equipo,
@@ -653,6 +659,86 @@ Future<List<MovimientoDeEntrenador>> pasarElVeranoDeLosEntrenadores(
   }
 
   return movimientos;
+}
+
+/// Se ejecuta dentro del cierre de temporada, antes de que la CPU llene
+/// las vacantes. La lista se guarda y no cambia al reabrir la partida.
+Future<Set<String>> _prepararOfertasLaborales(
+  AppDatabase db,
+  EstadoEntrenadorUsuario usuario,
+  String equipoActual,
+) async {
+  final temporada = await db.select(db.temporada).getSingle();
+  final campeones = await (db.select(db.historialCampeones)
+        ..where((c) => c.temporada.equals(temporada.numero) &
+            c.tipo.equals('nba')))
+      .get();
+  final campeon = campeones.firstOrNull?.equipo;
+  final tecnico = await (db.select(db.entrenadores)
+        ..where((e) => e.id.equals(usuario.entrenadorId)))
+      .getSingle();
+  final salario = salarioQuePide(tecnico);
+  final resultados = await db.select(db.resultadoTemporada).get();
+  final ocupados = (await db.select(db.entrenadores).get())
+      .map((e) => e.equipo).toSet();
+  final vacantes = <VacanteLaboral>[];
+  for (final r in resultados) {
+    if (r.equipo == equipoActual || ocupados.contains(r.equipo) ||
+        r.equipo == campeon) {
+      continue;
+    }
+    final media = await mediaDeLosCincoMejores(db, r.equipo);
+    vacantes.add(VacanteLaboral(
+      equipo: r.equipo,
+      objetivo: (30 + (media - 75) * 2).clamp(25, 55),
+      victorias: r.victorias,
+      afinidad: afinidadConFilosofia(r.equipo, usuario.habilidades),
+      sueldoMaximo: await maximoQuePuedesOfrecer(db, r.equipo),
+    ));
+  }
+  final externas = seleccionarOfertasLaborales(
+    vacantes: vacantes,
+    prestigio: usuario.prestigio,
+    victoriasUsuario: usuario.victoriasUltimoAnio,
+    habilidades: usuario.habilidades,
+    salarioPretendido: salario,
+    campeon: campeon,
+  );
+  final continuidad = usuario.equipo == equipoActual &&
+      (usuario.confianza >= 35 || equipoActual == campeon ||
+          (tecnico.aniosContrato > 0 && usuario.confianza >= 22));
+  final mediaActual = await mediaDeLosCincoMejores(db, equipoActual);
+  final ofertas = [
+    if (continuidad)
+      OfertaLaboralEntrenador(
+        equipo: equipoActual,
+        salario: tecnico.aniosContrato > 0 ? tecnico.salario :
+            salario.clamp(salarioMinimoEntrenador,
+                await maximoQuePuedesOfrecer(db, equipoActual)),
+        anios: max(1, tecnico.aniosContrato),
+        objetivo: temporada.numero < usuario.temporadaLimiteObjetivo
+            ? usuario.objetivoVictorias
+            : (30 + (mediaActual - 75) * 2).clamp(25, 55),
+        continuidad: true,
+      ),
+    ...externas,
+  ];
+  await guardarEntrenadorUsuario(db, usuario.copyWith(
+    temporadaOfertas: temporada.numero + 1,
+    ofertasLaborales: ofertas,
+  ));
+  return externas.map((o) => o.equipo).toSet();
+}
+
+/// Tras una decision laboral, las plazas rechazadas vuelven al mercado.
+/// No se ficha nunca al usuario por la CPU cuando esta sin trabajo.
+Future<void> cubrirBanquillosTrasOferta(AppDatabase db) async {
+  final equipos = (await db.select(db.resultadoTemporada).get())
+      .map((r) => r.equipo);
+  for (final equipo in equipos) {
+    if (await leerEntrenadorDe(db, equipo) != null) continue;
+    await _contratarAlMejorQueAcepte(db, equipo);
+  }
 }
 
 /// Ficha para [equipo] al mejor libre que acepte el proyecto y quepa en su
@@ -762,6 +848,10 @@ Future<void> asignarEntrenadoresQueFalten(AppDatabase db) async {
       .map((e) => e.equipo)
       .where(esFranquicia)
       .toSet();
+  final usuario = await leerEntrenadorUsuario(db);
+  if (usuario != null && usuario.temporadaOfertas > usuario.temporadaDecisionLaboral) {
+    ocupados.addAll(usuario.ofertasLaborales.map((o) => o.equipo));
+  }
   final equipos = (await db.select(db.resultadoTemporada).get())
       .map((r) => r.equipo)
       .where(esFranquicia)
