@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manager_nba/domain/equipos_info.dart';
+import 'package:manager_nba/domain/equipos_especiales.dart';
 import 'package:manager_nba/domain/filosofia_franquicia.dart';
 import 'package:manager_nba/domain/habilidades_entrenador.dart';
 import 'package:sim_engine/sim_engine.dart' as sim;
@@ -51,7 +52,7 @@ void main() {
 
   test('las treinta franquicias tienen filosofia y los perfiles son estables',
       () {
-    expect(filosofiasHistoricas.keys.toSet(), equiposInfo.keys.toSet());
+    expect(filosofiasHistoricas.keys.toSet(), equiposInfo.keys.where(esFranquicia).toSet());
     expect(filosofiasHistoricas.length, 30);
     HabilidadesEntrenador perfil() =>
         perfilInicialDeEntrenador(id: 42, ataque: 84, defensa: 72, desarrollo: 65);
