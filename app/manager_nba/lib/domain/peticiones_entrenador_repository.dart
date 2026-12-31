@@ -31,8 +31,8 @@ Set<int> jugadoresImprescindibles(
 /// Las solicitudes no son órdenes: la dirección decide antes de negociar
 /// y respeta las mismas restricciones salariales y deportivas de la liga.
 Future<PeticionTecnica> solicitarAlDirector(
-  AppDatabase db, TipoPeticionTecnica tipo, {int? jugadorId, String? puesto},
-) => db.transaction(() async {
+  AppDatabase db, TipoPeticionTecnica tipo, {int? jugadorId, String? puesto,
+}) => db.transaction(() async {
   final estado = await leerEntrenadorUsuario(db);
   if (estado == null || estado.equipo == null) {
     throw StateError('No hay equipo dirigido');

@@ -205,7 +205,7 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
             if (m.tipo == TipoMensajeTecnico.peticionAceptada || m.tipo == TipoMensajeTecnico.peticionRechazada)
               TextButton(onPressed: () async {
                 await leerMensajeTecnico(widget.db, m.id);
-                if (!context.mounted) return;
+                if (!mounted) return;
                 await Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (context) => DireccionDeportivaScreen(db: widget.db),
                 ));
