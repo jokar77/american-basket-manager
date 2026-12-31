@@ -19,9 +19,11 @@ import '../domain/modo_carrera_repository.dart'
 import '../domain/tarjeta_temporada_repository.dart' show ResultadoEnPlayoffs;
 import '../domain/momentos_de_playoffs.dart' show MomentoDePlayoffs;
 import '../domain/logros_repository.dart' show Logro, Medalla;
+import '../domain/progreso_global_jugador.dart' show HazanaJugador;
 import '../domain/tutorial_repository.dart' show PasoTutorial;
 import '../domain/habilidades_entrenador.dart' show HabilidadEntrenador;
 import 'textos_eventos.dart';
+import 'textos_contexto_jugador.dart';
 
 export 'textos_eventos.dart' show TextosDeEventos, TextoDeEvento, TextoDeOpcion;
 
@@ -105,6 +107,7 @@ abstract class Textos {
   /// El guion de los eventos de vestuario, que vive aparte por su tamaño.
   /// Ver `textos_eventos.dart`.
   TextosDeEventos get eventos;
+  Map<String, TextoContextoJugador> get eventosContextoJugador;
 
   // --- Genéricos ---------------------------------------------------------
   String get aceptar;
@@ -1039,6 +1042,60 @@ abstract class Textos {
   ({String titulo, String texto}) consejo(PasoTutorial paso);
 
   String get logros;
+  String get logrosModoJugador;
+  String get compararLeyendasJugador;
+  String get partidosGaleriaJugador;
+  String get patrimonioNetoJugador;
+  String get asistenciasPorPartidoJugador;
+  String get rebotesPorPartidoJugador;
+  String get equipoPersonalJugador;
+  String get equipoPersonalDetalleJugador;
+  String get saldoCarreraJugador;
+  String get gastosPersonalJugador;
+  String get reservaPersonalJugador;
+  String get saldoLegadoJugador;
+  String get contratarJugador;
+  String get cancelarReservaJugador;
+  String get reservadoJugador;
+  String get ingresosBrutosJugador;
+  String get fisioterapiaJugador;
+  String get fisioterapiaDetalleJugador;
+  String get preparacionJugador;
+  String get preparacionDetalleJugador;
+  String get representacionJugador;
+  String get representacionDetalleJugador;
+  String get hazanasJugador;
+  ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana);
+  String get museoJugador;
+  String get museoSaldoJugador;
+  String get museoSalasJugador;
+  String get museoNivelJugador;
+  String get museoAbrirJugador;
+  String get museoAmpliarJugador;
+  String get museoCompletoJugador;
+  String get museoSinPiezasJugador;
+  String get museoFondosJugador;
+  String get museoPiezasJugador;
+  String get museoCampeonesJugador;
+  String get museoPremiosJugador;
+  String get museoFamaJugador;
+  String get museoRecordsJugador;
+  String get museoCamisetasJugador;
+  String get museoInternacionalJugador;
+  String get museoTemporadasJugador;
+  String get museoInmortalidadJugador;
+  String get museoRequisitoEstatuaJugador;
+  String get museoCopaJugador;
+  String get logrosGlobalesJugador;
+  String get logrosPorCarreraJugador;
+  String get galeriaLeyendasJugador;
+  String get carrerasCompletadasJugador;
+  String get nacionalidadesCompletadasJugador;
+  String get temporadasCompletadasJugador;
+  String get sinCarrerasJugador;
+  String get sinLeyendasJugador;
+  String get campeonatosJugador;
+  String get elegirCarreraJugador;
   String get logrosDetalle;
 
   /// El aviso al conseguir uno ([n] == 1) o varios de golpe.

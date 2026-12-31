@@ -6,14 +6,18 @@ import '../../data/database/app_database.dart';
 import '../../domain/carrera_repository.dart';
 import '../../domain/entrenadores_repository.dart' show formatearMillones;
 import '../../domain/equipos_info.dart';
+import '../../domain/equipo_personal_jugador_repository.dart';
 import '../../domain/lideres_historicos_repository.dart';
 import '../../domain/modo_carrera_repository.dart';
+import '../../domain/progreso_global_jugador_repository.dart';
 import '../../domain/salarios.dart';
 import '../../i18n/textos.dart';
 import '../../shared/momento_dialog.dart';
 import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
 import '../../shared/numeros.dart';
+import 'logros_jugador_screen.dart';
+import 'equipo_personal_jugador_screen.dart';
 
 /// El hub del Modo Carrera: una única pantalla que cambia de contenido y de
 /// botón según la fase de la partida (juvenil, predraft, nba, retirado), en
@@ -23,11 +27,15 @@ import '../../shared/numeros.dart';
 class ModoCarreraHubScreen extends StatefulWidget {
   final AppDatabase db;
   final EstadoCarrera estadoInicial;
+  // La aplicación lo pasa explícitamente; las pruebas aisladas pueden
+  // construir la pantalla sin abrir un fichero de ajustes en el disco.
+  final AppDatabase? registroCompartido;
 
   const ModoCarreraHubScreen({
     super.key,
     required this.db,
     required this.estadoInicial,
+    this.registroCompartido,
   });
 
   @override
@@ -37,6 +45,7 @@ class ModoCarreraHubScreen extends StatefulWidget {
 class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   late EstadoCarrera _estado = widget.estadoInicial;
   bool _avanzando = false;
+  int _logrosNuevos = 0;
   final _rng = Random();
   late Future<List<FilaLineaDeTiempo>> _lineaDeTiempo =
       leerLineaDeTiempo(widget.db);
@@ -65,19 +74,64 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     try {
       await accion();
     } finally {
-      if (mounted) setState(() => _avanzando = false);
+      if (mounted) {
+        setState(() => _avanzando = false);
+        if (_logrosNuevos > 0) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(t(context).logroConseguido(_logrosNuevos)),
+          ));
+        }
+      }
+      _logrosNuevos = 0;
+    }
+  }
+
+  Future<void> _abrirLogrosJugador() async {
+    final compartido = widget.registroCompartido;
+    if (compartido == null) return;
+    try {
+      final resumen = await sincronizarProgresoJugador(widget.db, compartido);
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => LogrosJugadorScreen(
+          db: compartido, carreraInicial: resumen?.id,
+        ),
+      ));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(t(context).noSePudoCargarResumen(error.toString())),
+        ));
+      }
     }
   }
 
   /// Relee la partida y repinta. Devuelve false si ya no hay pantalla.
   Future<bool> _releer() async {
     final nuevoEstado = await leerPartidaCarrera(widget.db);
-    if (!mounted || nuevoEstado == null) return false;
-    setState(() {
-      _estado = nuevoEstado;
-      _refrescarLineaDeTiempo();
-    });
-    return true;
+    if (nuevoEstado == null) return false;
+    if (mounted) {
+      setState(() {
+        _estado = nuevoEstado;
+        _refrescarLineaDeTiempo();
+      });
+    }
+    final compartido = widget.registroCompartido;
+    if (compartido != null) {
+      // Cada temporada de la tanda pasa por aquí, se enseñe el resumen o no.
+      // No repetir el cierre deportivo si falla el registro compartido:
+      // sigue guardado en la ranura y el menú volverá a intentar rescatarlo.
+      try {
+        _logrosNuevos += await sincronizarYContarLogrosJugador(widget.db, compartido);
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(t(context).noSePudoCargarResumen(error.toString())),
+          ));
+        }
+      }
+    }
+    return mounted;
   }
 
   /// El evento de la temporada y lo que sale de él. Con [preguntar] a false
@@ -87,7 +141,19 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     if (!mounted) return null;
     final opcion =
         preguntar ? await _elegirEvento(evento) : evento.opcionPorDefecto;
-    return mounted ? opcion.resolver(_rng) : null;
+    if (!mounted) return null;
+    final desenlace = opcion.resolver(_rng);
+    final traduccion = t(context).eventosContextoJugador[evento.clave];
+    if (traduccion == null) return desenlace;
+    final indiceOpcion = evento.opciones.indexOf(opcion);
+    final indiceDesenlace = opcion.desenlaces.indexOf(desenlace);
+    return Desenlace(
+      desenlace.peso,
+      traduccion.desenlaces[indiceOpcion][indiceDesenlace],
+      media: desenlace.media,
+      techo: desenlace.techo,
+      lesion: desenlace.lesion,
+    );
   }
 
   /// Avanza [EstadoCarrera.cadenciaAnios] temporadas de una tacada: en las
@@ -329,17 +395,18 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   /// pista de lo arriesgada que es (ver `eventos_de_carrera.dart`). No se
   /// puede cerrar sin elegir — es una decisión de la temporada, no un aviso.
   Future<OpcionDeEventoDeCarrera> _elegirEvento(EventoDeCarrera evento) async {
+    final traduccion = t(context).eventosContextoJugador[evento.clave];
     final elegida = await showDialog<OpcionDeEventoDeCarrera>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: Text(evento.titulo),
+        title: Text(traduccion?.titulo ?? evento.titulo),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(evento.descripcion),
+            Text(traduccion?.descripcion ?? evento.descripcion),
             const SizedBox(height: 16),
             for (final opcion in evento.opciones)
               Padding(
@@ -357,7 +424,8 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(opcion.texto, textAlign: TextAlign.center),
+                        Text(traduccion?.opciones[evento.opciones.indexOf(opcion)] ??
+                            opcion.texto, textAlign: TextAlign.center),
                         const SizedBox(height: 2),
                         _PistaDeRiesgo(riesgo: opcion.riesgo),
                       ],
@@ -518,6 +586,26 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                   ),
                 ],
                 const SizedBox(height: 24),
+                if (_estado.fase == FaseCarrera.nba) ...[
+                  TextButton.icon(
+                    onPressed: _avanzando ? null : () => _accionar(() async {
+                      await Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => EquipoPersonalJugadorScreen(db: widget.db),
+                      ));
+                    }),
+                    icon: const Icon(Icons.medical_services),
+                    label: Text(textos.equipoPersonalJugador),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (widget.registroCompartido != null) ...[
+                  TextButton.icon(
+                    onPressed: _avanzando ? null : () => _accionar(_abrirLogrosJugador),
+                    icon: const Icon(Icons.workspace_premium),
+                    label: Text(textos.logrosModoJugador),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 _LineaDeTiempo(lineaDeTiempo: _lineaDeTiempo),
               ],
             ),
@@ -945,6 +1033,7 @@ class _DatosDeRetiro {
   final bool enHallDeLaFama;
   final List<String> camisetasRetiradas;
   final ExtrasDeCarrera extras;
+  final FinanzasCarreraJugador finanzas;
   final int? puestoDraft;
   final PuestosHistoricos puestos;
 
@@ -953,6 +1042,7 @@ class _DatosDeRetiro {
     required this.enHallDeLaFama,
     required this.camisetasRetiradas,
     required this.extras,
+    required this.finanzas,
     required this.puestoDraft,
     required this.puestos,
   });
@@ -978,6 +1068,7 @@ class _ResumenDeRetiro extends StatelessWidget {
       enHallDeLaFama: hof != null,
       camisetasRetiradas: camisetas.map((c) => c.equipo).toList(),
       extras: await leerExtrasDeCarrera(db),
+      finanzas: await leerFinanzasCarreraJugador(db),
       puestoDraft: (await leerPartidaCarrera(db))?.puestoDraft,
       puestos: await leerPuestosHistoricos(db, jugadorId),
     );
@@ -1029,6 +1120,11 @@ class _ResumenDeRetiro extends StatelessWidget {
                               datos.extras.gananciasTotales)),
                   ],
                 ),
+                if (datos.finanzas.gastado > 0) ...[
+                  const SizedBox(height: 6),
+                  Text('${textos.gastosPersonalJugador}: ${formatearMillones(datos.finanzas.gastado)}'),
+                  Text('${textos.saldoLegadoJugador}: ${formatearMillones(datos.finanzas.patrimonioNeto)}'),
+                ],
                 const SizedBox(height: 10),
                 Row(
                   children: [

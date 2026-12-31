@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor.interceptWith(MemoriaDeLecturas()));
 
   @override
-  int get schemaVersion => 37;
+  int get schemaVersion => 40;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -77,6 +77,9 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           await _crearEstadoEntrenador();
           await _crearLegadoGestion();
+          await _crearRegistroJugador();
+          await _crearPatrimonioJugador();
+          await _crearEquipoPersonalJugador();
         },
         onUpgrade: (m, from, to) async {
           if (from < 20) {
@@ -86,6 +89,9 @@ class AppDatabase extends _$AppDatabase {
             await m.createAll();
             await _crearEstadoEntrenador();
             await _crearLegadoGestion();
+            await _crearRegistroJugador();
+            await _crearPatrimonioJugador();
+            await _crearEquipoPersonalJugador();
             return;
           }
 
@@ -240,10 +246,15 @@ class AppDatabase extends _$AppDatabase {
           // quedaría sin las carreras de antes de empezarla.
           if (from < 35) await _nombresRealesACodigos();
 
-          // 36: la identidad del entrenador del usuario. Las partidas
-          // anteriores se quedan sin fila y siguen siendo de Franquicia.
-          if (from < 36) await _crearEstadoEntrenador();
-          if (from < 37) await _crearLegadoGestion();
+          // 40 reúne las migraciones de las ramas de Jugador y Entrenador.
+          // Son idempotentes: también recupera bases de prueba de v36–39.
+          if (from < 40) {
+            await _crearEstadoEntrenador();
+            await _crearLegadoGestion();
+            await _crearRegistroJugador();
+            await _crearPatrimonioJugador();
+            await _crearEquipoPersonalJugador();
+          }
         },
       );
 
@@ -260,6 +271,36 @@ class AppDatabase extends _$AppDatabase {
         'clave TEXT NOT NULL, equipo TEXT NOT NULL, ganado INTEGER NOT NULL, '
         'titulo TEXT, jugadores TEXT NOT NULL, UNIQUE(temporada, clave))',
       );
+
+  // Dos documentos versionables e independientes del esquema generado.
+  // El primero vive en cada ranura; el segundo en la base compartida.
+  // Nunca se deriva la identidad de la ranura o del apellido.
+  Future<void> _crearRegistroJugador() async {
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS identidad_jugador_global ('
+      'id INTEGER PRIMARY KEY CHECK(id = 0), carrera_id TEXT NOT NULL)',
+    );
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS registro_jugador_global ('
+      'carrera_id TEXT PRIMARY KEY NOT NULL, temporadas INTEGER NOT NULL, '
+      'edad INTEGER NOT NULL, retirado INTEGER NOT NULL, resumen TEXT NOT NULL)',
+    );
+  }
+
+  Future<void> _crearPatrimonioJugador() async {
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS patrimonio_jugador ('
+      'clave TEXT PRIMARY KEY NOT NULL, coste INTEGER NOT NULL CHECK(coste > 0))',
+    );
+  }
+
+  Future<void> _crearEquipoPersonalJugador() async {
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS equipo_personal_jugador ('
+      'temporada INTEGER PRIMARY KEY CHECK(temporada > 0), '
+      'especialista TEXT NOT NULL, coste INTEGER NOT NULL CHECK(coste > 0))',
+    );
+  }
 
   Future<void> _nombresRealesACodigos() async {
     for (final tabla in const ['jugadores', 'entrenadores']) {

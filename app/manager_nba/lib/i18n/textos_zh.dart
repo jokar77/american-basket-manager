@@ -18,6 +18,9 @@ class TextosZh extends Textos {
   TextosDeEventos get eventos => const EventosZh();
 
   @override
+  Map<String, TextoContextoJugador> get eventosContextoJugador => contextoJugadorZh;
+
+  @override
   String get aceptar => '确定';
   @override
   String get cancelar => '取消';
@@ -1884,6 +1887,181 @@ class TextosZh extends Textos {
 
   @override
   String get logros => '成就';
+
+  @override
+  String get logrosModoJugador => '球员成就';
+
+  @override
+  String get compararLeyendasJugador => '比较传奇';
+
+  @override
+  String get partidosGaleriaJugador => '出场次数';
+
+  @override
+  String get patrimonioNetoJugador => '净财富';
+
+  @override
+  String get asistenciasPorPartidoJugador => '场均助攻';
+
+  @override
+  String get rebotesPorPartidoJugador => '场均篮板';
+
+  @override
+  String get equipoPersonalJugador => '个人团队';
+
+  @override
+  String get equipoPersonalDetalleJugador => '为下一赛季选择一名专家。不会自动续约；推进赛季前可取消。';
+
+  @override
+  String get saldoCarreraJugador => '生涯余额';
+
+  @override
+  String get gastosPersonalJugador => '专家支出';
+
+  @override
+  String get reservaPersonalJugador => '待使用预约';
+
+  @override
+  String get saldoLegadoJugador => '转入传奇资产的净财富';
+
+  @override
+  String get contratarJugador => '聘请';
+
+  @override
+  String get cancelarReservaJugador => '取消预约';
+
+  @override
+  String get reservadoJugador => '已预约';
+
+  @override
+  String get ingresosBrutosJugador => '已领取薪资';
+
+  @override
+  String get fisioterapiaJugador => '物理治疗';
+
+  @override
+  String get fisioterapiaDetalleJugador => '将赛季基础受伤风险降低15%，仍可能受伤。';
+
+  @override
+  String get preparacionJugador => '技术与体能训练';
+
+  @override
+  String get preparacionDetalleJugador => '年度发展效果增加1点，不提高隐藏潜力。';
+
+  @override
+  String get representacionJugador => '经纪人';
+
+  @override
+  String get representacionDetalleJugador => '新合同的市场价值提高5%，遵守薪资上限。';
+
+  @override
+  String get hazanasJugador => '传奇成就';
+
+  @override
+  ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana) => switch (hazana) {
+    HazanaJugador.roboDraft => (titulo: '选秀遗珠', detalle: '次轮被选中后进入名人堂。'),
+    HazanaJugador.lealtad => (titulo: '一人一城', detalle: '只效力一支球队至少10个赛季后退役。'),
+    HazanaJugador.regreso => (titulo: '回归故里', detalle: '效力其他球队后回到首个赛季的球队。'),
+    HazanaJugador.novatoCampeon => (titulo: '冠军新秀', detalle: '在首个赛季赢得总冠军。'),
+    HazanaJugador.dinastia => (titulo: '王朝', detalle: '在同一球队连续赢得三次总冠军。'),
+    HazanaJugador.tripleCorona => (titulo: '三冠王', detalle: '同一赛季赢得总冠军、MVP和总决赛MVP。'),
+    HazanaJugador.doblete => (titulo: '双冠王', detalle: '同一赛季赢得杯赛和总冠军。'),
+    HazanaJugador.renacer => (titulo: '涅槃重生', detalle: '经历严重伤病赛季后赢得总冠军或MVP。'),
+    HazanaJugador.oro => (titulo: '国家队金牌', detalle: '代表国家队获得金牌。'),
+    HazanaJugador.longevidad => (titulo: '不老传奇', detalle: '在联盟效力后年满40岁退役。'),
+    HazanaJugador.tripleDoble => (titulo: '场均三双', detalle: '至少出战50场的赛季场均得到10分、10助攻和10篮板。'),
+    HazanaJugador.tresCoronas => (titulo: '三支冠军球队', detalle: '随三支不同球队赢得总冠军。'),
+  };
+
+  @override
+  String get museoJugador => '博物馆';
+
+  @override
+  String get museoSaldoJugador => '可用余额';
+
+  @override
+  String get museoSalasJugador => '已开放展厅';
+
+  @override
+  String get museoNivelJugador => '等级';
+
+  @override
+  String get museoAbrirJugador => '开放展厅';
+
+  @override
+  String get museoAmpliarJugador => '扩建';
+
+  @override
+  String get museoCompletoJugador => '最高等级';
+
+  @override
+  String get museoSinPiezasJugador => '暂无展品。';
+
+  @override
+  String get museoFondosJugador => '余额不足';
+
+  @override
+  String get museoPiezasJugador => '展出藏品';
+
+  @override
+  String get museoCampeonesJugador => '冠军展厅';
+
+  @override
+  String get museoPremiosJugador => '个人荣誉';
+
+  @override
+  String get museoFamaJugador => '名人堂';
+
+  @override
+  String get museoRecordsJugador => '纪录展厅';
+
+  @override
+  String get museoCamisetasJugador => '传奇球衣';
+
+  @override
+  String get museoInternacionalJugador => '国际展厅';
+
+  @override
+  String get museoTemporadasJugador => '伟大赛季';
+
+  @override
+  String get museoInmortalidadJugador => '不朽传奇大厅';
+
+  @override
+  String get museoRequisitoEstatuaJugador => '入选名人堂，并获得5次冠军、3次MVP或30,000分。';
+
+  @override
+  String get museoCopaJugador => '杯赛';
+
+  @override
+  String get logrosGlobalesJugador => '全局';
+
+  @override
+  String get logrosPorCarreraJugador => '单次生涯';
+
+  @override
+  String get galeriaLeyendasJugador => '传奇名人堂';
+
+  @override
+  String get carrerasCompletadasJugador => '已完成生涯';
+
+  @override
+  String get nacionalidadesCompletadasJugador => '已完成的国籍';
+
+  @override
+  String get temporadasCompletadasJugador => '已完成赛季';
+
+  @override
+  String get sinCarrerasJugador => '暂无球员生涯。';
+
+  @override
+  String get sinLeyendasJugador => '让一名球员退役以开启传奇名人堂。';
+
+  @override
+  String get campeonatosJugador => '总冠军';
+
+  @override
+  String get elegirCarreraJugador => '选择生涯';
   @override
   String get logrosDetalle => '在任何存档中达成目标都能获得奖牌';
   @override

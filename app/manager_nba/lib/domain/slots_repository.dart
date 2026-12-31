@@ -6,6 +6,7 @@ import 'partida_entrenador.dart';
 import 'modo_carrera_repository.dart';
 import 'nueva_temporada_repository.dart';
 import 'permisos.dart';
+import 'progreso_global_jugador_repository.dart';
 
 /// Ranuras de guardado. Tres carreras en paralelo: empezar una partida nueva
 /// ya no borra la que tenías a medias.
@@ -210,8 +211,27 @@ Future<int?> ranuraParaContinuar() async {
 Future<void> marcarRanuraComoUsada(int slot) =>
     almacenDeSlots.guardarUltimaRanura(slot);
 
-/// Borra una ranura entera.
-Future<void> borrarSlot(int slot) => almacenDeSlots.borrar(slot);
+/// Conserva el legado antes de borrar, importar plantillas o sobrescribir
+/// una ranura. Una carrera antigua se registra aunque nunca se haya abierto
+/// desde la versión que añadió los logros. Si falla, no se debe borrar.
+Future<void> archivarJugadorDeRanura(AppDatabase db) async {
+  if (await leerPartidaCarrera(db) != null) {
+    await sincronizarProgresoJugador(db, abrirAjustes());
+  }
+}
+
+/// Borra una ranura, pero no el progreso que ese personaje ya consiguió.
+Future<void> borrarSlot(int slot) async {
+  if (await almacenDeSlots.existe(slot)) {
+    final db = abrirSlot(slot);
+    try {
+      await archivarJugadorDeRanura(db);
+    } finally {
+      await cerrarSlot(db);
+    }
+  }
+  await almacenDeSlots.borrar(slot);
+}
 
 /// Lo que se enseña de una ranura en el menú de inicio sin tener que
 /// entrar en ella.
@@ -294,6 +314,9 @@ Future<ResumenSlot> leerResumenDeSlot(int slot) async {
     final equipo = await leerEquipoFranquicia(db);
     if (equipo == null) {
       final carrera = await leerPartidaCarrera(db);
+      if (carrera != null) {
+        await sincronizarProgresoJugador(db, abrirAjustes());
+      }
       return ResumenSlot(numero: slot, carrera: carrera);
     }
 

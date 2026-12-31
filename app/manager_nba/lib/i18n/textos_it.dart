@@ -10,6 +10,9 @@ class TextosIt extends Textos {
   TextosDeEventos get eventos => const EventosIt();
 
   @override
+  Map<String, TextoContextoJugador> get eventosContextoJugador => contextoJugadorIt;
+
+  @override
   String get aceptar => 'Conferma';
   @override
   String get cancelar => 'Annulla';
@@ -1970,6 +1973,181 @@ class TextosIt extends Textos {
 
   @override
   String get logros => 'Obiettivi';
+
+  @override
+  String get logrosModoJugador => 'Traguardi giocatore';
+
+  @override
+  String get compararLeyendasJugador => 'Confronta leggende';
+
+  @override
+  String get partidosGaleriaJugador => 'Partite giocate';
+
+  @override
+  String get patrimonioNetoJugador => 'Patrimonio netto';
+
+  @override
+  String get asistenciasPorPartidoJugador => 'Assist a partita';
+
+  @override
+  String get rebotesPorPartidoJugador => 'Rimbalzi a partita';
+
+  @override
+  String get equipoPersonalJugador => 'Staff personale';
+
+  @override
+  String get equipoPersonalDetalleJugador => 'Uno specialista per la prossima stagione. Nessun rinnovo automatico; annullabile prima di avanzare.';
+
+  @override
+  String get saldoCarreraJugador => 'Saldo della carriera';
+
+  @override
+  String get gastosPersonalJugador => 'Spese per specialisti';
+
+  @override
+  String get reservaPersonalJugador => 'Prenotazione in sospeso';
+
+  @override
+  String get saldoLegadoJugador => 'Patrimonio netto trasferito al lascito';
+
+  @override
+  String get contratarJugador => 'Ingaggia';
+
+  @override
+  String get cancelarReservaJugador => 'Annulla prenotazione';
+
+  @override
+  String get reservadoJugador => 'Prenotato';
+
+  @override
+  String get ingresosBrutosJugador => 'Stipendi incassati';
+
+  @override
+  String get fisioterapiaJugador => 'Fisioterapia';
+
+  @override
+  String get fisioterapiaDetalleJugador => 'Riduce del 15% il rischio base di infortunio nella stagione. Gli infortuni restano possibili.';
+
+  @override
+  String get preparacionJugador => 'Preparazione tecnica e fisica';
+
+  @override
+  String get preparacionDetalleJugador => 'Aggiunge 1 punto alla crescita annuale senza aumentare il potenziale nascosto.';
+
+  @override
+  String get representacionJugador => 'Rappresentanza';
+
+  @override
+  String get representacionDetalleJugador => 'Migliora del 5% il valore di mercato per i nuovi contratti, nei limiti salariali.';
+
+  @override
+  String get hazanasJugador => 'Imprese';
+
+  @override
+  ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana) => switch (hazana) {
+    HazanaJugador.roboDraft => (titulo: 'Colpo al draft', detalle: 'Entra nella Hall of Fame dopo una scelta al secondo giro.'),
+    HazanaJugador.lealtad => (titulo: 'Una sola maglia', detalle: 'Ritirati dopo almeno 10 stagioni con una sola squadra.'),
+    HazanaJugador.regreso => (titulo: 'Ritorno a casa', detalle: 'Torna alla squadra della prima stagione dopo aver giocato altrove.'),
+    HazanaJugador.novatoCampeon => (titulo: 'Matricola d’oro', detalle: 'Vinci il campionato nella prima stagione.'),
+    HazanaJugador.dinastia => (titulo: 'Dinastia', detalle: 'Vinci tre campionati consecutivi con la stessa squadra.'),
+    HazanaJugador.tripleCorona => (titulo: 'Tripla corona', detalle: 'Vinci campionato, MVP e MVP delle Finali nella stessa stagione.'),
+    HazanaJugador.doblete => (titulo: 'Doppietta', detalle: 'Vinci coppa e campionato nella stessa stagione.'),
+    HazanaJugador.renacer => (titulo: 'Rinascita', detalle: 'Vinci un campionato o MVP dopo una stagione con un grave infortunio.'),
+    HazanaJugador.oro => (titulo: 'Oro nazionale', detalle: 'Vinci una medaglia d’oro con la nazionale.'),
+    HazanaJugador.longevidad => (titulo: 'Instancabile', detalle: 'Ritirati a 40 anni o più dopo aver giocato nella lega.'),
+    HazanaJugador.tripleDoble => (titulo: 'Tripla doppia', detalle: 'Mantieni una media di 10 punti, 10 assist e 10 rimbalzi in almeno 50 partite.'),
+    HazanaJugador.tresCoronas => (titulo: 'Tre corone', detalle: 'Vinci campionati con tre squadre diverse.'),
+  };
+
+  @override
+  String get museoJugador => 'Museo';
+
+  @override
+  String get museoSaldoJugador => 'Saldo disponibile';
+
+  @override
+  String get museoSalasJugador => 'Sale aperte';
+
+  @override
+  String get museoNivelJugador => 'Livello';
+
+  @override
+  String get museoAbrirJugador => 'Inaugura';
+
+  @override
+  String get museoAmpliarJugador => 'Amplia';
+
+  @override
+  String get museoCompletoJugador => 'Livello massimo';
+
+  @override
+  String get museoSinPiezasJugador => 'Non ci sono ancora pezzi da esporre.';
+
+  @override
+  String get museoFondosJugador => 'Saldo insufficiente';
+
+  @override
+  String get museoPiezasJugador => 'Pezzi esposti';
+
+  @override
+  String get museoCampeonesJugador => 'Sala dei campioni';
+
+  @override
+  String get museoPremiosJugador => 'Premi individuali';
+
+  @override
+  String get museoFamaJugador => 'Hall of Fame';
+
+  @override
+  String get museoRecordsJugador => 'Sala dei record';
+
+  @override
+  String get museoCamisetasJugador => 'Maglie leggendarie';
+
+  @override
+  String get museoInternacionalJugador => 'Sala internazionale';
+
+  @override
+  String get museoTemporadasJugador => 'Grandi stagioni';
+
+  @override
+  String get museoInmortalidadJugador => 'Sala degli immortali';
+
+  @override
+  String get museoRequisitoEstatuaJugador => 'Hall of Fame e 5 titoli, 3 MVP o 30.000 punti.';
+
+  @override
+  String get museoCopaJugador => 'Coppa';
+
+  @override
+  String get logrosGlobalesJugador => 'Globali';
+
+  @override
+  String get logrosPorCarreraJugador => 'Per carriera';
+
+  @override
+  String get galeriaLeyendasJugador => 'Galleria delle leggende';
+
+  @override
+  String get carrerasCompletadasJugador => 'Carriere completate';
+
+  @override
+  String get nacionalidadesCompletadasJugador => 'Nazionalità rappresentate';
+
+  @override
+  String get temporadasCompletadasJugador => 'Stagioni completate';
+
+  @override
+  String get sinCarrerasJugador => 'Nessuna carriera giocatore.';
+
+  @override
+  String get sinLeyendasJugador => 'Fai ritirare un giocatore per inaugurare la galleria.';
+
+  @override
+  String get campeonatosJugador => 'Titoli';
+
+  @override
+  String get elegirCarreraJugador => 'Scegli carriera';
   @override
   String get logrosDetalle => 'Medaglie per ciò che ottieni in qualsiasi partita';
   @override

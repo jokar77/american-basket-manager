@@ -11,6 +11,7 @@ import 'package:manager_nba/domain/carrera_repository.dart';
 import 'package:manager_nba/domain/curva_estadisticas.dart';
 import 'package:manager_nba/domain/equipos_especiales.dart';
 import 'package:manager_nba/domain/equipos_info.dart';
+import 'package:manager_nba/domain/equipo_personal_jugador_repository.dart';
 import 'package:manager_nba/domain/modo_carrera_repository.dart';
 import 'package:manager_nba/domain/salarios.dart';
 
@@ -273,6 +274,25 @@ void main() {
     expect(estado!.temporadaNba, 1);
   });
 
+  test('el especialista reservado se usa una temporada sin modificar contratos firmados', () async {
+    final rng = Random(99);
+    final id = await llevarHastaLaNba(rng);
+    await (db.update(db.jugadores)..where((t) => t.id.equals(id)))
+        .write(const JugadoresCompanion(salario: Value(12000000), aniosContrato: Value(3)));
+    final primero = await avanzarTemporadaNba(db, random: rng);
+    expect(primero.seRetira, isFalse);
+    await elegirEquipoTemporada(db, primero.ofertaQuedarse);
+    expect(await reservarEspecialistaJugador(db, 2, EspecialistaJugador.representacion),
+        ResultadoReservaPersonal.reservado);
+    final segundo = await avanzarTemporadaNba(db, random: rng);
+    expect(segundo.ofertaQuedarse.salario, 12000000);
+    final f = await leerFinanzasCarreraJugador(db);
+    expect(f.ingresos, 24000000);
+    expect(f.gastado, 2000000);
+    expect(f.reserva, isNull);
+    expect(await especialistaDeTemporada(db, 3), isNull);
+  });
+
   test('las estadísticas y los atributos se recalculan con la media nueva '
       'cada temporada, no se quedan congelados en los del draft', () async {
     final rng = Random(3);
@@ -505,6 +525,29 @@ void main() {
         (await siguienteEvento(db, random: Random(i))).clave,
     ];
     expect(claves.toSet(), hasLength(7));
+  });
+
+  test('los eventos contextuales leen el resultado archivado de la temporada',
+      () async {
+    final rng = Random(99);
+    await llevarHastaLaNba(rng);
+    await avanzarTemporadaNba(db, random: rng);
+    // Fijamos el palmarés para que la prueba no dependa de la simulación.
+    await (db.delete(db.historialPremios)..where((t) => t.temporada.equals(1))).go();
+    for (final ronda in [5, 0]) {
+      await (db.update(db.historialTemporadaCarrera)
+            ..where((t) => t.temporada.equals(1)))
+          .write(HistorialTemporadaCarreraCompanion(rondaPlayoffs: Value(ronda)));
+      final claves = <String>{};
+      for (var i = 0; i < 20; i++) {
+        await db.update(db.partidaCarrera).write(const PartidaCarreraCompanion(
+          eventosVistos: Value(''), vieneDeLesion: Value(false),
+        ));
+        claves.add((await siguienteEvento(db, random: Random(i))).clave);
+      }
+      expect(claves, contains(ronda == 5 ? 'defender_corona' : 'primavera_corta'));
+      expect(claves, isNot(contains(ronda == 5 ? 'primavera_corta' : 'defender_corona')));
+    }
   });
 
   // Hay partidas publicadas: una actualización no puede llevárselas.
