@@ -37,15 +37,18 @@ class CompararLeyendasJugadorScreen extends StatefulWidget {
   final List<ResumenJugadorGlobal> leyendas;
 
   @override
-  State<CompararLeyendasJugadorScreen> createState() {
-    assert(leyendas.length >= 2);
-    return _CompararLeyendasJugadorScreenState();
-  }
+  State<CompararLeyendasJugadorScreen> createState() => _CompararLeyendasJugadorScreenState();
 }
 
 class _CompararLeyendasJugadorScreenState extends State<CompararLeyendasJugadorScreen> {
   late String _izquierda = widget.leyendas.first.id;
   late String _derecha = widget.leyendas[1].id;
+
+  @override
+  void initState() {
+    super.initState();
+    assert(widget.leyendas.length >= 2);
+  }
 
   @override
   Widget build(BuildContext context) {
