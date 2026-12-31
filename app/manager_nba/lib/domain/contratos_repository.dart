@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../data/database/app_database.dart';
 import 'equipos_especiales.dart';
+import 'entrenador_usuario_repository.dart';
 import 'eventos_narrativos_repository.dart' show bonusSalarialDeEventos;
 import 'franquicia_repository.dart' show leerEquipoFranquicia;
 import 'patrocinadores_repository.dart' show bonusSalarialDePatrocinadores;
@@ -73,7 +74,9 @@ Future<int> espacioSalarial(AppDatabase db, String equipo) async {
   final base = topeSalarial - await masaSalarial(db, equipo);
   final tuEquipo = await leerEquipoFranquicia(db);
   if (equipo != tuEquipo) return base;
-  return base +
+  final usuario = await leerEntrenadorUsuario(db);
+  final bonusObjetivo = usuario?.equipo == equipo ? usuario!.bonusObjetivo : 0;
+  return base + bonusObjetivo +
       await bonusSalarialDeEventos(db) +
       await bonusSalarialDePatrocinadores(db);
 }

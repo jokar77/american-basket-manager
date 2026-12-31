@@ -172,6 +172,7 @@ class _DraftScreenState extends State<DraftScreen> {
                   db: widget.db,
                   equipo: widget.equipoUsuario,
                   esConfiguracionInicial: false,
+                  esPresidente: true,
                   onGuardado: () => Navigator.of(context).pop(),
                 ),
               )),

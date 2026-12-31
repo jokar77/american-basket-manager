@@ -9,6 +9,7 @@ import 'calendario_repository.dart';
 import 'campeones_repository.dart';
 import 'conferencias.dart';
 import 'franquicia_repository.dart';
+import 'legado_gestion_repository.dart';
 
 /// Hueco de un rival que todavía no se conoce: el 1 y el 2 de cada
 /// conferencia están en el cuadro desde el primer día, pero su rival sale
@@ -275,6 +276,12 @@ Future<Serie> _simularPartidoDeSerie(
 
   await guardarBoxscoreDeSerie(db,
       origen: 'playoffs', serieId: serieId, boxscore: boxscore);
+  if (serie.equipoA == equipoUsuario || serie.equipoB == equipoUsuario) {
+    await registrarPartidoLegado(db,
+      clave: 'playoffs:$serieId:$numeroPartido', boxscore: boxscore,
+      equipoCampeon: serie.conferencia == 'Final' ? ganador : null,
+      titulo: 'liga');
+  }
 
   await (db.update(db.seriesPlayoffs)..where((t) => t.id.equals(serieId)))
       .write(SeriesPlayoffsCompanion(

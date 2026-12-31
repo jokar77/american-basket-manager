@@ -129,6 +129,242 @@ class TextosEs extends Textos {
   @override
   String get desarrollo => 'Desarrollo';
   @override
+  String get habilidadesDelEntrenador => 'Habilidades del entrenador';
+  @override
+  String get modoEntrenadorOpcion => 'Modo Entrenador';
+  @override
+  String get nombreEntrenadorUsuario => 'Nombre del entrenador';
+  @override
+  String get puntosEntrenadorDisponibles => 'Puntos disponibles';
+  @override
+  String get puntosEntrenadorLibres => 'Puntos libres';
+  @override
+  String get grupoGestion => 'Gestión';
+  @override
+  String get grupoDesarrollo => 'Desarrollo';
+  @override
+  String get grupoAtaque => 'Ataque';
+  @override
+  String get grupoTactica => 'Táctica';
+  @override
+  String get inicioEntrenadorLibre => 'Libre';
+  @override
+  String get inicioEntrenadorLibreDetalle => 'Elige cualquiera de los equipos.';
+  @override
+  String get inicioEntrenadorRealista => 'Realista';
+  @override
+  String get inicioEntrenadorRealistaDetalle => 'Empieza en uno de los cuatro equipos más débiles.';
+  @override
+  String get inicioEntrenadorRetos => 'Retos';
+  @override
+  String get inicioEntrenadorRetosDetalle => 'Reconstruye uno de los tres equipos con un objetivo y un plazo.';
+  @override
+  String get inicioEntrenadorEmergencia => 'Emergencia';
+  @override
+  String get inicioEntrenadorEmergenciaDetalle => 'Espera a que una franquicia necesite entrenador durante la temporada.';
+  @override
+  String get objetivoVictoriasEntrenador => 'Objetivo de victorias';
+  @override
+  String get plazoEntrenador => 'Temporadas';
+  @override
+  String get busquedaEntrenador => 'Buscando banquillo';
+  @override
+  String get avanzarSemanaEntrenador => 'Avanzar una semana';
+  @override
+  String get sinVacantesEntrenador => 'Aún no hay vacantes';
+  @override
+  String get perfilEntrenadorUsuario => 'Mi perfil';
+  @override
+  String get ofertasVeranoEntrenador => 'Ofertas de verano';
+  @override
+  String get continuidadEntrenador => 'Seguir en tu equipo';
+  @override
+  String get buscarOtroBanquillo => 'Buscar otro banquillo';
+  @override
+  String get prestigioEntrenador => 'Prestigio';
+  @override
+  String get confianzaDirectivaEntrenador => 'Confianza de la directiva';
+  @override
+  String get avisoUltimatumTecnico => "La directiva exige mejorar los resultados. Tendrás tiempo para reaccionar.";
+  @override
+  String get avisoDespidoTecnico => "La directiva ha decidido terminar tu contrato. Puedes buscar otro banquillo.";
+  @override
+  String get bandejaTecnico => "Bandeja de entrada";
+  @override
+  String get vestuarioTecnico => "Vestuario";
+  @override
+  String get satisfaccionTecnico => "Satisfacción";
+  @override
+  String get relacionTecnico => "Relación contigo";
+  @override
+  String get mensajesVaciosTecnico => "No hay mensajes.";
+  @override
+  String get marcarLeidoTecnico => "Marcar como leído";
+  @override
+  String get respuestaGuardadaTecnico => "Respuesta guardada";
+  @override
+  String get mensajeArchivoTecnico => "Mensaje archivado";
+  @override
+  String get mensajeNuevoTecnico => "Nuevo mensaje";
+  @override
+  String get bienvenidaTecnico => "La directiva te da la bienvenida al proyecto.";
+  @override
+  String get cierreTraspasosTecnico => "Se acerca el cierre de traspasos. ¿Quieres que busquemos refuerzos?";
+  @override
+  String get cierreAgenciaTecnico => "Se acerca el cierre de la agencia libre. ¿Quieres que busquemos refuerzos?";
+  @override
+  String get pedirRefuerzoTecnico => "Solicitar refuerzos";
+  @override
+  String get mantenerPlantillaTecnico => "Mantener la plantilla";
+  @override
+  String get quejaMinutosTecnico => "Considera insuficiente su papel en la rotación.";
+  @override
+  String get peleaTecnico => "La tensión por los roles y los resultados ha provocado una discusión en el vestuario.";
+  @override
+  String get criticaTecnico => "Cuestiona el planteamiento del equipo tras los malos resultados.";
+  @override
+  String get prensaTecnico => "La prensa pregunta por la buena racha del equipo.";
+  @override
+  String get revisarMinutosTecnico => "Escuchar y revisar sus minutos (+ relación)";
+  @override
+  String get mantenerRolTecnico => "Mantener el rol (puede empeorar la relación)";
+  @override
+  String get mediarTecnico => "Mediar entre ambos (+ relación)";
+  @override
+  String get apoyarPrimeroTecnico => "Respaldar al primero (el otro puede molestarse)";
+  @override
+  String get escucharCriticaTecnico => "Escuchar y valorar ajustes (+ relación)";
+  @override
+  String get defenderSistemaTecnico => "Defender el sistema (riesgo de malestar)";
+  @override
+  String get repartirMeritoTecnico => "Dar mérito al equipo (+ confianza)";
+  @override
+  String get asumirMeritoTecnico => "Destacar tu propio trabajo (riesgo de confianza)";
+  @override
+  String get abrirBandejaTecnico => "Ver bandeja";
+  @override
+  String get avisoMercadoTecnico => "La directiva solicita tu opinión antes del cierre del mercado.";
+  @override
+  String get avisoVestuarioTecnico => "Hay una situación de vestuario que debes valorar.";
+  @override
+  String get pausarMercadoTecnico => "Avisar antes del cierre de mercado";
+  @override
+  String get pausarGravesTecnico => "Avisar de conflictos graves";
+  @override
+  String get directorDeportivoTecnico => "Dirección deportiva";
+  @override
+  String get peticionesTecnico => "Peticiones";
+  @override
+  String get solicitudFichajeTecnico => "Solicitar fichaje";
+  @override
+  String get solicitudPuestoTecnico => "Refuerzo por posición";
+  @override
+  String get solicitudSalidaTecnico => "Sugerir salida";
+  @override
+  String get solicitudRenovarTecnico => "Solicitar renovación";
+  @override
+  String get solicitudImprescindibleTecnico => "Marcar imprescindible";
+  @override
+  String get solicitudDraftTecnico => "Prioridad para el draft";
+  @override
+  String get buscarJugadorTecnico => "Buscar jugador";
+  @override
+  String get enviarPeticionTecnico => "Enviar petición";
+  @override
+  String get confirmarPeticionTecnico => "La directiva estudiará la petición y podrá cerrar una operación si es viable.";
+  @override
+  String get peticionRealizadaTecnico => "Operación realizada";
+  @override
+  String get peticionPrioridadTecnico => "Prioridad aceptada";
+  @override
+  String get peticionPresupuestoTecnico => "No hay presupuesto suficiente";
+  @override
+  String get peticionAcuerdoTecnico => "No hay un acuerdo viable";
+  @override
+  String get peticionNoPrioridadTecnico => "No es una prioridad de la directiva";
+  @override
+  String get peticionMercadoCerradoTecnico => "El mercado está cerrado";
+  @override
+  String get peticionPlantillaTecnico => "La plantilla está completa";
+  @override
+  String get peticionJugadorTecnico => "El jugador no está disponible para esta operación";
+  @override
+  String get peticionProtegidoTecnico => "La directiva acordó conservar al jugador";
+  @override
+  String get peticionPendienteTecnico => "Pendiente de respuesta";
+  @override
+  String get sinPeticionesTecnico => "Aún no has enviado peticiones.";
+  @override
+  String get peticionNoAprobadaTecnico => "La directiva no ha aprobado tu petición.";
+  @override
+  String get entrenamientosTecnico => "Entrenamientos";
+  @override
+  String get planGeneralTecnico => "Plan general";
+  @override
+  String get trabajoIndividualTecnico => "Trabajo individual";
+  @override
+  String get focoEquilibradoTecnico => "Equilibrado";
+  @override
+  String get focoAtaqueTecnico => "Ataque";
+  @override
+  String get focoDefensaTecnico => "Defensa";
+  @override
+  String get focoTiroTecnico => "Tiro";
+  @override
+  String get focoJuvenilTecnico => "Desarrollo juvenil";
+  @override
+  String get focoRecuperacionTecnico => "Recuperación";
+  @override
+  String get sinIndividualTecnico => "Sin trabajo individual";
+  @override
+  String get progresoEntrenoTecnico => "Progreso de entrenamiento";
+  @override
+  String get mejorasEntrenoTecnico => "Puntos de atributo ganados esta temporada";
+  @override
+  String get entrenoLimiteTecnico => "Hasta tres jugadores con trabajo individual. Las mejoras son graduales.";
+  @override
+  String get entrenoDescRecuperacionTecnico => "La recuperación mejora la condición para jugar, pero no da puntos de atributo.";
+  @override
+  String get autonomiaEntrenadorDetalle => "Puedes sugerir alineaciones y minutos. El entrenador decide la rotación final, el estilo y los roles.";
+  @override
+  String get sugerirRotacionEntrenador => "Sugerir rotación";
+  @override
+  String get sugerenciaAceptadaEntrenador => "El entrenador acepta tu sugerencia de alineación y minutos.";
+  @override
+  String get sugerenciaAjustadaEntrenador => "El entrenador ha ajustado tu sugerencia según las necesidades del equipo. Consulta la rotación para ver su decisión.";
+  @override
+  String get rolesDecididosEntrenador => "Roles decididos por el entrenador";
+  @override
+  String get diferenciaObjetivoEntrenador => 'Diferencia respecto al objetivo';
+  @override
+  String get negociarObjetivoEntrenador => 'Negociar objetivo';
+  @override
+  String get margenObjetivoEntrenador => 'Margen salarial adicional';
+  @override
+  String get objetivoPropuestoEntrenador => 'Objetivo propuesto';
+  @override
+  String get afinidadHistorica => 'Afinidad histórica';
+  @override
+  String get filosofiaHistorica => 'Filosofía histórica';
+  @override
+  String get filosofiaFlexible => 'Flexible';
+  @override
+  String nombreHabilidadEntrenador(HabilidadEntrenador habilidad) =>
+      switch (habilidad) {
+        HabilidadEntrenador.labia => 'Labia con la directiva',
+        HabilidadEntrenador.liderazgo => 'Liderazgo',
+        HabilidadEntrenador.preparacionFisica => 'Preparación física',
+        HabilidadEntrenador.desarrolloJuvenil => 'Desarrollo juvenil',
+        HabilidadEntrenador.tecnicaIndividual => 'Tiro y técnica individual',
+        HabilidadEntrenador.entrenamientoDefensivo => 'Entrenamiento defensivo',
+        HabilidadEntrenador.tiroExterior => 'Tiro exterior',
+        HabilidadEntrenador.juegoInterior => 'Juego interior',
+        HabilidadEntrenador.juegoColectivo => 'Juego colectivo',
+        HabilidadEntrenador.defensaExterior => 'Defensa exterior',
+        HabilidadEntrenador.defensaInterior => 'Defensa interior',
+        HabilidadEntrenador.controlDelRitmo => 'Control del ritmo',
+      };
+  @override
   String get equilibrado => 'Equilibrado';
   @override
   String get especialistaAtaque => 'Especialista en ataque';
@@ -1555,6 +1791,17 @@ class TextosEs extends Textos {
   String get tutorialSiguiente => 'Tutorial · sigue por aquí';
   @override
   String get tuTemporada => 'Tu temporada';
+  @override
+  String get resumenFinalGestion => "Resumen final";
+  @override
+  String get legadoRegistroAviso => "El legado contabiliza los partidos registrados, sin estimar estadísticas anteriores a esta función.";
+  @override
+  String legadoTemporadas(int n) => "Temporadas: $n";
+  @override
+  String legadoPlantilla(int n) => "Jugadores en tu franquicia: $n";
+  @override
+  String legadoTrofeos(int liga, int copa) => "Títulos: $liga · Copas: $copa";
+
   @override
   String get compartir => 'Compartir';
   @override

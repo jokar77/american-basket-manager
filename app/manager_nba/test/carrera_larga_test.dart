@@ -9,6 +9,7 @@ import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/draft_repository.dart';
 import 'package:manager_nba/domain/franquicia_repository.dart';
 import 'package:manager_nba/domain/nueva_temporada_repository.dart';
+import 'package:manager_nba/domain/legado_gestion_repository.dart';
 import 'package:manager_nba/domain/playoffs_repository.dart';
 import 'package:manager_nba/domain/posiciones.dart';
 import 'package:manager_nba/domain/progresion_repository.dart';
@@ -62,15 +63,23 @@ void main() {
       'duplicado', () async {
     final rng = Random(20260731);
 
-    for (var temporada = 1; temporada <= 25; temporada++) {
+    for (var temporada = 1; temporada <= limiteTemporadasGestion; temporada++) {
       await _cerrarTemporadaDeGolpe(db, rng);
-      expect(await sePuedeEmpezarNuevaTemporada(db), isTrue,
-          reason: 'la temporada $temporada debería poder cerrarse');
-      await empezarNuevaTemporada(db, random: rng);
+      final ultima = temporada == limiteTemporadasGestion;
+      expect(await sePuedeEmpezarNuevaTemporada(db), !ultima,
+          reason: 'no se debe abrir una temporada 26');
+      if (ultima) {
+        expect((await leerTemporada(db)).numero, 25);
+        await expectLater(empezarNuevaTemporada(db, random: rng),
+            throwsA(isA<StateError>().having((e) => e.message,
+                'mensaje', contains('límite de temporadas'))));
+      } else {
+        await empezarNuevaTemporada(db, random: rng);
+      }
     }
 
     final estado = await leerTemporada(db);
-    expect(estado.numero, 26);
+    expect(estado.numero, 25);
 
     final activos = await (db.select(db.jugadores)
           ..where((t) => t.retirado.equals(false)))
@@ -112,7 +121,7 @@ void main() {
       expect(j.ptsPg, greaterThanOrEqualTo(0.0));
     }
 
-    // Los nombres siguen siendo únicos tras 25 clases de draft generadas.
+    // Los nombres siguen siendo únicos tras 24 clases de draft y 25 temporadas jugadas.
     final todos = await db.select(db.jugadores).get();
     expect(todos.map((j) => j.nombreFicticio).toSet().length, todos.length);
 
@@ -122,9 +131,11 @@ void main() {
         .get();
     expect(partidos.length, 82);
 
-    // Y el histórico sí se acumula: 25 temporadas archivadas.
+    // El histórico conserva 24 temporadas archivadas y la 25 sigue en
+    // pantalla, con su campeón y sus datos listos para mostrar el legado.
     final historico = await db.select(db.historialTemporadaEquipo).get();
-    expect(historico.map((h) => h.temporada).toSet().length, 25);
+    expect(historico.map((h) => h.temporada).toSet().length, 24);
+    expect(await sePuedeEmpezarNuevaTemporada(db), isFalse);
     expect(await db.select(db.historialCampeones).get(), hasLength(25));
   }, timeout: const Timeout(Duration(minutes: 5)));
 

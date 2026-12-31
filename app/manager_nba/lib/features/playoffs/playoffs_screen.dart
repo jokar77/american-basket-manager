@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logros/aviso_de_logros.dart';
 import '../../data/database/app_database.dart';
+import '../../domain/entrenador_usuario_repository.dart';
+import '../../shared/navegacion.dart' show volverAlMenuPrincipal;
 import '../../domain/equipos_info.dart';
 import '../../i18n/textos.dart';
 import '../../shared/momento_dialog.dart';
 import '../../shared/estilo.dart';
 import '../../domain/nueva_temporada_repository.dart';
+import '../../domain/legado_gestion_repository.dart';
 import '../../domain/playoffs_repository.dart';
 import '../../shared/campeon_dialog.dart';
 import '../../shared/contraste.dart';
@@ -44,6 +47,7 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
   // simularla).
   bool _campeonYaVisto = false;
   String? _temporada;
+  bool _finDeCarrera = false;
 
   @override
   void initState() {
@@ -56,7 +60,10 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
     _campeonYaVisto = _campeonDeLaLista(series) != null;
     final temporada = await leerTemporada(widget.db);
     if (mounted) {
-      setState(() => _temporada = etiquetaDeTemporada(temporada.anioInicio));
+      setState(() {
+        _temporada = etiquetaDeTemporada(temporada.anioInicio);
+        _finDeCarrera = temporada.numero >= limiteTemporadasGestion;
+      });
     }
     return series;
   }
@@ -122,6 +129,12 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
     if (!mounted) return;
     if (!hecho) {
       setState(() => _procesando = false);
+      return;
+    }
+    final usuario = await leerEntrenadorUsuario(widget.db);
+    if (!mounted) return;
+    if (usuario != null) {
+      volverAlMenuPrincipal(context);
       return;
     }
     // El bracket del año que viene todavía no existe: se siembra al acabar
@@ -210,7 +223,7 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
                           onPressed:
                               _procesando ? null : _empezarSiguienteTemporada,
                           icon: const Icon(Icons.skip_next, size: 18),
-                          label: Text(t(context).siguienteTemporadaBtn),
+                          label: Text(_finDeCarrera ? t(context).resumenFinalGestion : t(context).siguienteTemporadaBtn),
                         ),
                       ),
                     ],

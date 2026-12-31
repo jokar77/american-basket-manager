@@ -60,6 +60,7 @@ Future<List<TraspasoDeLaCpu>> ejecutarTraspasosDeLaCpu(
   AppDatabase db, {
   required String equipoUsuario,
   int maxTraspasos = 10,
+  Set<int> protegidos = const {},
   Random? random,
 }) async {
   final rng = random ?? Random();
@@ -101,6 +102,7 @@ Future<List<TraspasoDeLaCpu>> ejecutarTraspasosDeLaCpu(
         equipoB: b,
         puestoQueSaleDeA: daA.first,
         puestoQueSaleDeB: daB.first,
+        protegidos: protegidos,
       );
       if (trato == null) continue;
 
@@ -185,6 +187,7 @@ List<String> _puestosQueFaltan(List<Jugador> plantilla) {
   required String equipoB,
   required String puestoQueSaleDeA,
   required String puestoQueSaleDeB,
+  required Set<int> protegidos,
 }) {
   final plantillaA = mercado.plantillaDe(equipoA);
   final plantillaB = mercado.plantillaDe(equipoB);
@@ -195,11 +198,13 @@ List<String> _puestosQueFaltan(List<Jugador> plantilla) {
   final candidatosB = _excedenteDe(plantillaB, puestoQueSaleDeB);
 
   for (final ja in candidatosA) {
+    if (protegidos.contains(ja.id)) continue;
     if (restriccionDeFichajeReciente(ja, mercado.fechaActual) != null) {
       continue;
     }
     final valorA = valorDeTraspaso(ja);
     for (final jb in candidatosB) {
+      if (protegidos.contains(jb.id)) continue;
       if (restriccionDeFichajeReciente(jb, mercado.fechaActual) != null) {
         continue;
       }

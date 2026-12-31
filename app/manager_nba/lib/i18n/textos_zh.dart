@@ -135,6 +135,242 @@ class TextosZh extends Textos {
   @override
   String get desarrollo => '培养';
   @override
+  String get habilidadesDelEntrenador => '教练技能';
+  @override
+  String get modoEntrenadorOpcion => '教练模式';
+  @override
+  String get nombreEntrenadorUsuario => '教练姓名';
+  @override
+  String get puntosEntrenadorDisponibles => '可用点数';
+  @override
+  String get puntosEntrenadorLibres => '自由点数';
+  @override
+  String get grupoGestion => '管理';
+  @override
+  String get grupoDesarrollo => '培养';
+  @override
+  String get grupoAtaque => '进攻';
+  @override
+  String get grupoTactica => '战术';
+  @override
+  String get inicioEntrenadorLibre => '自由生涯';
+  @override
+  String get inicioEntrenadorLibreDetalle => '选择任意球队。';
+  @override
+  String get inicioEntrenadorRealista => '真实生涯';
+  @override
+  String get inicioEntrenadorRealistaDetalle => '从实力最弱的四支球队之一开始。';
+  @override
+  String get inicioEntrenadorRetos => '挑战';
+  @override
+  String get inicioEntrenadorRetosDetalle => '选择三支球队之一，在期限内完成重建目标。';
+  @override
+  String get inicioEntrenadorEmergencia => '救火教练';
+  @override
+  String get inicioEntrenadorEmergenciaDetalle => '等待赛季中有球队需要新教练。';
+  @override
+  String get objetivoVictoriasEntrenador => '胜场目标';
+  @override
+  String get plazoEntrenador => '赛季';
+  @override
+  String get busquedaEntrenador => '寻找执教机会';
+  @override
+  String get avanzarSemanaEntrenador => '推进一周';
+  @override
+  String get sinVacantesEntrenador => '目前没有空缺';
+  @override
+  String get perfilEntrenadorUsuario => '我的资料';
+  @override
+  String get ofertasVeranoEntrenador => '夏季执教邀约';
+  @override
+  String get continuidadEntrenador => '留在目前球队';
+  @override
+  String get buscarOtroBanquillo => '寻找其他执教机会';
+  @override
+  String get prestigioEntrenador => '声望';
+  @override
+  String get confianzaDirectivaEntrenador => '管理层信任';
+  @override
+  String get avisoUltimatumTecnico => "管理层要求改善战绩。你还有时间作出调整。";
+  @override
+  String get avisoDespidoTecnico => "管理层已终止你的合同。你可以寻找新的执教机会。";
+  @override
+  String get bandejaTecnico => "收件箱";
+  @override
+  String get vestuarioTecnico => "更衣室";
+  @override
+  String get satisfaccionTecnico => "满意度";
+  @override
+  String get relacionTecnico => "与教练关系";
+  @override
+  String get mensajesVaciosTecnico => "暂无消息。";
+  @override
+  String get marcarLeidoTecnico => "标记为已读";
+  @override
+  String get respuestaGuardadaTecnico => "回复已保存";
+  @override
+  String get mensajeArchivoTecnico => "已归档消息";
+  @override
+  String get mensajeNuevoTecnico => "新消息";
+  @override
+  String get bienvenidaTecnico => "管理层欢迎你加入球队。";
+  @override
+  String get cierreTraspasosTecnico => "交易截止日临近。是否需要寻找补强？";
+  @override
+  String get cierreAgenciaTecnico => "自由球员市场即将关闭。是否需要寻找补强？";
+  @override
+  String get pedirRefuerzoTecnico => "请求补强";
+  @override
+  String get mantenerPlantillaTecnico => "保留阵容";
+  @override
+  String get quejaMinutosTecnico => "认为自己在轮换中的角色不足。";
+  @override
+  String get peleaTecnico => "角色与战绩引发了更衣室争执。";
+  @override
+  String get criticaTecnico => "因战绩不佳而质疑球队打法。";
+  @override
+  String get prensaTecnico => "媒体询问球队的连胜表现。";
+  @override
+  String get revisarMinutosTecnico => "倾听并检查上场时间（关系提升）";
+  @override
+  String get mantenerRolTecnico => "维持角色（关系可能恶化）";
+  @override
+  String get mediarTecnico => "调解双方（关系提升）";
+  @override
+  String get apoyarPrimeroTecnico => "支持第一位球员（另一位可能不满）";
+  @override
+  String get escucharCriticaTecnico => "倾听并考虑调整（关系提升）";
+  @override
+  String get defenderSistemaTecnico => "坚持体系（可能引起不满）";
+  @override
+  String get repartirMeritoTecnico => "肯定球队（信任提升）";
+  @override
+  String get asumirMeritoTecnico => "强调个人工作（信任风险）";
+  @override
+  String get abrirBandejaTecnico => "打开收件箱";
+  @override
+  String get avisoMercadoTecnico => "管理层希望在市场关闭前听取你的意见。";
+  @override
+  String get avisoVestuarioTecnico => "更衣室出现需要处理的情况。";
+  @override
+  String get pausarMercadoTecnico => "市场截止前提醒";
+  @override
+  String get pausarGravesTecnico => "严重冲突提醒";
+  @override
+  String get directorDeportivoTecnico => "球队管理层";
+  @override
+  String get peticionesTecnico => "请求";
+  @override
+  String get solicitudFichajeTecnico => "请求签约球员";
+  @override
+  String get solicitudPuestoTecnico => "指定位置补强";
+  @override
+  String get solicitudSalidaTecnico => "建议送走球员";
+  @override
+  String get solicitudRenovarTecnico => "请求续约";
+  @override
+  String get solicitudImprescindibleTecnico => "标记核心球员";
+  @override
+  String get solicitudDraftTecnico => "选秀优先位置";
+  @override
+  String get buscarJugadorTecnico => "搜索球员";
+  @override
+  String get enviarPeticionTecnico => "发送请求";
+  @override
+  String get confirmarPeticionTecnico => "管理层将评估请求，并在可行时完成交易。";
+  @override
+  String get peticionRealizadaTecnico => "交易已完成";
+  @override
+  String get peticionPrioridadTecnico => "已接受优先要求";
+  @override
+  String get peticionPresupuestoTecnico => "预算不足";
+  @override
+  String get peticionAcuerdoTecnico => "没有可行交易";
+  @override
+  String get peticionNoPrioridadTecnico => "并非管理层优先事项";
+  @override
+  String get peticionMercadoCerradoTecnico => "市场已关闭";
+  @override
+  String get peticionPlantillaTecnico => "阵容已满";
+  @override
+  String get peticionJugadorTecnico => "该球员无法参与此交易";
+  @override
+  String get peticionProtegidoTecnico => "管理层已同意保留球员";
+  @override
+  String get peticionPendienteTecnico => "等待回复";
+  @override
+  String get sinPeticionesTecnico => "尚未发送请求。";
+  @override
+  String get peticionNoAprobadaTecnico => "管理层未批准你的请求。";
+  @override
+  String get entrenamientosTecnico => "训练";
+  @override
+  String get planGeneralTecnico => "全队训练计划";
+  @override
+  String get trabajoIndividualTecnico => "个人训练";
+  @override
+  String get focoEquilibradoTecnico => "均衡";
+  @override
+  String get focoAtaqueTecnico => "进攻";
+  @override
+  String get focoDefensaTecnico => "防守";
+  @override
+  String get focoTiroTecnico => "投篮";
+  @override
+  String get focoJuvenilTecnico => "青年培养";
+  @override
+  String get focoRecuperacionTecnico => "恢复";
+  @override
+  String get sinIndividualTecnico => "无个人训练";
+  @override
+  String get progresoEntrenoTecnico => "训练进度";
+  @override
+  String get mejorasEntrenoTecnico => "本赛季获得的属性点";
+  @override
+  String get entrenoLimiteTecnico => "最多三名球员进行个人训练，提升循序渐进。";
+  @override
+  String get entrenoDescRecuperacionTecnico => "恢复训练可改善比赛状态，但不会增加属性点。";
+  @override
+  String get autonomiaEntrenadorDetalle => "你可以建议阵容和上场时间，教练决定最终轮换、打法和角色。";
+  @override
+  String get sugerirRotacionEntrenador => "建议轮换";
+  @override
+  String get sugerenciaAceptadaEntrenador => "教练接受了你的阵容和上场时间建议。";
+  @override
+  String get sugerenciaAjustadaEntrenador => "教练根据球队需求调整了你的建议，请查看轮换结果。";
+  @override
+  String get rolesDecididosEntrenador => "教练决定的角色";
+  @override
+  String get diferenciaObjetivoEntrenador => '与目标的差距';
+  @override
+  String get negociarObjetivoEntrenador => '协商目标';
+  @override
+  String get margenObjetivoEntrenador => '额外薪资空间';
+  @override
+  String get objetivoPropuestoEntrenador => '建议目标';
+  @override
+  String get afinidadHistorica => '历史风格契合度';
+  @override
+  String get filosofiaHistorica => '球队历史理念';
+  @override
+  String get filosofiaFlexible => '灵活';
+  @override
+  String nombreHabilidadEntrenador(HabilidadEntrenador habilidad) =>
+      switch (habilidad) {
+        HabilidadEntrenador.labia => '管理层影响力',
+        HabilidadEntrenador.liderazgo => '领导力',
+        HabilidadEntrenador.preparacionFisica => '体能训练',
+        HabilidadEntrenador.desarrolloJuvenil => '青年球员培养',
+        HabilidadEntrenador.tecnicaIndividual => '投篮与个人技术',
+        HabilidadEntrenador.entrenamientoDefensivo => '防守训练',
+        HabilidadEntrenador.tiroExterior => '外线投篮',
+        HabilidadEntrenador.juegoInterior => '内线进攻',
+        HabilidadEntrenador.juegoColectivo => '团队进攻',
+        HabilidadEntrenador.defensaExterior => '外线防守',
+        HabilidadEntrenador.defensaInterior => '内线防守',
+        HabilidadEntrenador.controlDelRitmo => '节奏控制',
+      };
+  @override
   String get equilibrado => '均衡型';
   @override
   String get especialistaAtaque => '进攻专家';
@@ -1476,6 +1712,17 @@ class TextosZh extends Textos {
   String get tutorialSiguiente => '教程 · 下一步';
   @override
   String get tuTemporada => '你的赛季';
+  @override
+  String get resumenFinalGestion => "生涯总结";
+  @override
+  String get legadoRegistroAviso => "生涯记录仅统计已记录的比赛，不估算本功能推出前的数据。";
+  @override
+  String legadoTemporadas(int n) => "赛季：$n";
+  @override
+  String legadoPlantilla(int n) => "效力过球队的球员：$n";
+  @override
+  String legadoTrofeos(int liga, int copa) => "联赛冠军：$liga · 杯赛冠军：$copa";
+
   @override
   String get compartir => '分享';
   @override

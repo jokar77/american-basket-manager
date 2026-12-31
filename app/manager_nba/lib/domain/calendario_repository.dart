@@ -6,11 +6,14 @@ import '../data/database/app_database.dart';
 import '../features/partido/alineacion_automatica.dart';
 import 'agencia_libre_repository.dart';
 import 'entrenadores_repository.dart';
+import 'entrenador_usuario_repository.dart';
+import 'entrenamiento_tecnico_repository.dart';
 import 'fin_temporada_repository.dart';
 import 'eventos_narrativos_repository.dart' show gastarUnPartidoDeEfectos;
 import 'forma_repository.dart';
 import 'franquicia_repository.dart';
 import 'lesiones_repository.dart';
+import 'legado_gestion_repository.dart';
 import 'tipo_evento_temporada.dart';
 import 'torneo_repository.dart';
 
@@ -151,6 +154,8 @@ Future<ResultadoTramo> simularTramo(
   // la alineación de cada equipo en cada jornada, así que consultarlos ahí
   // serían miles de consultas por mes simulado.
   final entrenadores = await leerEntrenadoresDeLaLiga(db);
+  final tecnico = await leerEntrenadorUsuario(db);
+  final entrenaUsuario = tecnico?.equipo == equipoUsuario;
 
   await db.transaction(() async {
     final pendientesUsuario = await _pendientesDe(db, equipoUsuario, tope);
@@ -184,12 +189,17 @@ Future<ResultadoTramo> simularTramo(
         boxscore: resultado.boxscore,
       ));
       lesionesNuevas.addAll(resultado.lesiones);
+      await registrarPartidoLegado(db, clave: 'regular:${partido.id}',
+        propietario: equipoUsuario, boxscore: resultado.boxscore);
       // Un partido menos de vida para lo que dejó la última decisión de
       // vestuario. Va aquí, dentro del bucle de TUS partidos, y no en el de
       // la CPU: la duración de un efecto se cuenta en partidos tuyos, que
       // es lo que hace que "diez partidos de buen rollo" signifique lo
       // mismo simules día a día o mes a mes.
       await gastarUnPartidoDeEfectos(db);
+      if (entrenaUsuario) {
+        await registrarEntrenamientoTrasPartido(db, equipoUsuario, partido.fecha);
+      }
     }
 
     final equiposQuery = db.selectOnly(db.resultadoTemporada)

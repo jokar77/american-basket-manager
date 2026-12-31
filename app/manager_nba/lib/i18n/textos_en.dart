@@ -128,6 +128,242 @@ class TextosEn extends Textos {
   @override
   String get desarrollo => 'Development';
   @override
+  String get habilidadesDelEntrenador => 'Coach skills';
+  @override
+  String get modoEntrenadorOpcion => 'Coach Mode';
+  @override
+  String get nombreEntrenadorUsuario => 'Coach name';
+  @override
+  String get puntosEntrenadorDisponibles => 'Available points';
+  @override
+  String get puntosEntrenadorLibres => 'Free points';
+  @override
+  String get grupoGestion => 'Management';
+  @override
+  String get grupoDesarrollo => 'Development';
+  @override
+  String get grupoAtaque => 'Offense';
+  @override
+  String get grupoTactica => 'Tactics';
+  @override
+  String get inicioEntrenadorLibre => 'Free career';
+  @override
+  String get inicioEntrenadorLibreDetalle => 'Choose any team.';
+  @override
+  String get inicioEntrenadorRealista => 'Realistic';
+  @override
+  String get inicioEntrenadorRealistaDetalle => 'Start with one of the four weakest teams.';
+  @override
+  String get inicioEntrenadorRetos => 'Challenges';
+  @override
+  String get inicioEntrenadorRetosDetalle => 'Rebuild one of three teams with a target and deadline.';
+  @override
+  String get inicioEntrenadorEmergencia => 'Emergency';
+  @override
+  String get inicioEntrenadorEmergenciaDetalle => 'Wait for a franchise to need a coach during the season.';
+  @override
+  String get objetivoVictoriasEntrenador => 'Win target';
+  @override
+  String get plazoEntrenador => 'Seasons';
+  @override
+  String get busquedaEntrenador => 'Looking for a job';
+  @override
+  String get avanzarSemanaEntrenador => 'Advance one week';
+  @override
+  String get sinVacantesEntrenador => 'No vacancies yet';
+  @override
+  String get perfilEntrenadorUsuario => 'My profile';
+  @override
+  String get ofertasVeranoEntrenador => 'Summer offers';
+  @override
+  String get continuidadEntrenador => 'Stay with your team';
+  @override
+  String get buscarOtroBanquillo => 'Look for another job';
+  @override
+  String get prestigioEntrenador => 'Prestige';
+  @override
+  String get confianzaDirectivaEntrenador => 'Board confidence';
+  @override
+  String get avisoUltimatumTecnico => "The board demands better results. You will have time to respond.";
+  @override
+  String get avisoDespidoTecnico => "The board has ended your contract. You can look for another job.";
+  @override
+  String get bandejaTecnico => "Inbox";
+  @override
+  String get vestuarioTecnico => "Locker room";
+  @override
+  String get satisfaccionTecnico => "Satisfaction";
+  @override
+  String get relacionTecnico => "Relationship with you";
+  @override
+  String get mensajesVaciosTecnico => "No messages.";
+  @override
+  String get marcarLeidoTecnico => "Mark as read";
+  @override
+  String get respuestaGuardadaTecnico => "Response saved";
+  @override
+  String get mensajeArchivoTecnico => "Archived message";
+  @override
+  String get mensajeNuevoTecnico => "New message";
+  @override
+  String get bienvenidaTecnico => "The board welcomes you to the project.";
+  @override
+  String get cierreTraspasosTecnico => "The trade deadline is approaching. Should we look for reinforcements?";
+  @override
+  String get cierreAgenciaTecnico => "Free agency is about to close. Should we look for reinforcements?";
+  @override
+  String get pedirRefuerzoTecnico => "Request reinforcements";
+  @override
+  String get mantenerPlantillaTecnico => "Keep the roster";
+  @override
+  String get quejaMinutosTecnico => "Feels their role in the rotation is too small.";
+  @override
+  String get peleaTecnico => "Tension over roles and results has led to an argument in the locker room.";
+  @override
+  String get criticaTecnico => "Questions the team approach after poor results.";
+  @override
+  String get prensaTecnico => "The press asks about the team’s winning run.";
+  @override
+  String get revisarMinutosTecnico => "Listen and review minutes (+ relationship)";
+  @override
+  String get mantenerRolTecnico => "Keep the role (relationship may worsen)";
+  @override
+  String get mediarTecnico => "Mediate between both (+ relationship)";
+  @override
+  String get apoyarPrimeroTecnico => "Back the first player (the other may be upset)";
+  @override
+  String get escucharCriticaTecnico => "Listen and consider adjustments (+ relationship)";
+  @override
+  String get defenderSistemaTecnico => "Defend the system (risk of discontent)";
+  @override
+  String get repartirMeritoTecnico => "Credit the team (+ trust)";
+  @override
+  String get asumirMeritoTecnico => "Highlight your own work (trust risk)";
+  @override
+  String get abrirBandejaTecnico => "Open inbox";
+  @override
+  String get avisoMercadoTecnico => "The board wants your input before the market closes.";
+  @override
+  String get avisoVestuarioTecnico => "There is a locker room situation to address.";
+  @override
+  String get pausarMercadoTecnico => "Notify before market deadlines";
+  @override
+  String get pausarGravesTecnico => "Notify about serious conflicts";
+  @override
+  String get directorDeportivoTecnico => "Front office";
+  @override
+  String get peticionesTecnico => "Requests";
+  @override
+  String get solicitudFichajeTecnico => "Request a player";
+  @override
+  String get solicitudPuestoTecnico => "Reinforce a position";
+  @override
+  String get solicitudSalidaTecnico => "Suggest a departure";
+  @override
+  String get solicitudRenovarTecnico => "Request renewal";
+  @override
+  String get solicitudImprescindibleTecnico => "Mark as essential";
+  @override
+  String get solicitudDraftTecnico => "Draft priority";
+  @override
+  String get buscarJugadorTecnico => "Search players";
+  @override
+  String get enviarPeticionTecnico => "Send request";
+  @override
+  String get confirmarPeticionTecnico => "The front office will review your request and may complete a deal if viable.";
+  @override
+  String get peticionRealizadaTecnico => "Deal completed";
+  @override
+  String get peticionPrioridadTecnico => "Priority accepted";
+  @override
+  String get peticionPresupuestoTecnico => "Insufficient budget";
+  @override
+  String get peticionAcuerdoTecnico => "No viable deal";
+  @override
+  String get peticionNoPrioridadTecnico => "Not a front-office priority";
+  @override
+  String get peticionMercadoCerradoTecnico => "The market is closed";
+  @override
+  String get peticionPlantillaTecnico => "The roster is full";
+  @override
+  String get peticionJugadorTecnico => "Player unavailable for this deal";
+  @override
+  String get peticionProtegidoTecnico => "The front office agreed to retain the player";
+  @override
+  String get peticionPendienteTecnico => "Awaiting response";
+  @override
+  String get sinPeticionesTecnico => "No requests yet.";
+  @override
+  String get peticionNoAprobadaTecnico => "The front office has declined your request.";
+  @override
+  String get entrenamientosTecnico => "Training";
+  @override
+  String get planGeneralTecnico => "Team plan";
+  @override
+  String get trabajoIndividualTecnico => "Individual work";
+  @override
+  String get focoEquilibradoTecnico => "Balanced";
+  @override
+  String get focoAtaqueTecnico => "Offense";
+  @override
+  String get focoDefensaTecnico => "Defense";
+  @override
+  String get focoTiroTecnico => "Shooting";
+  @override
+  String get focoJuvenilTecnico => "Youth development";
+  @override
+  String get focoRecuperacionTecnico => "Recovery";
+  @override
+  String get sinIndividualTecnico => "No individual work";
+  @override
+  String get progresoEntrenoTecnico => "Training progress";
+  @override
+  String get mejorasEntrenoTecnico => "Attribute points gained this season";
+  @override
+  String get entrenoLimiteTecnico => "Up to three individual assignments. Improvements are gradual.";
+  @override
+  String get entrenoDescRecuperacionTecnico => "Recovery improves readiness but grants no attribute points.";
+  @override
+  String get autonomiaEntrenadorDetalle => "Suggest lineups and minutes. The coach decides the final rotation, style and roles.";
+  @override
+  String get sugerirRotacionEntrenador => "Suggest rotation";
+  @override
+  String get sugerenciaAceptadaEntrenador => "The coach accepts your lineup and minutes suggestion.";
+  @override
+  String get sugerenciaAjustadaEntrenador => "The coach has adjusted your suggestion to the team’s needs. Check the rotation to see the decision.";
+  @override
+  String get rolesDecididosEntrenador => "Roles decided by the coach";
+  @override
+  String get diferenciaObjetivoEntrenador => 'Difference from target';
+  @override
+  String get negociarObjetivoEntrenador => 'Negotiate target';
+  @override
+  String get margenObjetivoEntrenador => 'Extra salary cap room';
+  @override
+  String get objetivoPropuestoEntrenador => 'Proposed target';
+  @override
+  String get afinidadHistorica => 'Historical fit';
+  @override
+  String get filosofiaHistorica => 'Historical philosophy';
+  @override
+  String get filosofiaFlexible => 'Flexible';
+  @override
+  String nombreHabilidadEntrenador(HabilidadEntrenador habilidad) =>
+      switch (habilidad) {
+        HabilidadEntrenador.labia => 'Front office influence',
+        HabilidadEntrenador.liderazgo => 'Leadership',
+        HabilidadEntrenador.preparacionFisica => 'Physical preparation',
+        HabilidadEntrenador.desarrolloJuvenil => 'Youth development',
+        HabilidadEntrenador.tecnicaIndividual => 'Shooting and individual skills',
+        HabilidadEntrenador.entrenamientoDefensivo => 'Defensive training',
+        HabilidadEntrenador.tiroExterior => 'Outside shooting',
+        HabilidadEntrenador.juegoInterior => 'Inside game',
+        HabilidadEntrenador.juegoColectivo => 'Team offense',
+        HabilidadEntrenador.defensaExterior => 'Perimeter defense',
+        HabilidadEntrenador.defensaInterior => 'Interior defense',
+        HabilidadEntrenador.controlDelRitmo => 'Pace control',
+      };
+  @override
   String get equilibrado => 'Balanced';
   @override
   String get especialistaAtaque => 'Offensive specialist';
@@ -1550,6 +1786,17 @@ class TextosEn extends Textos {
   String get tutorialSiguiente => 'Tutorial · next stop';
   @override
   String get tuTemporada => 'Your season';
+  @override
+  String get resumenFinalGestion => "Career summary";
+  @override
+  String get legadoRegistroAviso => "Career records count tracked games only, without estimating statistics from before this feature.";
+  @override
+  String legadoTemporadas(int n) => "Seasons: $n";
+  @override
+  String legadoPlantilla(int n) => "Players in your franchise: $n";
+  @override
+  String legadoTrofeos(int liga, int copa) => "Titles: $liga · Cups: $copa";
+
   @override
   String get compartir => 'Share';
   @override

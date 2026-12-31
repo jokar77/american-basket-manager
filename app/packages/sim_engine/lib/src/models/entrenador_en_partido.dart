@@ -1,3 +1,5 @@
+import 'estilo_de_juego.dart';
+
 /// El entrenador de un equipo, tal y como lo ve el motor de simulación.
 ///
 /// Solo lleva lo que cambia un partido: cuánto mejora el ataque y cuánto
@@ -9,5 +11,13 @@ class EntrenadorEnPartido {
   final int ataque;
   final int defensa;
 
-  const EntrenadorEnPartido({required this.ataque, required this.defensa});
+  /// La app decide si debe respetar esta preferencia al alinear. El motor
+  /// recibe el estilo definitivo y conserva los pesos de simulación.
+  final EstiloDeJuego? preferencia;
+
+  const EntrenadorEnPartido({
+    required this.ataque,
+    required this.defensa,
+    this.preferencia,
+  });
 }

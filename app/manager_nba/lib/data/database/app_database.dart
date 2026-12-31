@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor.interceptWith(MemoriaDeLecturas()));
 
   @override
-  int get schemaVersion => 35;
+  int get schemaVersion => 37;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -73,13 +73,19 @@ class AppDatabase extends _$AppDatabase {
   /// que son de la época en que efectivamente no había nada que perder.
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
+        onCreate: (m) async {
+          await m.createAll();
+          await _crearEstadoEntrenador();
+          await _crearLegadoGestion();
+        },
         onUpgrade: (m, from, to) async {
           if (from < 20) {
             for (final tabla in allTables) {
               await m.deleteTable(tabla.actualTableName);
             }
             await m.createAll();
+            await _crearEstadoEntrenador();
+            await _crearLegadoGestion();
             return;
           }
 
@@ -233,7 +239,26 @@ class AppDatabase extends _$AppDatabase {
           // busca ahora el juego. Sin esto, quien siguiera una partida se
           // quedaría sin las carreras de antes de empezarla.
           if (from < 35) await _nombresRealesACodigos();
+
+          // 36: la identidad del entrenador del usuario. Las partidas
+          // anteriores se quedan sin fila y siguen siendo de Franquicia.
+          if (from < 36) await _crearEstadoEntrenador();
+          if (from < 37) await _crearLegadoGestion();
         },
+      );
+
+  // Documento de estado de una sola carrera por ranura. La estructura de
+  // sus campos se versiona en el repositorio de modo Entrenador.
+  Future<void> _crearEstadoEntrenador() => customStatement(
+        'CREATE TABLE IF NOT EXISTS entrenador_usuario ('
+        'id INTEGER PRIMARY KEY CHECK (id = 0), estado TEXT NOT NULL)',
+      );
+
+  Future<void> _crearLegadoGestion() => customStatement(
+        'CREATE TABLE IF NOT EXISTS legado_gestion ('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT, temporada INTEGER NOT NULL, '
+        'clave TEXT NOT NULL, equipo TEXT NOT NULL, ganado INTEGER NOT NULL, '
+        'titulo TEXT, jugadores TEXT NOT NULL, UNIQUE(temporada, clave))',
       );
 
   Future<void> _nombresRealesACodigos() async {
