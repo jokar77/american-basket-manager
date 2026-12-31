@@ -1728,6 +1728,54 @@ class TextosIt extends Textos {
   String get logrosModoJugador => 'Traguardi giocatore';
 
   @override
+  String get equipoPersonalJugador => 'Staff personale';
+
+  @override
+  String get equipoPersonalDetalleJugador => 'Uno specialista per la prossima stagione. Nessun rinnovo automatico; annullabile prima di avanzare.';
+
+  @override
+  String get saldoCarreraJugador => 'Saldo della carriera';
+
+  @override
+  String get gastosPersonalJugador => 'Spese per specialisti';
+
+  @override
+  String get reservaPersonalJugador => 'Prenotazione in sospeso';
+
+  @override
+  String get saldoLegadoJugador => 'Patrimonio netto trasferito al lascito';
+
+  @override
+  String get contratarJugador => 'Ingaggia';
+
+  @override
+  String get cancelarReservaJugador => 'Annulla prenotazione';
+
+  @override
+  String get reservadoJugador => 'Prenotato';
+
+  @override
+  String get ingresosBrutosJugador => 'Stipendi incassati';
+
+  @override
+  String get fisioterapiaJugador => 'Fisioterapia';
+
+  @override
+  String get fisioterapiaDetalleJugador => 'Riduce del 15% il rischio base di infortunio nella stagione. Gli infortuni restano possibili.';
+
+  @override
+  String get preparacionJugador => 'Preparazione tecnica e fisica';
+
+  @override
+  String get preparacionDetalleJugador => 'Aggiunge 1 punto alla crescita annuale senza aumentare il potenziale nascosto.';
+
+  @override
+  String get representacionJugador => 'Rappresentanza';
+
+  @override
+  String get representacionDetalleJugador => 'Migliora del 5% il valore di mercato per i nuovi contratti, nei limiti salariali.';
+
+  @override
   String get hazanasJugador => 'Imprese';
 
   @override

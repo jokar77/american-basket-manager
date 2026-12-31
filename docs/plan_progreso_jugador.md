@@ -80,3 +80,8 @@ Ocho salas comprables por separado: campeones, premios, Hall of Fame, récords, 
 ## Hazañas y avisos
 
 12 logros de contexto (robo del draft, lealtad, regreso, novato campeón, dinastía, triple corona, doblete, renacer, oro nacional, longevidad, triple doble, tres equipos campeones), con objetivos globales de 1, 5 y 10 personajes distintos. La lesión grave se conserva en las fotos de temporadas ya cerradas. Las fotos antiguas sin historia no inventan hazañas. Una sección expandible en los logros individuales/globales enseña condiciones, peldaños y barras. Los avisos agrupan los desbloqueos estadísticos y contextuales nuevos de cada tanda; se comparan las claves antes y después de guardar en una transacción compartida. Sin nueva migración; caché provisional v26.
+
+
+## Equipo personal durante la carrera
+
+Tres servicios opcionales por temporada: fisioterapia (3 M$, -15% riesgo base de lesión), preparación técnica y física (5 M$, +1 al efecto anual de media sin modificar el techo), representación (2 M$, +5% al valor de mercado de nuevos contratos, respetando los límites y sin tocar contratos firmados). Solo uno, se reserva con salarios ya cobrados y se puede cancelar antes de avanzar. Sin renovación automática: en una tanda beneficia únicamente a la primera temporada. El coste se devenga al cerrar ese año; al retirarse una reserva sin usar queda liberada. El patrimonio global recibe ingresos netos al retiro, pero las estadísticas y logros de ganancias siguen contando los salarios brutos. Los precios y efectos son iniciales, pendientes de calibración. Migración 39 aditiva para tabla local, posterior a 36/37/38; limpiar al reiniciar ranura después de archivarla. Caché provisional v27.

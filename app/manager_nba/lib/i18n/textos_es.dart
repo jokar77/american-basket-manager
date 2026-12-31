@@ -1721,6 +1721,54 @@ class TextosEs extends Textos {
   String get logrosModoJugador => 'Logros de jugador';
 
   @override
+  String get equipoPersonalJugador => 'Equipo personal';
+
+  @override
+  String get equipoPersonalDetalleJugador => 'Un especialista para la próxima temporada. Sin renovación automática; puedes cancelar antes de avanzar.';
+
+  @override
+  String get saldoCarreraJugador => 'Saldo de la carrera';
+
+  @override
+  String get gastosPersonalJugador => 'Gastado en especialistas';
+
+  @override
+  String get reservaPersonalJugador => 'Reserva pendiente';
+
+  @override
+  String get saldoLegadoJugador => 'Patrimonio que pasa al legado';
+
+  @override
+  String get contratarJugador => 'Contratar';
+
+  @override
+  String get cancelarReservaJugador => 'Cancelar reserva';
+
+  @override
+  String get reservadoJugador => 'Reservado';
+
+  @override
+  String get ingresosBrutosJugador => 'Salarios cobrados';
+
+  @override
+  String get fisioterapiaJugador => 'Fisioterapia';
+
+  @override
+  String get fisioterapiaDetalleJugador => 'Reduce un 15% el riesgo base de lesión de esa temporada. No elimina las lesiones.';
+
+  @override
+  String get preparacionJugador => 'Preparación técnica y física';
+
+  @override
+  String get preparacionDetalleJugador => 'Añade 1 punto al efecto de desarrollo anual, sin subir el potencial oculto.';
+
+  @override
+  String get representacionJugador => 'Representación';
+
+  @override
+  String get representacionDetalleJugador => 'Mejora un 5% el valor de mercado para contratos nuevos, respetando los límites salariales.';
+
+  @override
   String get hazanasJugador => 'Hazañas';
 
   @override

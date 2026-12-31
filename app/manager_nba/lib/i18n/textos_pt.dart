@@ -1725,6 +1725,54 @@ class TextosPt extends Textos {
   String get logrosModoJugador => 'Conquistas de jogador';
 
   @override
+  String get equipoPersonalJugador => 'Equipe pessoal';
+
+  @override
+  String get equipoPersonalDetalleJugador => 'Um especialista para a próxima temporada. Sem renovação automática; cancele antes de avançar.';
+
+  @override
+  String get saldoCarreraJugador => 'Saldo da carreira';
+
+  @override
+  String get gastosPersonalJugador => 'Gasto com especialistas';
+
+  @override
+  String get reservaPersonalJugador => 'Reserva pendente';
+
+  @override
+  String get saldoLegadoJugador => 'Patrimônio líquido transferido ao legado';
+
+  @override
+  String get contratarJugador => 'Contratar';
+
+  @override
+  String get cancelarReservaJugador => 'Cancelar reserva';
+
+  @override
+  String get reservadoJugador => 'Reservado';
+
+  @override
+  String get ingresosBrutosJugador => 'Salários recebidos';
+
+  @override
+  String get fisioterapiaJugador => 'Fisioterapia';
+
+  @override
+  String get fisioterapiaDetalleJugador => 'Reduz em 15% o risco base de lesão da temporada. Lesões ainda são possíveis.';
+
+  @override
+  String get preparacionJugador => 'Preparação técnica e física';
+
+  @override
+  String get preparacionDetalleJugador => 'Adiciona 1 ponto ao efeito de desenvolvimento anual, sem elevar o potencial oculto.';
+
+  @override
+  String get representacionJugador => 'Representação';
+
+  @override
+  String get representacionDetalleJugador => 'Melhora em 5% o valor de mercado para novos contratos, respeitando os limites salariais.';
+
+  @override
   String get hazanasJugador => 'Feitos';
 
   @override

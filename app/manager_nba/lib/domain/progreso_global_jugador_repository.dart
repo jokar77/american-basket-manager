@@ -3,6 +3,7 @@ import 'dart:math';
 
 import '../data/database/app_database.dart';
 import 'carrera_repository.dart';
+import 'equipo_personal_jugador_repository.dart';
 import 'modo_carrera_repository.dart';
 import 'progreso_global_jugador.dart';
 
@@ -50,6 +51,7 @@ Future<ResumenJugadorGlobal?> leerResumenJugadorGlobal(
             ? carrera!.mejorMedia
             : estado.media,
         ganancias: extras.gananciasTotales,
+        gastosPersonales: await gastoPersonalCerradoJugador(db, estado.temporadaNba),
         puestoDraft: estado.puestoDraft,
         retirado: retirado,
         hallDeLaFama: hall,

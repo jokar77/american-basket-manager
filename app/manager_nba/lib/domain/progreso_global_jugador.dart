@@ -62,6 +62,7 @@ class ResumenJugadorGlobal {
     this.allStar = 0,
     this.mejorMedia = 0,
     this.ganancias = 0,
+    this.gastosPersonales = 0,
     this.puestoDraft,
     this.retirado = false,
     this.hallDeLaFama = false,
@@ -86,6 +87,8 @@ class ResumenJugadorGlobal {
   final int mejorMedia;
   /// Salarios cobrados, no el saldo disponible tras gastar.
   final int ganancias;
+  final int gastosPersonales;
+  int get patrimonioNeto => ganancias > gastosPersonales ? ganancias - gastosPersonales : 0;
   final int? puestoDraft;
   final bool retirado;
   final bool hallDeLaFama;
@@ -109,6 +112,7 @@ class ResumenJugadorGlobal {
         'allStar': allStar,
         'mejorMedia': mejorMedia,
         'ganancias': ganancias,
+        'gastosPersonales': gastosPersonales,
         'puestoDraft': puestoDraft,
         'retirado': retirado,
         'hallDeLaFama': hallDeLaFama,
@@ -134,6 +138,7 @@ class ResumenJugadorGlobal {
         allStar: datos['allStar'] as int,
         mejorMedia: datos['mejorMedia'] as int,
         ganancias: datos['ganancias'] as int,
+        gastosPersonales: datos['gastosPersonales'] as int? ?? 0,
         puestoDraft: datos['puestoDraft'] as int?,
         retirado: datos['retirado'] as bool,
         hallDeLaFama: datos['hallDeLaFama'] as bool,

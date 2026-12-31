@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor.interceptWith(MemoriaDeLecturas()));
 
   @override
-  int get schemaVersion => 38;
+  int get schemaVersion => 39;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -77,6 +77,7 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           await _crearRegistroJugador();
           await _crearPatrimonioJugador();
+          await _crearEquipoPersonalJugador();
         },
         onUpgrade: (m, from, to) async {
           if (from < 20) {
@@ -86,6 +87,7 @@ class AppDatabase extends _$AppDatabase {
             await m.createAll();
             await _crearRegistroJugador();
             await _crearPatrimonioJugador();
+            await _crearEquipoPersonalJugador();
             return;
           }
 
@@ -244,6 +246,7 @@ class AppDatabase extends _$AppDatabase {
           // la migración del Modo Entrenador (integrar aquella primero).
           if (from < 37) await _crearRegistroJugador();
           if (from < 38) await _crearPatrimonioJugador();
+          if (from < 39) await _crearEquipoPersonalJugador();
         },
       );
 
@@ -266,6 +269,14 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE TABLE IF NOT EXISTS patrimonio_jugador ('
       'clave TEXT PRIMARY KEY NOT NULL, coste INTEGER NOT NULL CHECK(coste > 0))',
+    );
+  }
+
+  Future<void> _crearEquipoPersonalJugador() async {
+    await customStatement(
+      'CREATE TABLE IF NOT EXISTS equipo_personal_jugador ('
+      'temporada INTEGER PRIMARY KEY CHECK(temporada > 0), '
+      'especialista TEXT NOT NULL, coste INTEGER NOT NULL CHECK(coste > 0))',
     );
   }
 

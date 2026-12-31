@@ -924,6 +924,22 @@ abstract class Textos {
 
   String get logros;
   String get logrosModoJugador;
+  String get equipoPersonalJugador;
+  String get equipoPersonalDetalleJugador;
+  String get saldoCarreraJugador;
+  String get gastosPersonalJugador;
+  String get reservaPersonalJugador;
+  String get saldoLegadoJugador;
+  String get contratarJugador;
+  String get cancelarReservaJugador;
+  String get reservadoJugador;
+  String get ingresosBrutosJugador;
+  String get fisioterapiaJugador;
+  String get fisioterapiaDetalleJugador;
+  String get preparacionJugador;
+  String get preparacionDetalleJugador;
+  String get representacionJugador;
+  String get representacionDetalleJugador;
   String get hazanasJugador;
   ({String titulo, String detalle}) hazanaJugador(HazanaJugador hazana);
   String get museoJugador;

@@ -7,6 +7,7 @@ import 'camisetas_repository.dart';
 import 'carrera_repository.dart';
 import 'curva_estadisticas.dart';
 import 'dorsales_repository.dart';
+import 'equipo_personal_jugador_repository.dart';
 import 'eventos_de_carrera.dart';
 import 'hall_fama_repository.dart';
 import 'liga_de_carrera.dart';
@@ -333,26 +334,29 @@ Future<void> crearPartidaCarrera(
   final media = 38 + rng.nextInt(8);
   final talento = sortearTalento(rng);
 
-  await db.into(db.partidaCarrera).insertOnConflictUpdate(
-        PartidaCarreraCompanion.insert(
-          id: const Value(0),
-          apellido: identidad.apellido,
-          dorsal: identidad.dorsal,
-          posicion: identidad.posicion,
-          nacionalidad: identidad.nacionalidad,
-          edad: const Value(edadInicialCarrera),
-          fase: const Value('juvenil'),
-          media: Value(media),
-          potencial: Value(talento.techo),
-          edadPlenitud: Value(talento.edadPlenitud),
-          precocidad: Value(talento.precocidad),
-          fragilidad: Value(talento.fragilidad),
-          atrTiro3: Value(_atributoInicial(media, rng)),
-          atrAtaque: Value(_atributoInicial(media, rng)),
-          atrDefensa: Value(_atributoInicial(media, rng)),
-          cadenciaAnios: Value(identidad.cadenciaAnios),
-        ),
-      );
+  await db.transaction(() async {
+    await db.customStatement('DELETE FROM equipo_personal_jugador');
+    await db.into(db.partidaCarrera).insertOnConflictUpdate(
+          PartidaCarreraCompanion.insert(
+            id: const Value(0),
+            apellido: identidad.apellido,
+            dorsal: identidad.dorsal,
+            posicion: identidad.posicion,
+            nacionalidad: identidad.nacionalidad,
+            edad: const Value(edadInicialCarrera),
+            fase: const Value('juvenil'),
+            media: Value(media),
+            potencial: Value(talento.techo),
+            edadPlenitud: Value(talento.edadPlenitud),
+            precocidad: Value(talento.precocidad),
+            fragilidad: Value(talento.fragilidad),
+            atrTiro3: Value(_atributoInicial(media, rng)),
+            atrAtaque: Value(_atributoInicial(media, rng)),
+            atrDefensa: Value(_atributoInicial(media, rng)),
+            cadenciaAnios: Value(identidad.cadenciaAnios),
+          ),
+        );
+  });
 }
 
 /// Elige [organizacion] (una de las de `rutasJuveniles[nacionalidad]`) como
@@ -755,12 +759,14 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
         ..where((t) => t.id.equals(fila.jugadorId!)))
       .getSingle();
   final temporada = fila.temporadaNba + 1;
+  final especialista = await especialistaDeTemporada(db, temporada);
 
   // 1) ¿Te lesionas? Y la temporada del equipo, contigo o sin ti.
   final lesion = sortearLesion(
     rng: rng,
     edad: jugador.edad,
-    fragilidad: fila.fragilidad * fila.riesgoDelVerano,
+    fragilidad: fila.fragilidad * fila.riesgoDelVerano *
+        (especialista?.factorFragilidad ?? 1.0),
     riesgoExtra: riesgoLesion,
   );
   final niveles = await leerNivelesDeEquipos(db);
@@ -849,7 +855,7 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
         precocidad: fila.precocidad,
         factorLongevidad: jugador.factorLongevidad,
         rng: rng,
-        efectoMedia: efectoMedia,
+        efectoMedia: efectoMedia + (especialista?.efectoMedia ?? 0),
       ) -
       (lesion?.perdidaMedia ?? 0);
 
@@ -901,7 +907,9 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
   final nivelesNuevos = await moverNivelesDeEquipos(db, niveles, rng);
   final aniosRestantes = jugador.aniosContrato - 1;
   final renueva = aniosRestantes <= 0;
-  final valorDeMercado = salarioEstimado(media: nuevaMedia, edad: nuevaEdad);
+  final valorBase = salarioEstimado(media: nuevaMedia, edad: nuevaEdad);
+  final valorDeMercado = (especialista?.mejorarOferta(valorBase) ?? valorBase)
+      .clamp(salarioMinimo, salarioMaximo);
   final ofertaQuedarse = OfertaDeEquipo(
     equipo: jugador.equipo,
     salario: renueva ? valorDeMercado : jugador.salario,

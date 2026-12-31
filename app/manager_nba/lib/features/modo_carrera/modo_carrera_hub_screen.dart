@@ -6,6 +6,7 @@ import '../../data/database/app_database.dart';
 import '../../domain/carrera_repository.dart';
 import '../../domain/entrenadores_repository.dart' show formatearMillones;
 import '../../domain/equipos_info.dart';
+import '../../domain/equipo_personal_jugador_repository.dart';
 import '../../domain/lideres_historicos_repository.dart';
 import '../../domain/modo_carrera_repository.dart';
 import '../../domain/progreso_global_jugador_repository.dart';
@@ -16,6 +17,7 @@ import '../../shared/equipo_logo.dart';
 import '../../shared/estilo.dart';
 import '../../shared/numeros.dart';
 import 'logros_jugador_screen.dart';
+import 'equipo_personal_jugador_screen.dart';
 
 /// El hub del Modo Carrera: una única pantalla que cambia de contenido y de
 /// botón según la fase de la partida (juvenil, predraft, nba, retirado), en
@@ -570,6 +572,18 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                   ),
                 ],
                 const SizedBox(height: 24),
+                if (_estado.fase == FaseCarrera.nba) ...[
+                  TextButton.icon(
+                    onPressed: _avanzando ? null : () => _accionar(() async {
+                      await Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => EquipoPersonalJugadorScreen(db: widget.db),
+                      ));
+                    }),
+                    icon: const Icon(Icons.medical_services),
+                    label: Text(textos.equipoPersonalJugador),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 if (widget.registroCompartido != null) ...[
                   TextButton.icon(
                     onPressed: _avanzando ? null : () => _accionar(_abrirLogrosJugador),
@@ -1005,6 +1019,7 @@ class _DatosDeRetiro {
   final bool enHallDeLaFama;
   final List<String> camisetasRetiradas;
   final ExtrasDeCarrera extras;
+  final FinanzasCarreraJugador finanzas;
   final int? puestoDraft;
   final PuestosHistoricos puestos;
 
@@ -1013,6 +1028,7 @@ class _DatosDeRetiro {
     required this.enHallDeLaFama,
     required this.camisetasRetiradas,
     required this.extras,
+    required this.finanzas,
     required this.puestoDraft,
     required this.puestos,
   });
@@ -1038,6 +1054,7 @@ class _ResumenDeRetiro extends StatelessWidget {
       enHallDeLaFama: hof != null,
       camisetasRetiradas: camisetas.map((c) => c.equipo).toList(),
       extras: await leerExtrasDeCarrera(db),
+      finanzas: await leerFinanzasCarreraJugador(db),
       puestoDraft: (await leerPartidaCarrera(db))?.puestoDraft,
       puestos: await leerPuestosHistoricos(db, jugadorId),
     );
@@ -1089,6 +1106,11 @@ class _ResumenDeRetiro extends StatelessWidget {
                               datos.extras.gananciasTotales)),
                   ],
                 ),
+                if (datos.finanzas.gastado > 0) ...[
+                  const SizedBox(height: 6),
+                  Text('${textos.gastosPersonalJugador}: ${formatearMillones(datos.finanzas.gastado)}'),
+                  Text('${textos.saldoLegadoJugador}: ${formatearMillones(datos.finanzas.patrimonioNeto)}'),
+                ],
                 const SizedBox(height: 10),
                 Row(
                   children: [
