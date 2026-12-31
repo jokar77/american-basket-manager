@@ -43,8 +43,11 @@ class _EquipoPersonalJugadorScreenState extends State<EquipoPersonalJugadorScree
       }
       setState(() => _datos = leerFinanzasCarreraJugador(widget.db));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(textos.noSePudoCargarResumen(error.toString()))));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(textos.noSePudoCargarResumen(error.toString()))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _procesando = false);
     }
@@ -58,8 +61,11 @@ class _EquipoPersonalJugadorScreenState extends State<EquipoPersonalJugadorScree
       await cancelarEspecialistaJugador(widget.db, f.temporadaSiguiente);
       if (mounted) setState(() => _datos = leerFinanzasCarreraJugador(widget.db));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(textos.noSePudoCargarResumen(error.toString()))));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(textos.noSePudoCargarResumen(error.toString()))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _procesando = false);
     }
