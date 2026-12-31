@@ -8,6 +8,7 @@ import 'calendario_repository.dart';
 import 'campeones_repository.dart';
 import 'franquicia_repository.dart';
 import 'grupos_torneo.dart';
+import 'legado_gestion_repository.dart';
 
 /// Récord de un equipo en sus 4 partidos de grupo de la NBA Cup: victorias,
 /// derrotas y diferencia de puntos (para desempatar).
@@ -352,6 +353,11 @@ Future<({SerieTorneo serie, sim.Boxscore? boxscore})> _simularPartidoDeSerieTorn
 
   await guardarBoxscoreDeSerie(db,
       origen: 'torneo', serieId: serieId, boxscore: boxscore);
+  if (serie.equipoA == equipoUsuario || serie.equipoB == equipoUsuario) {
+    await registrarPartidoLegado(db,
+      clave: 'copa:$serieId', boxscore: boxscore,
+      equipoCampeon: serie.ronda == 3 ? ganador : null, titulo: 'copa');
+  }
 
   await (db.update(db.seriesTorneo)..where((t) => t.id.equals(serieId)))
       .write(SeriesTorneoCompanion(ganador: Value(ganador)));

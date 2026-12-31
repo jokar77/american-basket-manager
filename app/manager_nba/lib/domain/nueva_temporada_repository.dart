@@ -10,7 +10,10 @@ import 'carrera_repository.dart';
 import 'contratos_repository.dart';
 import 'dorsales_repository.dart';
 import 'entrenadores_repository.dart';
+import 'entrenador_usuario_repository.dart';
+import 'peticiones_entrenador_repository.dart' show jugadoresImprescindibles;
 import 'leyendas.dart';
+import 'legado_gestion_repository.dart';
 import 'draft_repository.dart';
 import 'equipos_especiales.dart';
 import 'eventos_narrativos_repository.dart' show limpiarEventosDeLaTemporada;
@@ -21,6 +24,7 @@ import 'legado_real_repository.dart';
 import 'ofertas_repository.dart';
 import 'patrocinadores_repository.dart' show caducarPatrocinios;
 import 'progresion_repository.dart';
+import 'entrenamiento_tecnico_repository.dart';
 import 'traspasos_cpu_repository.dart';
 import 'verano_repository.dart';
 
@@ -186,7 +190,21 @@ Future<CierreDeTemporada> _cerrarTemporada(
   }
 
   final temporada = await leerTemporada(db);
+  if (temporada.numero >= limiteTemporadasGestion) {
+    throw StateError('La partida ha alcanzado su límite de temporadas');
+  }
   final ordenDeDraft = await _ordenDeDraft(db);
+  final record = await recordDeEstaTemporada(db, equipoUsuario);
+  final usuarioEntrenador = await leerEntrenadorUsuario(db);
+  if (usuarioEntrenador != null) {
+    final titulo = await (db.select(db.historialCampeones)
+          ..where((c) => c.temporada.equals(temporada.numero) &
+              c.equipo.equals(equipoUsuario) & c.tipo.equals('nba')))
+        .getSingleOrNull();
+    await premiarTemporadaEntrenador(db,
+        temporada: temporada.numero, victorias: record.victorias,
+        titulo: titulo != null);
+  }
 
   // El verano entero se limpia AQUÍ, al cerrar, y no al rematar la
   // pretemporada: la pantalla donde eliges los patrocinadores del año nuevo
@@ -217,6 +235,7 @@ Future<CierreDeTemporada> _cerrarTemporada(
     for (final e in await db.select(db.entrenadores).get())
       if (esFranquicia(e.equipo)) e.equipo: e.atrDesarrollo,
   };
+  await aplicarEntrenamientosAutomaticos(db);
   final cambios = await envejecerLiga(db,
       random: rng, desarrolloPorEquipo: desarrollo);
   final retirados = cambios.where((c) => c.seRetira).toList();
@@ -244,7 +263,7 @@ Future<CierreDeTemporada> _cerrarTemporada(
   // decidas tú en la pantalla de renovaciones.
   await descontarAnioDeContrato(db);
   await resolverVencimientosDeLaCpu(db,
-      equipoUsuario: equipoUsuario, random: rng);
+      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '', random: rng);
 
   await iniciarDraft(
     db,
@@ -334,8 +353,11 @@ Future<ResumenPretemporada> _finalizarPretemporada(
   // entre ellos antes de que arranque el año. Va después del draft y de la
   // agencia libre, con las plantillas ya cerradas, para que nadie se quede
   // roto por un traspaso hecho sobre una foto vieja.
-  final traspasosDeLaLiga =
-      await ejecutarTraspasosDeLaCpu(db, equipoUsuario: equipoUsuario, random: rng);
+  final usuarioEntrenador = await leerEntrenadorUsuario(db);
+  final traspasosDeLaLiga = await ejecutarTraspasosDeLaCpu(db,
+      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '',
+      protegidos: jugadoresImprescindibles(usuarioEntrenador, equipoUsuario, cierre.temporadaCerrada),
+      random: rng);
 
   // Las ofertas de la temporada pasada ya no valen.
   await borrarOfertas(db);
@@ -460,8 +482,9 @@ Future<void> _cerrarVentanaDeAgenciaLibre(
   int? claseDelDraft,
   Random? random,
 }) async {
+  final usuarioEntrenador = await leerEntrenadorUsuario(db);
   await completarPlantillasDeLaCpu(db,
-      equipoUsuario: equipoUsuario,
+      equipoUsuario: usuarioEntrenador == null ? equipoUsuario : '',
       claseDelDraft: claseDelDraft,
       random: random);
 

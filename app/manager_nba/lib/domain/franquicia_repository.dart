@@ -11,11 +11,14 @@ import 'dorsales_repository.dart';
 import 'entrenadores_repository.dart';
 import 'equipos_especiales.dart';
 import 'eventos_narrativos_repository.dart' show multiplicadorDeEventos;
+import 'entrenador_usuario_repository.dart';
+import 'entrenamiento_tecnico.dart';
 import 'forma_repository.dart';
 import 'jugador_mapping.dart';
 import 'lesiones_repository.dart';
 import 'picks_repository.dart';
 import 'estilo_repository.dart';
+import 'filosofia_franquicia.dart';
 import 'posiciones.dart';
 
 // Media docena de sitios usan `posicionesEquipo` a través de este
@@ -149,6 +152,8 @@ Future<void> nuevaFranquicia(AppDatabase db) async {
     await db.delete(db.veranoEnCurso).go();
     await db.delete(db.efectosDeEvento).go();
     await db.delete(db.historialCampeones).go();
+    await db.customStatement('DELETE FROM entrenador_usuario');
+    await db.customStatement('DELETE FROM legado_gestion');
     await db.delete(db.partidaCarrera).go();
     // La próxima carrera debe tener su propia identidad; la foto de la
     // anterior permanece intacta en la base de ajustes.
@@ -524,6 +529,10 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
   // Y solo aquí: los eventos son decisiones tuyas y los otros 29 equipos no
   // las tienen, así que sus alineaciones no lo miran.
   final animo = await multiplicadorDeEventos(db);
+  final tecnicoUsuario = await leerEntrenadorUsuario(db);
+  final vestuario = tecnicoUsuario?.equipo == equipoUsuario &&
+      tecnicoUsuario?.bandeja.equipoRevision == equipoUsuario
+      ? tecnicoUsuario?.bandeja : null;
   final plantilla = await (db.select(db.jugadores)
         ..where((t) => t.equipo.equals(equipoUsuario)))
       .get();
@@ -546,7 +555,9 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
       esSextoHombre: esSextoHombre,
       factorForma: (formas[jugadorRow.id] ?? 1.0) *
           (penalizacionLeve[jugadorRow.id] ?? 1.0) *
-          animo,
+          animo * (vestuario?.relacionDe(jugadorRow.id).factorRendimiento ?? 1.0) *
+          (tecnicoUsuario != null && tecnicoUsuario.equipo == equipoUsuario
+            ? factorRecuperacion(tecnicoUsuario.habilidades, tecnicoUsuario.entrenamiento, jugadorRow.id) : 1.0),
     );
   }
 
@@ -674,12 +685,13 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
     }
   }
 
+  final entrenador = await entrenadorEnPartidoDe(db, equipoUsuario);
   return sim.EquipoPartido(
     nombre: equipoUsuario,
     jugadores: jugadoresEnPartido,
-    entrenador: await entrenadorEnPartidoDe(db, equipoUsuario),
+    entrenador: entrenador,
     estilo: await leerEstilo(db) ??
-        sim.EstiloDeJuego.recomendadoPara(jugadoresEnPartido),
+        estiloDelBanquillo(equipoUsuario, jugadoresEnPartido, entrenador),
     bajas: bajasDe(plantilla, lesionados, jugadoresEnPartido),
   );
 }

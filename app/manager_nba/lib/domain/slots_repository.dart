@@ -1,6 +1,8 @@
 import '../data/database/almacenamiento.dart';
 import '../data/database/app_database.dart';
 import 'franquicia_repository.dart';
+import 'entrenador_usuario_repository.dart';
+import 'partida_entrenador.dart';
 import 'modo_carrera_repository.dart';
 import 'nueva_temporada_repository.dart';
 import 'permisos.dart';
@@ -249,6 +251,7 @@ class ResumenSlot {
   /// [equipo] y [carrera] nunca son distintos de null a la vez: una ranura
   /// es de un modo o del otro.
   final EstadoCarrera? carrera;
+  final EstadoEntrenadorUsuario? entrenadorUsuario;
 
   /// Si esta ranura es de las que solo trae la versión completa. Se enseña
   /// igualmente, con su candado: esconderla dejaría al jugador sin saber
@@ -264,6 +267,7 @@ class ResumenSlot {
     this.derrotas = 0,
     this.titulos = 0,
     this.carrera,
+    this.entrenadorUsuario,
     this.bloqueada = false,
   });
 
@@ -316,6 +320,7 @@ Future<ResumenSlot> leerResumenDeSlot(int slot) async {
       return ResumenSlot(numero: slot, carrera: carrera);
     }
 
+    final entrenadorUsuario = await leerEntrenadorUsuario(db);
     final temporada = await leerTemporada(db);
     final record = await (db.select(db.resultadoTemporada)
           ..where((t) => t.equipo.equals(equipo)))
@@ -325,10 +330,13 @@ Future<ResumenSlot> leerResumenDeSlot(int slot) async {
     return ResumenSlot(
       numero: slot,
       equipo: equipo,
+      entrenadorUsuario: entrenadorUsuario,
       temporada: temporada.numero,
       anioInicio: temporada.anioInicio,
-      victorias: record?.victorias ?? 0,
-      derrotas: record?.derrotas ?? 0,
+      victorias: entrenadorUsuario != null && entrenadorUsuario.equipo == null
+          ? 0 : record?.victorias ?? 0,
+      derrotas: entrenadorUsuario != null && entrenadorUsuario.equipo == null
+          ? 0 : record?.derrotas ?? 0,
       titulos: titulos
           .where((c) => c.equipo == equipo && c.logradoPorUsuario)
           .length,

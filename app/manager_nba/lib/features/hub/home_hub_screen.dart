@@ -10,6 +10,13 @@ import '../../domain/campeones_repository.dart';
 import '../../domain/conferencias.dart';
 import '../../domain/contratos_repository.dart';
 import '../../domain/entrenadores_repository.dart';
+import '../../domain/entrenador_usuario_repository.dart';
+import '../../domain/bandeja_entrenador_repository.dart';
+import '../modo_entrenador/bandeja_entrenador_screen.dart';
+import '../modo_entrenador/direccion_deportiva_screen.dart';
+import '../modo_entrenador/entrenamientos_tecnico_screen.dart';
+import '../../domain/franquicia_repository.dart' show leerEquipoFranquicia;
+import '../modo_entrenador/busqueda_entrenador_screen.dart';
 import '../../domain/eventos_narrativos_repository.dart';
 import '../../domain/equipos_info.dart';
 import '../../main.dart' show routeObserver;
@@ -36,6 +43,7 @@ import '../temporada/legado_screen.dart';
 import '../temporada/resumen_temporada_screen.dart';
 import '../torneo/torneo_screen.dart';
 import '../mercado/agencia_libre_screen.dart';
+import '../modo_entrenador/perfil_entrenador_usuario_screen.dart';
 import '../mercado/entrenador_screen.dart';
 import '../mercado/ofertas_screen.dart';
 import '../mercado/traspasos_screen.dart';
@@ -51,6 +59,7 @@ import '../../shared/pantalla.dart';
 class HomeHubScreen extends StatefulWidget {
   final AppDatabase db;
   final String equipo;
+  final bool esEntrenador;
 
   /// Solo para los tests: siembra el azar de simular desde la tarjeta de
   /// próximo partido. Ver `simularHastaConDialogo`.
@@ -61,6 +70,7 @@ class HomeHubScreen extends StatefulWidget {
     required this.db,
     required this.equipo,
     this.random,
+    this.esEntrenador = false,
   });
 
   @override
@@ -89,6 +99,7 @@ class _EstadoDelHub {
   final bool temporadaCompleta;
   final bool copaSembrada;
   final int ofertas;
+  final int mensajesTecnico;
   final int temporada;
 
   /// El año de verdad de esta temporada ("2030-31"). "Temporada 5" no le
@@ -131,6 +142,7 @@ class _EstadoDelHub {
     required this.temporadaCompleta,
     required this.copaSembrada,
     required this.ofertas,
+    this.mensajesTecnico = 0,
     required this.temporada,
     required this.anioTemporada,
     required this.victorias,
@@ -193,6 +205,8 @@ class _Destino {
 }
 
 class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
+  late String _equipo = widget.equipo;
+  bool _buscandoEmpleo = false;
   late Future<_EstadoDelHub> _estadoFuture = _cargarEstado();
 
   @override
@@ -204,20 +218,25 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   }
 
   Future<_EstadoDelHub> _cargarEstado() async {
-    final completa = await temporadaRegularCompleta(widget.db, widget.equipo);
+    if (widget.esEntrenador) {
+      _equipo = await leerEquipoFranquicia(widget.db) ?? _equipo;
+      final fecha = await fechaActualDeLaLiga(widget.db);
+      if (fecha != null) await prepararMensajesDirectiva(widget.db, fecha, fecha);
+    }
+    final completa = await temporadaRegularCompleta(widget.db, _equipo);
     final copaSembrada = (await leerSeriesTorneo(widget.db)).isNotEmpty;
-    final ofertas = (await ofertasPendientes(widget.db, widget.equipo)).length;
+    final ofertas = (await ofertasPendientes(widget.db, _equipo)).length;
     final temporada = await leerTemporada(widget.db);
-    final titulos = await titulosEnLaPartida(widget.db, widget.equipo);
+    final titulos = await titulosEnLaPartida(widget.db, _equipo);
     final record = await (widget.db.select(widget.db.resultadoTemporada)
-          ..where((t) => t.equipo.equals(widget.equipo)))
+          ..where((t) => t.equipo.equals(_equipo)))
         .getSingleOrNull();
-    final masa = await masaSalarial(widget.db, widget.equipo);
+    final masa = await masaSalarial(widget.db, _equipo);
 
     // Puesto en la conferencia, por porcentaje de victorias — que es como se
     // ordena una clasificación de la NBA. A mitad de temporada no todos han
     // jugado los mismos partidos, así que por victorias a secas engañaría.
-    final conferencia = conferenciaPorEquipo[widget.equipo] ?? 'Oeste';
+    final conferencia = conferenciaPorEquipo[_equipo] ?? 'Oeste';
     final todos = await widget.db.select(widget.db.resultadoTemporada).get();
     final deMiConferencia = todos
         .where((r) => conferenciaPorEquipo[r.equipo] == conferencia)
@@ -232,14 +251,14 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         return porPct != 0 ? porPct : a.equipo.compareTo(b.equipo);
       });
     final puesto =
-        deMiConferencia.indexWhere((r) => r.equipo == widget.equipo) + 1;
+        deMiConferencia.indexWhere((r) => r.equipo == _equipo) + 1;
 
-    final entrenador = await leerEntrenadorDe(widget.db, widget.equipo);
+    final entrenador = await leerEntrenadorDe(widget.db, _equipo);
 
     // El primero sin jugar, ordenado por fecha. No hace falta pasar por
     // `proximaFechaPendiente` (que solo devuelve la fecha): aquí hace falta
     // la fila entera, para saber contra quién y si es en casa.
-    final partidos = await leerPartidos(widget.db, widget.equipo);
+    final partidos = await leerPartidos(widget.db, _equipo);
     final pendientes = partidos.where((p) => !p.jugado).toList()
       ..sort((a, b) => a.fecha.compareTo(b.fecha));
     final proximoPartido = pendientes.isEmpty
@@ -259,6 +278,8 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
       temporadaCompleta: completa,
       copaSembrada: copaSembrada,
       ofertas: ofertas,
+      mensajesTecnico: widget.esEntrenador
+          ? (await leerEntrenadorUsuario(widget.db))?.bandeja.sinLeer ?? 0 : 0,
       temporada: temporada.numero,
       victorias: record?.victorias ?? 0,
       derrotas: record?.derrotas ?? 0,
@@ -309,9 +330,27 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   /// no se puede usar mientras tanto: la liga está entre dos años.
   Future<void> _retomarVerano() async {
     final hecho =
-        await retomarCambioDeTemporada(context, widget.db, widget.equipo);
+        await retomarCambioDeTemporada(context, widget.db, _equipo);
     if (mounted) await celebrarLogros(context, widget.db);
-    if (!mounted || !hecho) return;
+    if (!mounted) return;
+    if (widget.esEntrenador && !_buscandoEmpleo) {
+      final usuario = await leerEntrenadorUsuario(widget.db);
+      if (!mounted) return;
+      if (usuario != null && usuario.equipo == null &&
+          (ModalRoute.of(context)?.isCurrent ?? false)) {
+        _buscandoEmpleo = true;
+        final contratado = await Navigator.of(context).push(MaterialPageRoute(
+          builder: (context) => BusquedaEntrenadorScreen(db: widget.db, estado: usuario),
+        ));
+        _buscandoEmpleo = false;
+        if (!mounted) return;
+        if (contratado == null) {
+          Navigator.of(context).pop();
+          return;
+        }
+      }
+    }
+    if (!hecho && !widget.esEntrenador) return;
     setState(() {
       _estadoFuture = _cargarEstado();
     });
@@ -334,7 +373,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   void _abrirCalendario() => _abrir(
         (context) => CalendarioScreen(
           db: widget.db,
-          equipoUsuario: widget.equipo,
+          equipoUsuario: _equipo,
           random: widget.random,
         ),
         ruta: const RouteSettings(name: RutasPrincipales.calendario),
@@ -345,7 +384,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   /// todo pesa lo mismo, no hay menú, hay lista.
   List<_Destino> _principales(_EstadoDelHub estado) {
     final db = widget.db;
-    final equipo = widget.equipo;
+    final equipo = _equipo;
     final textos = t(context);
     return [
       _Destino(
@@ -366,6 +405,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
               db: db,
               equipo: equipo,
               esConfiguracionInicial: false,
+              esPresidente: !widget.esEntrenador,
               onGuardado: () => Navigator.of(context).pop(),
             ),
             paso: PasoTutorial.alineacion),
@@ -384,21 +424,24 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         paso: PasoTutorial.entrenador,
         icono: Icons.sports,
         color: const Color(0xFF9C6ADE),
-        titulo: textos.entrenador,
+        titulo: widget.esEntrenador ? textos.perfilEntrenadorUsuario : textos.entrenador,
         subtitulo: estado.entrenador == null
             ? textos.banquilloVacante
             : '${estado.entrenador} · '
                 '${textos.mediaJugador(estado.mediaEntrenador)}',
         onTap: () => _abrir(
-            (context) => EntrenadorScreen(db: db, equipoUsuario: equipo),
+            (context) => widget.esEntrenador
+                ? PerfilEntrenadorUsuarioScreen(db: db)
+                : EntrenadorScreen(db: db, equipoUsuario: equipo),
             paso: PasoTutorial.entrenador),
       ),
     ];
   }
 
   List<_Destino> _mercado(_EstadoDelHub estado) {
+    if (widget.esEntrenador) return [];
     final db = widget.db;
-    final equipo = widget.equipo;
+    final equipo = _equipo;
     final textos = t(context);
     return [
       _Destino(
@@ -441,7 +484,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
 
   List<_Destino> _competicion(_EstadoDelHub estado) {
     final db = widget.db;
-    final equipo = widget.equipo;
+    final equipo = _equipo;
     final textos = t(context);
     return [
       _Destino(
@@ -513,7 +556,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
 
   List<_Destino> _legado() {
     final db = widget.db;
-    final equipo = widget.equipo;
+    final equipo = _equipo;
     final textos = t(context);
     return [
       _Destino(
@@ -551,7 +594,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final e = Estilo.de(context);
-    final info = infoDe(widget.equipo);
+    final info = infoDe(_equipo);
     final tamano = tamanoDe(context);
 
     return ConsejoTutorial(
@@ -624,7 +667,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
       slivers: [
         SliverToBoxAdapter(
           child: _CabeceraEquipo(
-            equipo: widget.equipo,
+            equipo: _equipo,
             info: info,
             estado: estado,
             margen: margen,
@@ -641,7 +684,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
             if (estado.proximoPartido != null)
               _TarjetaProximoPartido(
                 db: widget.db,
-                equipoUsuario: widget.equipo,
+                equipoUsuario: _equipo,
                 partido: estado.proximoPartido!,
                 random: widget.random,
                 // El closure que se le PASA a setState tiene que ser de
@@ -654,6 +697,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
                   setState(() {
                     _estadoFuture = _cargarEstado();
                   });
+                  if (widget.esEntrenador) unawaited(_retomarVerano());
                 },
               ),
             TarjetaDeEfectosActivos(efectos: estado.efectosDeVestuario),
@@ -679,7 +723,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
       slivers: [
         SliverToBoxAdapter(
           child: _CabeceraEquipo(
-            equipo: widget.equipo,
+            equipo: _equipo,
             info: info,
             estado: estado,
             margen: margen,
@@ -696,7 +740,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
             if (estado.proximoPartido != null)
               _TarjetaProximoPartido(
                 db: widget.db,
-                equipoUsuario: widget.equipo,
+                equipoUsuario: _equipo,
                 partido: estado.proximoPartido!,
                 random: widget.random,
                 // Ver el comentario de la otra copia de este callback,
@@ -705,6 +749,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
                   setState(() {
                     _estadoFuture = _cargarEstado();
                   });
+                  if (widget.esEntrenador) unawaited(_retomarVerano());
                 },
               ),
             TarjetaDeEfectosActivos(efectos: estado.efectosDeVestuario),
@@ -727,8 +772,31 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
     final textos = t(context);
     return [
       const SizedBox(height: 16),
-      SeparadorSeccion(titulo: textos.tuFranquiciaSeccion, acento: acento),
+      SeparadorSeccion(
+          titulo: widget.esEntrenador ? textos.modoEntrenadorOpcion : textos.tuFranquiciaSeccion,
+          acento: acento),
       const SizedBox(height: 10),
+      if (widget.esEntrenador) ...[
+        _Fila(destino: _Destino(
+          icono: Icons.mail_outline, color: const Color(0xFFE08A1E),
+          titulo: textos.bandejaTecnico, subtitulo: textos.vestuarioTecnico,
+          insignia: estado.mensajesTecnico == 0 ? null : "${estado.mensajesTecnico}",
+          onTap: () => _abrir((context) => BandejaEntrenadorScreen(db: widget.db)),
+        )),
+        const SizedBox(height: 9),
+        _Fila(destino: _Destino(
+          icono: Icons.handshake, color: const Color(0xFF14A38B),
+          titulo: textos.directorDeportivoTecnico, subtitulo: textos.peticionesTecnico,
+          onTap: () => _abrir((context) => DireccionDeportivaScreen(db: widget.db)),
+        )),
+        const SizedBox(height: 9),
+        _Fila(destino: _Destino(
+          icono: Icons.fitness_center, color: const Color(0xFF3D7BFF),
+          titulo: textos.entrenamientosTecnico, subtitulo: textos.planGeneralTecnico,
+          onTap: () => _abrir((context) => EntrenamientosTecnicoScreen(db: widget.db)),
+        )),
+        const SizedBox(height: 9),
+      ],
       _rejilla(
         _principales(estado)
             .map((d) => _Ficha(destino: d, alto: altoFicha))
@@ -736,11 +804,13 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
         columnasFichas,
         9,
       ),
-      const SizedBox(height: 22),
-      SeparadorSeccion(titulo: textos.mercado, acento: acento),
-      const SizedBox(height: 10),
-      _rejilla(_mercado(estado).map((d) => _Fila(destino: d)).toList(),
-          columnasFilas, 7),
+      if (!widget.esEntrenador) ...[
+        const SizedBox(height: 22),
+        SeparadorSeccion(titulo: textos.mercado, acento: acento),
+        const SizedBox(height: 10),
+        _rejilla(_mercado(estado).map((d) => _Fila(destino: d)).toList(),
+            columnasFilas, 7),
+      ],
       const SizedBox(height: 22),
       SeparadorSeccion(titulo: textos.competicion, acento: acento),
       const SizedBox(height: 10),
@@ -1373,6 +1443,7 @@ class _TarjetaProximoPartidoState extends State<_TarjetaProximoPartido> {
     if (!mounted) return;
     setState(() => _simulando = false);
     widget.onSimulado();
+    if (resultado.despedido) return;
 
     if (resultado.partidos.isNotEmpty && context.mounted) {
       await Navigator.of(context).push(MaterialPageRoute<void>(

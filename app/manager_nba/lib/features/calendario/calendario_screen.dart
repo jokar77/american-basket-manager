@@ -9,12 +9,15 @@ import '../../shared/estilo.dart';
 
 import '../../data/calendario/generador_calendario.dart';
 import '../../data/database/app_database.dart';
+import '../../domain/entrenador_usuario_repository.dart';
+import '../../shared/navegacion.dart' show volverAlMenuPrincipal;
 import '../../domain/calendario_repository.dart';
 import '../../domain/equipos_info.dart';
 import '../../domain/fin_temporada_repository.dart';
 import '../../domain/permisos.dart';
 import '../../domain/playoffs_repository.dart';
 import '../../domain/nueva_temporada_repository.dart';
+import '../../domain/legado_gestion_repository.dart';
 import '../../domain/tipo_evento_temporada.dart';
 import '../../main.dart' show routeObserver;
 import '../../shared/campeon_dialog.dart';
@@ -227,6 +230,12 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
     if (!mounted) return;
 
     if (hecho) {
+      final usuario = await leerEntrenadorUsuario(widget.db);
+      if (!mounted) return;
+      if (usuario != null) {
+        volverAlMenuPrincipal(context);
+        return;
+      }
       _campeonPlayoffsYaVisto = false;
       await _recargarDatos(scrollearAlActual: true);
       if (!mounted) return;
@@ -277,6 +286,11 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
       }
     });
 
+    if (!mounted) return;
+    if (resultado.despedido) {
+      volverAlMenuPrincipal(context);
+      return;
+    }
     await _recargarDatos();
     if (!mounted) return;
     setState(() => _simulando = false);
@@ -434,6 +448,7 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
                     onSimularTodo: _simularPlayoffsCompletos,
                     onSimularRestoDeRonda: _simularRestoDeRondaDePlayoffs,
                     onEmpezarNuevaTemporada: _empezarNuevaTemporada,
+                    finDeCarrera: (_temporadaActual ?? 0) >= limiteTemporadasGestion,
                   ),
                 Expanded(
                   // El alto que queda para el calendario se le pasa a cada
@@ -872,6 +887,7 @@ class _PanelPlayoffs extends StatelessWidget {
   final VoidCallback onSimularTodo;
   final VoidCallback onSimularRestoDeRonda;
   final VoidCallback onEmpezarNuevaTemporada;
+  final bool finDeCarrera;
 
   const _PanelPlayoffs({
     required this.db,
@@ -882,6 +898,7 @@ class _PanelPlayoffs extends StatelessWidget {
     required this.onSimularTodo,
     required this.onSimularRestoDeRonda,
     required this.onEmpezarNuevaTemporada,
+    required this.finDeCarrera,
   });
 
   @override
@@ -931,7 +948,7 @@ class _PanelPlayoffs extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: procesando ? null : onEmpezarNuevaTemporada,
                   icon: const Icon(Icons.skip_next),
-                  label: Text(t(context).empezarSiguienteTemporada),
+                  label: Text(finDeCarrera ? t(context).resumenFinalGestion : t(context).empezarSiguienteTemporada),
                 ),
               ),
             ]

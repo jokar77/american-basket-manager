@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:manager_nba/domain/tutorial_repository.dart';
+import 'package:manager_nba/domain/habilidades_entrenador.dart';
 import 'package:manager_nba/i18n/textos.dart';
 import 'package:sim_engine/sim_engine.dart';
 
@@ -36,6 +37,18 @@ void main() {
         t.mentalidad, t.ritmo, t.encajaBien, t.encajaNormal, t.encajaMal,
         t.tutorialPregunta, t.tutorialPreguntaDetalle, t.tutorialDejar,
         t.tuTemporada, t.compartir, t.noSePudoCompartir,
+        t.habilidadesDelEntrenador, t.afinidadHistorica,
+        t.filosofiaHistorica, t.filosofiaFlexible,
+        t.modoEntrenadorOpcion, t.nombreEntrenadorUsuario,
+        t.puntosEntrenadorDisponibles, t.puntosEntrenadorLibres,
+        t.inicioEntrenadorLibre, t.inicioEntrenadorLibreDetalle,
+        t.inicioEntrenadorRealista, t.inicioEntrenadorRealistaDetalle,
+        t.inicioEntrenadorRetos, t.inicioEntrenadorRetosDetalle,
+        t.inicioEntrenadorEmergencia, t.inicioEntrenadorEmergenciaDetalle,
+        t.objetivoVictoriasEntrenador, t.plazoEntrenador,
+        t.busquedaEntrenador, t.avanzarSemanaEntrenador,
+        t.sinVacantesEntrenador, t.perfilEntrenadorUsuario,
+        for (final h in HabilidadEntrenador.values) t.nombreHabilidadEntrenador(h),
         for (final m in Mentalidad.values) t.detalleMentalidad(m),
         for (final a in EstiloDeAtaque.values) t.detalleEstiloAtaque(a),
         for (final d in EstiloDeDefensa.values) t.detalleEstiloDefensa(d),

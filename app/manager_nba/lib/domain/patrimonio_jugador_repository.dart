@@ -53,7 +53,9 @@ enum ResultadoCompraLegado { comprado, yaComprado, fondosInsuficientes }
 enum SalaMuseoJugador {
   campeones, premios, fama, records, camisetas, internacional, temporadas, inmortalidad;
 
-  static const precios = [1000000000, 2000000000, 4000000000];
+  // La sala inicial es la inversión principal; ampliar su exposición cuesta
+  // menos que inaugurarla, pero sigue exigiendo varias carreras.
+  static const precios = [1000000000, 500000000, 750000000];
   String clave(int nivel) => 'museo_${name}_$nivel';
 }
 

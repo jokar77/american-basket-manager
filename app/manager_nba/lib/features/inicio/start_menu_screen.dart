@@ -9,6 +9,10 @@ import '../../data/database/app_database.dart';
 import '../../data/importer/entrenadores_importer.dart';
 import '../../data/importer/jugadores_importer.dart';
 import '../../domain/entrenadores_repository.dart';
+import '../../domain/entrenador_usuario_repository.dart';
+import '../../domain/modo_entrenador_repository.dart';
+import '../../domain/partida_entrenador.dart';
+import '../../domain/verano_repository.dart';
 import '../../domain/equipos_info.dart';
 import '../../domain/franquicia_repository.dart';
 import '../../domain/legado_historico_repository.dart';
@@ -22,6 +26,9 @@ import '../modo_carrera/crear_jugador_screen.dart';
 import '../modo_carrera/logros_jugador_screen.dart';
 import '../modo_carrera/modo_carrera_hub_screen.dart';
 import '../modo_carrera/oferta_juvenil_screen.dart';
+import '../modo_entrenador/crear_entrenador_screen.dart';
+import '../modo_entrenador/ofertas_iniciales_entrenador_screen.dart';
+import '../modo_entrenador/busqueda_entrenador_screen.dart';
 import '../roster/roster_config_screen.dart';
 import '../roster/team_selector_screen.dart';
 import '../temporada/patrocinadores_screen.dart';
@@ -33,7 +40,7 @@ import '../../shared/navegacion.dart';
 import '../../shared/web_de_surtres.dart';
 
 /// Qué tipo de partida se está empezando en una ranura vacía.
-enum _ModoPartida { franquicia, carrera }
+enum _ModoPartida { franquicia, carrera, entrenador }
 
 /// Pantalla de arranque: las tres ranuras de guardado. Cada una es una
 /// carrera independiente —su liga, su calendario, su palmarés—, así que
@@ -139,7 +146,12 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     // existieran se los encuentra aquí, y los banquillos que se hayan
     // quedado sin cubrir se rellenan.
     await importarEntrenadoresSiHaceFalta(db);
-    await asignarEntrenadoresQueFalten(db);
+    final entrenadorUsuario = await leerEntrenadorUsuario(db);
+    // Un puesto vacante durante la busqueda de empleo no es un hueco de
+    // una partida antigua: debe seguir disponible al volver a abrirla.
+    if (entrenadorUsuario?.equipo != null || entrenadorUsuario == null) {
+      await asignarEntrenadoresQueFalten(db);
+    }
     // Las partidas de la versión anterior tienen entrenador pero no
     // contrato: se les pone uno acorde a su nivel.
     await asignarContratosQueFalten(db);
@@ -152,10 +164,14 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
       return;
     }
 
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      settings: const RouteSettings(name: RutasPrincipales.hub),
-      builder: (context) => HomeHubScreen(db: db, equipo: equipo),
-    ));
+    if (entrenadorUsuario != null) {
+      await _abrirCarreraEntrenador(db, entrenadorUsuario);
+    } else {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        settings: const RouteSettings(name: RutasPrincipales.hub),
+        builder: (context) => HomeHubScreen(db: db, equipo: equipo),
+      ));
+    }
     await cerrarSlot(db);
     if (mounted) _recargar();
   }
@@ -212,9 +228,11 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
 
   /// A qué ranura se pide empezar, según el modo elegido en
   /// [_elegirModoNuevaPartida].
-  Future<void> _empezarSegunModo(int slot) => _modoParaEmpezar == _ModoPartida.carrera
-      ? _empezarCarreraEn(slot)
-      : _empezarEn(slot);
+  Future<void> _empezarSegunModo(int slot) => switch (_modoParaEmpezar) {
+        _ModoPartida.carrera => _empezarCarreraEn(slot),
+        _ModoPartida.franquicia => _empezarEn(slot),
+        _ModoPartida.entrenador => _empezarEntrenadorEn(slot),
+      };
 
   /// El primer paso de empezar: qué se quiere jugar, directamente en el
   /// menú principal (no detrás de un "Nueva partida" genérico) — franquicia
@@ -361,6 +379,97 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
     if (mounted) _recargar();
   }
 
+  Future<void> _abrirCarreraEntrenador(
+    AppDatabase db,
+    EstadoEntrenadorUsuario estado,
+  ) async {
+    var actual = estado;
+    if (actual.equipo == null && await leerVeranoPendiente(db) == null) {
+      if (!mounted) return;
+      final contratado = await Navigator.of(context).push<EstadoEntrenadorUsuario>(
+        MaterialPageRoute(
+          builder: (context) => BusquedaEntrenadorScreen(db: db, estado: actual),
+        ),
+      );
+      if (!mounted || contratado == null) return;
+      actual = contratado;
+    }
+    final equipo = actual.equipo ?? await leerEquipoFranquicia(db);
+    if (!mounted || equipo == null) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: RutasPrincipales.hub),
+      builder: (context) => HomeHubScreen(
+        db: db, equipo: equipo, esEntrenador: true,
+      ),
+    ));
+  }
+
+  Future<void> _empezarEntrenadorEn(int slot) async {
+    if (_procesando) return;
+    final resumenes = await _slotsFuture;
+    if (!mounted) return;
+    final configuracion = await Navigator.of(context).push<ConfiguracionEntrenador>(
+      MaterialPageRoute(builder: (context) => const CrearEntrenadorScreen()),
+    );
+    if (!mounted || configuracion == null) return;
+    if (resumenes.firstWhere((r) => r.numero == slot).ocupada) {
+      final confirmar = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(t(context).sobrescribirLaPartidaN(slot)),
+          content: Text(t(context).sePerderaEnteraAviso),
+          actions: [
+            BotonDialogoSecundario(
+              texto: t(context).cancelar,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            BotonDialogoPrincipal(
+              texto: t(context).sobrescribirBtn,
+              color: Estilo.de(context).mal,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ],
+        ),
+      );
+      if (confirmar != true || !mounted) return;
+    }
+
+    setState(() => _procesando = true);
+    final db = abrirSlot(slot);
+    if (!await _archivarAntesDeEmpezar(db)) return;
+    try {
+      await nuevaFranquicia(db);
+      await importarJugadoresSiHaceFalta(db, forzar: true);
+      await importarEntrenadoresSiHaceFalta(db, forzar: true);
+      await importarLegadoHistoricoSiHaceFalta(db);
+      if (!mounted) return;
+
+      String? equipo;
+      if (configuracion.inicio != InicioEntrenador.emergencia) {
+        final medias = await mediasFranquiciasParaEntrenador(db);
+        if (!mounted) return;
+        equipo = await Navigator.of(context).push<String>(MaterialPageRoute(
+          builder: (context) => OfertasInicialesEntrenadorScreen(
+            ofertas: ofertasIniciales(medias, configuracion.inicio),
+          ),
+        ));
+        if (!mounted || equipo == null) return;
+      }
+      final estado = await crearCarreraEntrenador(
+        db,
+        nombre: configuracion.nombre,
+        inicio: configuracion.inicio,
+        habilidades: configuracion.habilidades,
+        equipo: equipo,
+      );
+      await marcarRanuraComoUsada(slot);
+      if (mounted) await _abrirCarreraEntrenador(db, estado);
+    } finally {
+      await cerrarSlot(db);
+      if (mounted) _recargar();
+    }
+  }
+
   Future<void> _empezarEn(int slot) async {
     if (_procesando) return;
 
@@ -448,6 +557,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                 db: db,
                 equipo: equipo,
                 esConfiguracionInicial: true,
+                esPresidente: true,
                 onGuardado: () {
                   // Los patrocinadores se eligen también el primer año, antes
                   // de entrar al menú: es la misma decisión de pretemporada
@@ -508,9 +618,9 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
 
   Future<void> _borrar(ResumenSlot resumen) async {
     if (_procesando) return;
-    final nombre = resumen.carrera != null
+    final nombre = resumen.entrenadorUsuario?.nombre ?? (resumen.carrera != null
         ? resumen.carrera!.apellido
-        : infoDe(resumen.equipo ?? '').nombreCompleto;
+        : infoDe(resumen.equipo ?? '').nombreCompleto);
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -697,6 +807,15 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
               : () => _elegirModoNuevaPartida(_ModoPartida.carrera),
         ),
       ],
+      const SizedBox(height: 12),
+      BotonPerfilado(
+        texto: textos.modoEntrenadorOpcion,
+        icono: Icons.sports,
+        color: e.texto,
+        onTap: _procesando
+            ? null
+            : () => _elegirModoNuevaPartida(_ModoPartida.entrenador),
+      ),
       if (hayPartidas) ...[
         const SizedBox(height: 12),
         BotonPerfilado(
@@ -883,7 +1002,7 @@ class _FichaDeSlot extends StatelessWidget {
                             // El nombre completo y no solo el apodo: aquí
                             // estás eligiendo entre carreras distintas, y la
                             // ciudad es la mitad de la identidad del club.
-                            Text(mayus(info.nombreCompleto),
+                            Text(mayus(resumen.entrenadorUsuario?.nombre ?? info.nombreCompleto),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -893,6 +1012,12 @@ class _FichaDeSlot extends StatelessWidget {
                                     height: 1,
                                     color: sobre)),
                             const SizedBox(height: 3),
+                            if (resumen.entrenadorUsuario != null)
+                              Text(resumen.entrenadorUsuario!.equipo == null
+                                  ? textos.busquedaEntrenador
+                                  : '${textos.modoEntrenadorOpcion} · ${info.nombreCompleto}',
+                                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 11, color: secundario)),
                             Text(resumen.etiquetaTemporada,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

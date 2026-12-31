@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor.interceptWith(MemoriaDeLecturas()));
 
   @override
-  int get schemaVersion => 39;
+  int get schemaVersion => 40;
 
   /// CUIDADO AL TOCAR ESTO: aquí se decide si una actualización del juego
   /// conserva las partidas guardadas o se las lleva por delante.
@@ -75,6 +75,8 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _crearEstadoEntrenador();
+          await _crearLegadoGestion();
           await _crearRegistroJugador();
           await _crearPatrimonioJugador();
           await _crearEquipoPersonalJugador();
@@ -85,6 +87,8 @@ class AppDatabase extends _$AppDatabase {
               await m.deleteTable(tabla.actualTableName);
             }
             await m.createAll();
+            await _crearEstadoEntrenador();
+            await _crearLegadoGestion();
             await _crearRegistroJugador();
             await _crearPatrimonioJugador();
             await _crearEquipoPersonalJugador();
@@ -242,12 +246,30 @@ class AppDatabase extends _$AppDatabase {
           // quedaría sin las carreras de antes de empezarla.
           if (from < 35) await _nombresRealesACodigos();
 
-          // 37 reservado al registro global del Modo Jugador. El 36 es
-          // la migración del Modo Entrenador (integrar aquella primero).
-          if (from < 37) await _crearRegistroJugador();
-          if (from < 38) await _crearPatrimonioJugador();
-          if (from < 39) await _crearEquipoPersonalJugador();
+          // 40 reúne las migraciones de las ramas de Jugador y Entrenador.
+          // Son idempotentes: también recupera bases de prueba de v36–39.
+          if (from < 40) {
+            await _crearEstadoEntrenador();
+            await _crearLegadoGestion();
+            await _crearRegistroJugador();
+            await _crearPatrimonioJugador();
+            await _crearEquipoPersonalJugador();
+          }
         },
+      );
+
+  // Documento de estado de una sola carrera por ranura. La estructura de
+  // sus campos se versiona en el repositorio de modo Entrenador.
+  Future<void> _crearEstadoEntrenador() => customStatement(
+        'CREATE TABLE IF NOT EXISTS entrenador_usuario ('
+        'id INTEGER PRIMARY KEY CHECK (id = 0), estado TEXT NOT NULL)',
+      );
+
+  Future<void> _crearLegadoGestion() => customStatement(
+        'CREATE TABLE IF NOT EXISTS legado_gestion ('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT, temporada INTEGER NOT NULL, '
+        'clave TEXT NOT NULL, equipo TEXT NOT NULL, ganado INTEGER NOT NULL, '
+        'titulo TEXT, jugadores TEXT NOT NULL, UNIQUE(temporada, clave))',
       );
 
   // Dos documentos versionables e independientes del esquema generado.

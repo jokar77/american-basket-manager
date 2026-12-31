@@ -74,16 +74,16 @@ void main() {
     expect(p.nivelSala(SalaMuseoJugador.premios), 0);
     expect(p.salasAbiertas, 1);
     expect(p.nivelesMuseo, 3);
-    expect(p.gastado, 7000000000);
-    expect(p.disponible, 3000000000);
+    expect(p.gastado, 2250000000);
+    expect(p.disponible, 7750000000);
     expect(p.gananciasHistoricas, 10000000000);
     expect(await ampliarSalaMuseoJugador(db, sala, 4), ResultadoCompraLegado.yaComprado);
   });
 
-  test('las ocho salas y sus tres niveles cuestan 56.000 millones', () async {
+  test('las ocho salas y sus tres niveles cuestan 18.000 millones', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
-    await guardarResumenJugadorGlobal(db, carrera('a', 56000000000));
+    await guardarResumenJugadorGlobal(db, carrera('a', 18000000000));
     for (final sala in SalaMuseoJugador.values) {
       for (var nivel = 1; nivel <= 3; nivel++) {
         expect(await ampliarSalaMuseoJugador(db, sala, nivel), ResultadoCompraLegado.comprado);
@@ -105,6 +105,6 @@ void main() {
     expect(p.nivelesMuseo, 8);
     expect(await ampliarSalaMuseoJugador(db, SalaMuseoJugador.campeones, 1), ResultadoCompraLegado.yaComprado);
     expect(await ampliarSalaMuseoJugador(db, SalaMuseoJugador.campeones, 2), ResultadoCompraLegado.comprado);
-    expect((await leerPatrimonioJugador(db)).disponible, 0);
+    expect((await leerPatrimonioJugador(db)).disponible, 1500000000);
   });
 }

@@ -90,3 +90,12 @@ Tres servicios opcionales por temporada: fisioterapia (3 M$, -15% riesgo base de
 ## Clasificación y comparación de leyendas
 
 Galería ordenable por 14 categorías (totales, promedios, premios, longevidad, salarios y patrimonio neto), clasificación con empates y sin inventar medias si faltan partidos. Comparador de dos personajes retirados, ventaja por métrica, sin puntuación artificial de grandeza. Pruebas a 390 px. Calibración reproducible de seis carreras con semillas, distintas posiciones y mejores ofertas salariales (sin eventos ni especialistas); deja en los logs salarios mínimo, máximo y mediana. Se comprueba el límite teórico 26 temporadas de 70 M$ = 1.820 M$, menos que dos salas básicas de 1.000 M$. Aún no se cambian precios hasta medir el resultado. Caché provisional v28; no añade migración.
+
+
+## Calibración final y preparación de publicación
+
+Seis carreras simuladas con las mejores ofertas, sin eventos ni equipo personal: 112,3–318,1 M$ brutos; mediana 219,85 M$. Se conserva el precio de apertura (1.000 M$), y los niveles 2 y 3 pasan a 500 y 750 M$ adicionales: una sala completa cuesta 2.250 M$, todas las salas 18.000 M$. Las compras ya contabilizadas no se reescriben. El patrimonio sigue siendo neto al retiro.
+
+Cuatro eventos de carrera dependientes del historial real (campeón, MVP, cambio de equipo, no clasificarse a playoffs), traducidos a siete idiomas, sin pantallas nuevas. Comparación de leyendas, calibración y eventos pasaron CI en #30 y #32.
+
+Integración de los tres modos: migración 40 aditiva e idempotente para los cinco conjuntos de tablas; caché v33 provisional. Se mantiene el archivo del jugador antes de cambiar de modo en la misma ranura.
