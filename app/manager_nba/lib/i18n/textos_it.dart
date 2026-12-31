@@ -1728,6 +1728,21 @@ class TextosIt extends Textos {
   String get logrosModoJugador => 'Traguardi giocatore';
 
   @override
+  String get compararLeyendasJugador => 'Confronta leggende';
+
+  @override
+  String get partidosGaleriaJugador => 'Partite giocate';
+
+  @override
+  String get patrimonioNetoJugador => 'Patrimonio netto';
+
+  @override
+  String get asistenciasPorPartidoJugador => 'Assist a partita';
+
+  @override
+  String get rebotesPorPartidoJugador => 'Rimbalzi a partita';
+
+  @override
   String get equipoPersonalJugador => 'Staff personale';
 
   @override

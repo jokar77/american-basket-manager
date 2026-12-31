@@ -1642,6 +1642,21 @@ class TextosZh extends Textos {
   String get logrosModoJugador => '球员成就';
 
   @override
+  String get compararLeyendasJugador => '比较传奇';
+
+  @override
+  String get partidosGaleriaJugador => '出场次数';
+
+  @override
+  String get patrimonioNetoJugador => '净财富';
+
+  @override
+  String get asistenciasPorPartidoJugador => '场均助攻';
+
+  @override
+  String get rebotesPorPartidoJugador => '场均篮板';
+
+  @override
   String get equipoPersonalJugador => '个人团队';
 
   @override

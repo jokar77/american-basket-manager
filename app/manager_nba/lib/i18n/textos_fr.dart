@@ -1741,6 +1741,21 @@ class TextosFr extends Textos {
   String get logrosModoJugador => 'Succès joueur';
 
   @override
+  String get compararLeyendasJugador => 'Comparer les légendes';
+
+  @override
+  String get partidosGaleriaJugador => 'Matchs joués';
+
+  @override
+  String get patrimonioNetoJugador => 'Patrimoine net';
+
+  @override
+  String get asistenciasPorPartidoJugador => 'Passes par match';
+
+  @override
+  String get rebotesPorPartidoJugador => 'Rebonds par match';
+
+  @override
   String get equipoPersonalJugador => 'Équipe personnelle';
 
   @override

@@ -85,3 +85,8 @@ Ocho salas comprables por separado: campeones, premios, Hall of Fame, récords, 
 ## Equipo personal durante la carrera
 
 Tres servicios opcionales por temporada: fisioterapia (3 M$, -15% riesgo base de lesión), preparación técnica y física (5 M$, +1 al efecto anual de media sin modificar el techo), representación (2 M$, +5% al valor de mercado de nuevos contratos, respetando los límites y sin tocar contratos firmados). Solo uno, se reserva con salarios ya cobrados y se puede cancelar antes de avanzar. Sin renovación automática: en una tanda beneficia únicamente a la primera temporada. El coste se devenga al cerrar ese año; al retirarse una reserva sin usar queda liberada. El patrimonio global recibe ingresos netos al retiro, pero las estadísticas y logros de ganancias siguen contando los salarios brutos. Los precios y efectos son iniciales, pendientes de calibración. Migración 39 aditiva para tabla local, posterior a 36/37/38; limpiar al reiniciar ranura después de archivarla. Caché provisional v27.
+
+
+## Clasificación y comparación de leyendas
+
+Galería ordenable por 14 categorías (totales, promedios, premios, longevidad, salarios y patrimonio neto), clasificación con empates y sin inventar medias si faltan partidos. Comparador de dos personajes retirados, ventaja por métrica, sin puntuación artificial de grandeza. Pruebas a 390 px. Calibración reproducible de seis carreras con semillas, distintas posiciones y mejores ofertas salariales (sin eventos ni especialistas); deja en los logs salarios mínimo, máximo y mediana. Se comprueba el límite teórico 26 temporadas de 70 M$ = 1.820 M$, menos que dos salas básicas de 1.000 M$. Aún no se cambian precios hasta medir el resultado. Caché provisional v28; no añade migración.

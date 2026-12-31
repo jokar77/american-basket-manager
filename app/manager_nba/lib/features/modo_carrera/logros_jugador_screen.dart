@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/progreso_global_jugador.dart';
+import '../../domain/clasificacion_leyendas_jugador.dart';
 import '../../domain/progreso_global_jugador_repository.dart';
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 import '../../shared/numeros.dart';
 import 'museo_jugador_panel.dart';
+import 'comparar_leyendas_jugador_screen.dart';
 
 class LogrosJugadorScreen extends StatefulWidget {
   const LogrosJugadorScreen({super.key, required this.db, this.carreraInicial});
@@ -20,6 +22,7 @@ class LogrosJugadorScreen extends StatefulWidget {
 class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
   late final Future<RegistroJugadores> _datos = leerRegistroJugadores(widget.db);
   String? _seleccion;
+  MetricaLeyendaJugador _ordenGaleria = MetricaLeyendaJugador.puntos;
 
   @override
   Widget build(BuildContext context) {
@@ -112,13 +115,43 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
 
   Widget _galeria(BuildContext context, RegistroJugadores registro) {
     final textos = t(context);
-    final e = Estilo.de(context);
-    final leyendas = registro.leyendas.toList()
-      ..sort((a, b) => b.puntos.compareTo(a.puntos));
-    if (leyendas.isEmpty) return _vacio(context, textos.sinLeyendasJugador);
+    final filas = clasificarLeyendasJugador(registro.leyendas, _ordenGaleria);
+    if (filas.isEmpty) return _vacio(context, textos.sinLeyendasJugador);
     return _lista([
-      for (final r in leyendas)
-        Padding(
+      Text(textos.ordenarPorLabel),
+      DropdownButton<MetricaLeyendaJugador>(
+        value: _ordenGaleria,
+        isExpanded: true,
+        items: [
+          for (final m in MetricaLeyendaJugador.values)
+            if (m != MetricaLeyendaJugador.hallDeLaFama)
+              DropdownMenuItem(value: m, child: Text(nombreMetricaLeyenda(textos, m))),
+        ],
+        onChanged: (m) {
+          if (m != null) setState(() => _ordenGaleria = m);
+        },
+      ),
+      if (filas.length >= 2)
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => CompararLeyendasJugadorScreen(
+              leyendas: [for (final f in filas) f.jugador],
+            ),
+          )),
+          icon: const Icon(Icons.compare_arrows),
+          label: Text(textos.compararLeyendasJugador),
+        ),
+      const SizedBox(height: 12),
+      for (final fila in filas)
+        _tarjetaLeyenda(context, fila),
+    ]);
+  }
+
+  Widget _tarjetaLeyenda(BuildContext context, FilaClasificacionLeyenda fila) {
+    final textos = t(context);
+    final e = Estilo.de(context);
+    final r = fila.jugador;
+    return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: PanelCortado(
             fondo: e.panel,
@@ -127,7 +160,15 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r.apellido, style: titular(e, tamano: 24)),
+                  Row(
+                    children: [
+                      Expanded(child: Text(r.apellido, style: titular(e, tamano: 24))),
+                      if (fila.puesto != null)
+                        Text('#${fila.puesto}', style: cifra(e, tamano: 22, color: e.marca)),
+                    ],
+                  ),
+                  Text('${nombreMetricaLeyenda(textos, _ordenGaleria)} · ${valorMetricaLeyenda(textos, _ordenGaleria, fila.valor)}',
+                      style: titular(e, tamano: 18)),
                   Text('${r.posicion} · ${r.nacionalidad}',
                       style: TextStyle(color: e.textoTenue)),
                   if (r.hallDeLaFama)
@@ -164,8 +205,7 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
               ),
             ),
           ),
-        ),
-    ]);
+        );
   }
 }
 

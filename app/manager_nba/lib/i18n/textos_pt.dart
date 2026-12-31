@@ -1725,6 +1725,21 @@ class TextosPt extends Textos {
   String get logrosModoJugador => 'Conquistas de jogador';
 
   @override
+  String get compararLeyendasJugador => 'Comparar lendas';
+
+  @override
+  String get partidosGaleriaJugador => 'Jogos disputados';
+
+  @override
+  String get patrimonioNetoJugador => 'Patrimônio líquido';
+
+  @override
+  String get asistenciasPorPartidoJugador => 'Assistências por jogo';
+
+  @override
+  String get rebotesPorPartidoJugador => 'Rebotes por jogo';
+
+  @override
   String get equipoPersonalJugador => 'Equipe pessoal';
 
   @override
