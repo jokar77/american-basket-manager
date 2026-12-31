@@ -6,6 +6,8 @@ import '../data/database/app_database.dart';
 import '../features/partido/alineacion_automatica.dart';
 import 'agencia_libre_repository.dart';
 import 'entrenadores_repository.dart';
+import 'entrenador_usuario_repository.dart';
+import 'entrenamiento_tecnico_repository.dart';
 import 'fin_temporada_repository.dart';
 import 'eventos_narrativos_repository.dart' show gastarUnPartidoDeEfectos;
 import 'forma_repository.dart';
@@ -151,6 +153,8 @@ Future<ResultadoTramo> simularTramo(
   // la alineación de cada equipo en cada jornada, así que consultarlos ahí
   // serían miles de consultas por mes simulado.
   final entrenadores = await leerEntrenadoresDeLaLiga(db);
+  final tecnico = await leerEntrenadorUsuario(db);
+  final entrenaUsuario = tecnico?.equipo == equipoUsuario;
 
   await db.transaction(() async {
     final pendientesUsuario = await _pendientesDe(db, equipoUsuario, tope);
@@ -190,6 +194,9 @@ Future<ResultadoTramo> simularTramo(
       // es lo que hace que "diez partidos de buen rollo" signifique lo
       // mismo simules día a día o mes a mes.
       await gastarUnPartidoDeEfectos(db);
+      if (entrenaUsuario) {
+        await registrarEntrenamientoTrasPartido(db, equipoUsuario, partido.fecha);
+      }
     }
 
     final equiposQuery = db.selectOnly(db.resultadoTemporada)

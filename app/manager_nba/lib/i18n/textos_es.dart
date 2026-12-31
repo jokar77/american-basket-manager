@@ -297,6 +297,34 @@ class TextosEs extends Textos {
   @override
   String get peticionNoAprobadaTecnico => "La directiva no ha aprobado tu petición.";
   @override
+  String get entrenamientosTecnico => "Entrenamientos";
+  @override
+  String get planGeneralTecnico => "Plan general";
+  @override
+  String get trabajoIndividualTecnico => "Trabajo individual";
+  @override
+  String get focoEquilibradoTecnico => "Equilibrado";
+  @override
+  String get focoAtaqueTecnico => "Ataque";
+  @override
+  String get focoDefensaTecnico => "Defensa";
+  @override
+  String get focoTiroTecnico => "Tiro";
+  @override
+  String get focoJuvenilTecnico => "Desarrollo juvenil";
+  @override
+  String get focoRecuperacionTecnico => "Recuperación";
+  @override
+  String get sinIndividualTecnico => "Sin trabajo individual";
+  @override
+  String get progresoEntrenoTecnico => "Progreso de entrenamiento";
+  @override
+  String get mejorasEntrenoTecnico => "Puntos de atributo ganados esta temporada";
+  @override
+  String get entrenoLimiteTecnico => "Hasta tres jugadores con trabajo individual. Las mejoras son graduales.";
+  @override
+  String get entrenoDescRecuperacionTecnico => "La recuperación mejora la condición para jugar, pero no da puntos de atributo.";
+  @override
   String get diferenciaObjetivoEntrenador => 'Diferencia respecto al objetivo';
   @override
   String get negociarObjetivoEntrenador => 'Negociar objetivo';
