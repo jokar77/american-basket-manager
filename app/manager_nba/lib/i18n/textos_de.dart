@@ -325,6 +325,16 @@ class TextosDe extends Textos {
   @override
   String get entrenoDescRecuperacionTecnico => "Regeneration verbessert die Einsatzbereitschaft, aber keine Attributpunkte.";
   @override
+  String get autonomiaEntrenadorDetalle => "Du kannst Aufstellung und Minuten vorschlagen. Der Trainer entscheidet über Rotation, Stil und Rollen.";
+  @override
+  String get sugerirRotacionEntrenador => "Rotation vorschlagen";
+  @override
+  String get sugerenciaAceptadaEntrenador => "Der Trainer akzeptiert deinen Vorschlag zu Aufstellung und Minuten.";
+  @override
+  String get sugerenciaAjustadaEntrenador => "Der Trainer hat deinen Vorschlag an die Teambedürfnisse angepasst. Sieh dir die Rotation an.";
+  @override
+  String get rolesDecididosEntrenador => "Vom Trainer bestimmte Rollen";
+  @override
   String get diferenciaObjetivoEntrenador => 'Abweichung vom Ziel';
   @override
   String get negociarObjetivoEntrenador => 'Ziel verhandeln';

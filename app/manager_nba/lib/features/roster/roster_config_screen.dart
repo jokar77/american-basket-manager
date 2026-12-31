@@ -4,6 +4,7 @@ import 'package:sim_engine/sim_engine.dart' as sim;
 
 import '../../data/database/app_database.dart';
 import '../../domain/calendario_repository.dart';
+import '../../domain/autonomia_entrenador.dart';
 import '../../domain/estilo_repository.dart';
 import '../../domain/franquicia_repository.dart';
 import '../../domain/lesiones_repository.dart';
@@ -39,6 +40,7 @@ class RosterConfigScreen extends StatefulWidget {
   final AppDatabase db;
   final String equipo;
   final bool esConfiguracionInicial;
+  final bool esPresidente;
 
   /// Se llama tras guardar la rotación con éxito. En el onboarding inicial
   /// navega al menú principal; al editar desde el menú, hace un simple pop.
@@ -49,6 +51,7 @@ class RosterConfigScreen extends StatefulWidget {
     required this.db,
     required this.equipo,
     required this.esConfiguracionInicial,
+    this.esPresidente = false,
     required this.onGuardado,
   });
 
@@ -64,6 +67,9 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
   int? _estrellaAtaqueId;
   int? _estrellaDefensaId;
   int? _sextoHombreId;
+  int? _ataqueConfirmadoId;
+  int? _defensaConfirmadoId;
+  int? _sextoConfirmadoId;
 
   /// Null: decide el entrenador.
   sim.EstiloDeJuego? _estiloDeJuego;
@@ -123,6 +129,9 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
       if (fila.esEstrellaDefensa) _estrellaDefensaId = fila.jugadorId;
       if (fila.esSextoHombre) _sextoHombreId = fila.jugadorId;
     }
+    _ataqueConfirmadoId = _estrellaAtaqueId;
+    _defensaConfirmadoId = _estrellaDefensaId;
+    _sextoConfirmadoId = _sextoHombreId;
     _cargandoRotacionPrevia = false;
     return plantilla;
   }
@@ -183,7 +192,7 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
       _avisar(textos.faltaAlineacionAviso);
       return;
     }
-    if (!_rolesCompletos) {
+    if (!widget.esPresidente && !_rolesCompletos) {
       // La banda se abre sola y parpadea: el mensaje dice qué falta y el
       // parpadeo dice dónde.
       setState(() => _avisosDeRoles++);
@@ -421,7 +430,20 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
       );
     }
 
-    await guardarRotacion(widget.db, filas);
+    if (widget.esPresidente) {
+      final aceptada = await proponerRotacionAlEntrenador(widget.db, widget.equipo, filas);
+      if (!mounted) return;
+      final textos = t(context);
+      if (!widget.esConfiguracionInicial) {
+        await showDialog<void>(context: context, builder: (context) => AlertDialog(
+        title: Text(textos.entrenador),
+        content: Text(aceptada ? textos.sugerenciaAceptadaEntrenador : textos.sugerenciaAjustadaEntrenador),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(textos.aceptar))],
+        ));
+      }
+    } else {
+      await guardarRotacion(widget.db, filas);
+    }
     if (!mounted) return;
     widget.onGuardado();
   }
@@ -549,7 +571,17 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
                 alto: 46,
               ),
               const SizedBox(height: 8),
-              BotonPerfilado(
+              if (widget.esPresidente) ...[
+                Text(t(context).autonomiaEntrenadorDetalle),
+                Text("${t(context).estiloDeJuego}: ${resumenDeEstilo(t(context), _estiloDeJuego)}"),
+                const SizedBox(height: 8),
+                Text(t(context).rolesDecididosEntrenador, style: rotulo(Estilo.de(context))),
+                for (final (etiqueta, id) in [
+                  (t(context).estrellaAtaqueLabel, _ataqueConfirmadoId),
+                  (t(context).estrellaDefensaLabel, _defensaConfirmadoId),
+                  (t(context).sextoHombreLabel, _sextoConfirmadoId),
+                ]) Text("$etiqueta: ${jugadoresPorId[id]?.nombreFicticio ?? "—"}"),
+              ] else BotonPerfilado(
                 icono: Icons.tune,
                 texto: '${t(context).estiloDeJuego}: '
                     '${resumenDeEstilo(t(context), _estiloDeJuego)}',
@@ -599,7 +631,7 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
             ],
           ),
         ),
-        _SelectorEstrellas(
+        if (!widget.esPresidente) _SelectorEstrellas(
           jugadoresPorId: jugadoresPorId,
           idsAsignados: _todosLosAsignados,
           estrellaAtaqueId: _estrellaAtaqueId,
@@ -618,7 +650,7 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
           child: BotonPrincipal(
             texto: widget.esConfiguracionInicial
                 ? t(context).empezarTemporadaBtn
-                : t(context).guardarRotacionBtn,
+                : widget.esPresidente ? t(context).sugerirRotacionEntrenador : t(context).guardarRotacionBtn,
             color: acento,
             // Siempre pulsable: si falta algo, `_intentarGuardar` dice qué
             // y señala dónde. Un botón apagado no explica ninguna de las

@@ -325,6 +325,16 @@ class TextosPt extends Textos {
   @override
   String get entrenoDescRecuperacionTecnico => "A recuperação melhora a condição, sem pontos de atributo.";
   @override
+  String get autonomiaEntrenadorDetalle => "Sugere alinhamentos e minutos. O treinador decide rotação, estilo e funções.";
+  @override
+  String get sugerirRotacionEntrenador => "Sugerir rotação";
+  @override
+  String get sugerenciaAceptadaEntrenador => "O treinador aceita a sugestão de alinhamento e minutos.";
+  @override
+  String get sugerenciaAjustadaEntrenador => "O treinador ajustou a sugestão às necessidades da equipa. Consulta a rotação.";
+  @override
+  String get rolesDecididosEntrenador => "Funções decididas pelo treinador";
+  @override
   String get diferenciaObjetivoEntrenador => 'Diferença para o objetivo';
   @override
   String get negociarObjetivoEntrenador => 'Negociar objetivo';

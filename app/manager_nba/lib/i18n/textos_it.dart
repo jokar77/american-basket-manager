@@ -325,6 +325,16 @@ class TextosIt extends Textos {
   @override
   String get entrenoDescRecuperacionTecnico => "Il recupero migliora la condizione senza punti attributo.";
   @override
+  String get autonomiaEntrenadorDetalle => "Suggerisci quintetti e minuti. L’allenatore decide la rotazione, lo stile e i ruoli.";
+  @override
+  String get sugerirRotacionEntrenador => "Suggerisci rotazione";
+  @override
+  String get sugerenciaAceptadaEntrenador => "L’allenatore accetta la proposta di rotazione e minuti.";
+  @override
+  String get sugerenciaAjustadaEntrenador => "L’allenatore ha adattato la proposta alle esigenze della squadra. Consulta la rotazione.";
+  @override
+  String get rolesDecididosEntrenador => "Ruoli decisi dall’allenatore";
+  @override
   String get diferenciaObjetivoEntrenador => 'Differenza dall’obiettivo';
   @override
   String get negociarObjetivoEntrenador => 'Negozia obiettivo';

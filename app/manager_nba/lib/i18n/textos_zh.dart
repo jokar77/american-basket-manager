@@ -331,6 +331,16 @@ class TextosZh extends Textos {
   @override
   String get entrenoDescRecuperacionTecnico => "恢复训练可改善比赛状态，但不会增加属性点。";
   @override
+  String get autonomiaEntrenadorDetalle => "你可以建议阵容和上场时间，教练决定最终轮换、打法和角色。";
+  @override
+  String get sugerirRotacionEntrenador => "建议轮换";
+  @override
+  String get sugerenciaAceptadaEntrenador => "教练接受了你的阵容和上场时间建议。";
+  @override
+  String get sugerenciaAjustadaEntrenador => "教练根据球队需求调整了你的建议，请查看轮换结果。";
+  @override
+  String get rolesDecididosEntrenador => "教练决定的角色";
+  @override
   String get diferenciaObjetivoEntrenador => '与目标的差距';
   @override
   String get negociarObjetivoEntrenador => '协商目标';

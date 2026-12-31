@@ -103,55 +103,9 @@ void main() {
 
     expect(find.textContaining('elegir jugador'), findsNothing);
 
-    // 4.5) Los tres roles: estrella de ataque, estrella de defensa y sexto
-    // hombre. Son obligatorios para empezar, igual que los diez huecos —
-    // sin ellos el botón avisa y no arranca la temporada.
-    //
-    // A 1024 px de ancho la banda de roles va siempre desplegada, así que
-    // los tres desplegables están a la vista sin tener que abrirla.
-    // Por su clave y no por posición: un finder indexado (`.at(i)`)
-    // revienta dentro de `tap`, que por debajo busca el `View` que lo
-    // contiene y le aplica el mismo índice — y `View` solo hay uno.
-    for (final clave in [
-      claveRolAtaque,
-      claveRolDefensa,
-      claveRolSextoHombre,
-    ]) {
-      // Sin `ensureVisible`: la banda de roles es un pie fijo y siempre
-      // está a la vista. Y llamarlo hacía daño — sube buscando un
-      // `Scrollable` y el primero que encuentra es el `PageView` del
-      // `TabBarView`, así que con el campo de más a la derecha cambiaba de
-      // pestaña y la banda entera desaparecía del árbol.
-      final desplegable = find.byKey(clave);
-      await tester.tap(desplegable);
-      await tester.pumpAndSettle();
-
-      // Un item con jugador de verdad: "Ninguna" lleva value null.
-      //
-      // ONSTAGE, no `skipOffstage: false`: `skipOffstage: false` metería
-      // también el propio valor ya elegido de un campo YA CERRADO de una
-      // vuelta anterior (que enseña su elegido aunque esté cerrado), y con
-      // solo lo que hay EN PANTALLA y cogiendo el ÚLTIMO, se coge del menú
-      // recién abierto de verdad: ese "ya elegido" de un campo cerrado, si
-      // aparece, es siempre el primero de la lista, nunca el último.
-      //
-      // Se toca por su `key` (`opcion-rol-$id`, puesta en `itemJugador` de
-      // roster_config_screen.dart) y no extrayendo el texto de un `Text`:
-      // desde que cada opción es una fila con placa de media + nombre, el
-      // hijo del `DropdownMenuItem` ya no es un `Text` suelto.
-      final item = tester
-          .widgetList<DropdownMenuItem<int?>>(find.byType(DropdownMenuItem<int?>))
-          .lastWhere((it) => it.value != null);
-      // `ensureVisible` SÍ hace falta aquí, a diferencia del de arriba: el
-      // menú desplegado es su propio overlay, con su propio scroll interno
-      // — no comparte árbol con el `TabBarView` de la pantalla de debajo,
-      // así que no hay riesgo de que suba y cambie de pestaña. Con la fila
-      // de dos líneas (Lista 15 punto 6 + el rediseño de hoy) ya no caben
-      // todas las opciones a la vez dentro de `menuMaxHeight`.
-      await tester.ensureVisible(find.byKey(item.key!));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(item.key!));
-      await tester.pumpAndSettle();
+    // 4.5) El presidente ya no asigna los roles; los decide el técnico.
+    for (final clave in [claveRolAtaque, claveRolDefensa, claveRolSextoHombre]) {
+      expect(find.byKey(clave), findsNothing);
     }
 
     // 5) Guardar rotación -> arranca la temporada -> menú principal.
