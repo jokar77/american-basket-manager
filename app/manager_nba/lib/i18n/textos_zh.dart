@@ -18,6 +18,9 @@ class TextosZh extends Textos {
   TextosDeEventos get eventos => const EventosZh();
 
   @override
+  Map<String, TextoContextoJugador> get eventosContextoJugador => contextoJugadorZh;
+
+  @override
   String get aceptar => '确定';
   @override
   String get cancelar => '取消';

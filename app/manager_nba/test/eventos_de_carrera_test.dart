@@ -3,8 +3,55 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:manager_nba/domain/eventos_de_carrera.dart';
+import 'package:manager_nba/i18n/textos.dart';
 
 void main() {
+  test('el contexto real limita y prioriza sus eventos, sin saltarse memoria', () {
+    const normal = MomentoDeCarrera(enLaNba: true, edad: 25, media: 87);
+    final contextuales = catalogoDeEventosDeCarrera
+        .where((e) => e.contexto != null)
+        .toList();
+    expect(contextuales, hasLength(ContextoEventoJugador.values.length));
+    for (final e in contextuales) {
+      expect(e.encaja(normal), isFalse);
+      final momento = MomentoDeCarrera(
+        enLaNba: true, edad: 25, media: 87, contextos: {e.contexto!},
+      );
+      expect(e.encaja(momento), isTrue);
+      final rng = Random(41);
+      var apariciones = 0;
+      for (var i = 0; i < 100; i++) {
+        final elegido = elegirEventoDeCarrera(rng, momento);
+        if (elegido.clave == e.clave) apariciones++;
+        expect(elegido.contexto == null || elegido.contexto == e.contexto,
+            isTrue);
+        expect(elegirEventoDeCarrera(rng, momento, recientes: [e.clave]).clave,
+            isNot(e.clave));
+      }
+      expect(apariciones, greaterThan(40), reason: e.clave);
+    }
+  });
+
+  test('los siete idiomas cubren todos los títulos, opciones y desenlaces', () {
+    for (final idioma in Idioma.values) {
+      final mapa = textosDe(idioma).eventosContextoJugador;
+      final eventos = catalogoDeEventosDeCarrera.where((e) => e.contexto != null);
+      expect(mapa.keys.toSet(), eventos.map((e) => e.clave).toSet());
+      for (final evento in eventos) {
+        final traduccion = mapa[evento.clave]!;
+        expect(traduccion.titulo, isNotEmpty);
+        expect(traduccion.descripcion, isNotEmpty);
+        expect(traduccion.opciones, hasLength(evento.opciones.length));
+        expect(traduccion.desenlaces, hasLength(evento.opciones.length));
+        for (var i = 0; i < evento.opciones.length; i++) {
+          expect(traduccion.opciones[i], isNotEmpty);
+          expect(traduccion.desenlaces[i], hasLength(evento.opciones[i].desenlaces.length));
+          expect(traduccion.desenlaces[i].every((d) => d.isNotEmpty), isTrue);
+        }
+      }
+    }
+  });
+
   test('las claves no se repiten ni rompen la lista separada por comas', () {
     final claves = catalogoDeEventosDeCarrera.map((e) => e.clave).toList();
     expect(claves.toSet(), hasLength(claves.length));

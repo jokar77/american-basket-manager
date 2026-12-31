@@ -141,7 +141,19 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     if (!mounted) return null;
     final opcion =
         preguntar ? await _elegirEvento(evento) : evento.opcionPorDefecto;
-    return mounted ? opcion.resolver(_rng) : null;
+    if (!mounted) return null;
+    final desenlace = opcion.resolver(_rng);
+    final traduccion = t(context).eventosContextoJugador[evento.clave];
+    if (traduccion == null) return desenlace;
+    final indiceOpcion = evento.opciones.indexOf(opcion);
+    final indiceDesenlace = opcion.desenlaces.indexOf(desenlace);
+    return Desenlace(
+      desenlace.peso,
+      traduccion.desenlaces[indiceOpcion][indiceDesenlace],
+      media: desenlace.media,
+      techo: desenlace.techo,
+      lesion: desenlace.lesion,
+    );
   }
 
   /// Avanza [EstadoCarrera.cadenciaAnios] temporadas de una tacada: en las
@@ -383,17 +395,18 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   /// pista de lo arriesgada que es (ver `eventos_de_carrera.dart`). No se
   /// puede cerrar sin elegir — es una decisión de la temporada, no un aviso.
   Future<OpcionDeEventoDeCarrera> _elegirEvento(EventoDeCarrera evento) async {
+    final traduccion = t(context).eventosContextoJugador[evento.clave];
     final elegida = await showDialog<OpcionDeEventoDeCarrera>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: Text(evento.titulo),
+        title: Text(traduccion?.titulo ?? evento.titulo),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(evento.descripcion),
+            Text(traduccion?.descripcion ?? evento.descripcion),
             const SizedBox(height: 16),
             for (final opcion in evento.opciones)
               Padding(
@@ -411,7 +424,8 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(opcion.texto, textAlign: TextAlign.center),
+                        Text(traduccion?.opciones[evento.opciones.indexOf(opcion)] ??
+                            opcion.texto, textAlign: TextAlign.center),
                         const SizedBox(height: 2),
                         _PistaDeRiesgo(riesgo: opcion.riesgo),
                       ],

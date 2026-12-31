@@ -10,6 +10,9 @@ class TextosDe extends Textos {
   TextosDeEventos get eventos => const EventosDe();
 
   @override
+  Map<String, TextoContextoJugador> get eventosContextoJugador => contextoJugadorDe;
+
+  @override
   String get aceptar => 'Bestätigen';
   @override
   String get cancelar => 'Abbrechen';

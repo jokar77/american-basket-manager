@@ -395,6 +395,37 @@ Future<EventoDeCarrera> siguienteEvento(AppDatabase db,
         ..where((t) => t.id.equals(0)))
       .getSingle();
   final estado = (await leerPartidaCarrera(db))!;
+  final contextos = <ContextoEventoJugador>{};
+  if (estado.fase == FaseCarrera.nba &&
+      fila.temporadaNba > 0 &&
+      estado.jugadorId != null) {
+    final anterior = await (db.select(db.historialTemporadaCarrera)
+          ..where((t) => t.temporada.equals(fila.temporadaNba)))
+        .getSingleOrNull();
+    if (anterior?.rondaPlayoffs == 5) {
+      contextos.add(ContextoEventoJugador.campeon);
+    }
+    if (anterior?.rondaPlayoffs == 0) {
+      contextos.add(ContextoEventoJugador.sinPlayoffs);
+    }
+    final estadisticas = await (db.select(db.historialEstadisticasJugador)
+          ..where((t) => t.jugadorId.equals(estado.jugadorId!) &
+              t.temporada.equals(fila.temporadaNba)))
+        .getSingleOrNull();
+    if (estadisticas != null &&
+        estado.equipoNba != null &&
+        estadisticas.equipo != estado.equipoNba) {
+      contextos.add(ContextoEventoJugador.cambioEquipo);
+    }
+    final premios = await (db.select(db.historialPremios)
+          ..where((t) => t.jugadorId.equals(estado.jugadorId!) &
+              t.temporada.equals(fila.temporadaNba) &
+              t.tipo.equals(TipoPremio.mvp.name)))
+        .get();
+    if (premios.isNotEmpty) {
+      contextos.add(ContextoEventoJugador.mvp);
+    }
+  }
   final vistos = fila.eventosVistos.split(',').where((c) => c.isNotEmpty);
   final evento = elegirEventoDeCarrera(
     random ?? Random(),
@@ -403,6 +434,7 @@ Future<EventoDeCarrera> siguienteEvento(AppDatabase db,
       edad: estado.edad,
       media: estado.media,
       vieneDeLesion: fila.vieneDeLesion,
+      contextos: contextos,
     ),
     recientes: vistos,
   );

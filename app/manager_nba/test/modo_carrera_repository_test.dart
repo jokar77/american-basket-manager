@@ -527,6 +527,29 @@ void main() {
     expect(claves.toSet(), hasLength(7));
   });
 
+  test('los eventos contextuales leen el resultado archivado de la temporada',
+      () async {
+    final rng = Random(99);
+    await llevarHastaLaNba(rng);
+    await avanzarTemporadaNba(db, random: rng);
+    // Fijamos el palmarés para que la prueba no dependa de la simulación.
+    await (db.delete(db.historialPremios)..where((t) => t.temporada.equals(1))).go();
+    for (final ronda in [5, 0]) {
+      await (db.update(db.historialTemporadaCarrera)
+            ..where((t) => t.temporada.equals(1)))
+          .write(HistorialTemporadaCarreraCompanion(rondaPlayoffs: Value(ronda)));
+      final claves = <String>{};
+      for (var i = 0; i < 20; i++) {
+        await db.update(db.partidaCarrera).write(const PartidaCarreraCompanion(
+          eventosVistos: Value(''), vieneDeLesion: Value(false),
+        ));
+        claves.add((await siguienteEvento(db, random: Random(i))).clave);
+      }
+      expect(claves, contains(ronda == 5 ? 'defender_corona' : 'primavera_corta'));
+      expect(claves, isNot(contains(ronda == 5 ? 'primavera_corta' : 'defender_corona')));
+    }
+  });
+
   // Hay partidas publicadas: una actualización no puede llevárselas.
   for (final version in [29, 30, 31]) {
     test('una base de la versión $version se actualiza sin perder nada',

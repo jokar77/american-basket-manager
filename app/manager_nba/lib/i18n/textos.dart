@@ -22,6 +22,7 @@ import '../domain/logros_repository.dart' show Logro, Medalla;
 import '../domain/progreso_global_jugador.dart' show HazanaJugador;
 import '../domain/tutorial_repository.dart' show PasoTutorial;
 import 'textos_eventos.dart';
+import 'textos_contexto_jugador.dart';
 
 export 'textos_eventos.dart' show TextosDeEventos, TextoDeEvento, TextoDeOpcion;
 
@@ -105,6 +106,7 @@ abstract class Textos {
   /// El guion de los eventos de vestuario, que vive aparte por su tamaño.
   /// Ver `textos_eventos.dart`.
   TextosDeEventos get eventos;
+  Map<String, TextoContextoJugador> get eventosContextoJugador;
 
   // --- Genéricos ---------------------------------------------------------
   String get aceptar;
