@@ -1721,6 +1721,21 @@ class TextosEs extends Textos {
   String get logrosModoJugador => 'Logros de jugador';
 
   @override
+  String get compararLeyendasJugador => 'Comparar leyendas';
+
+  @override
+  String get partidosGaleriaJugador => 'Partidos jugados';
+
+  @override
+  String get patrimonioNetoJugador => 'Patrimonio neto';
+
+  @override
+  String get asistenciasPorPartidoJugador => 'Asistencias por partido';
+
+  @override
+  String get rebotesPorPartidoJugador => 'Rebotes por partido';
+
+  @override
   String get equipoPersonalJugador => 'Equipo personal';
 
   @override

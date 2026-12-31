@@ -1735,6 +1735,21 @@ class TextosDe extends Textos {
   String get logrosModoJugador => 'Spielererfolge';
 
   @override
+  String get compararLeyendasJugador => 'Legenden vergleichen';
+
+  @override
+  String get partidosGaleriaJugador => 'Gespielte Partien';
+
+  @override
+  String get patrimonioNetoJugador => 'Nettovermögen';
+
+  @override
+  String get asistenciasPorPartidoJugador => 'Assists pro Spiel';
+
+  @override
+  String get rebotesPorPartidoJugador => 'Rebounds pro Spiel';
+
+  @override
   String get equipoPersonalJugador => 'Persönliches Team';
 
   @override
