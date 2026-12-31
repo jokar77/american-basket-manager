@@ -33,12 +33,14 @@ String valorMetricaLeyenda(Textos t, MetricaLeyendaJugador m, num? valor) {
 }
 
 class CompararLeyendasJugadorScreen extends StatefulWidget {
-  CompararLeyendasJugadorScreen({super.key, required this.leyendas})
-      : assert(leyendas.length >= 2);
+  const CompararLeyendasJugadorScreen({super.key, required this.leyendas});
   final List<ResumenJugadorGlobal> leyendas;
 
   @override
-  State<CompararLeyendasJugadorScreen> createState() => _CompararLeyendasJugadorScreenState();
+  State<CompararLeyendasJugadorScreen> createState() {
+    assert(leyendas.length >= 2);
+    return _CompararLeyendasJugadorScreenState();
+  }
 }
 
 class _CompararLeyendasJugadorScreenState extends State<CompararLeyendasJugadorScreen> {
