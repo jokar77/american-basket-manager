@@ -434,11 +434,13 @@ class _RosterConfigScreenState extends State<RosterConfigScreen> {
       final aceptada = await proponerRotacionAlEntrenador(widget.db, widget.equipo, filas);
       if (!mounted) return;
       final textos = t(context);
-      if (!widget.esConfiguracionInicial) await showDialog<void>(context: context, builder: (context) => AlertDialog(
+      if (!widget.esConfiguracionInicial) {
+        await showDialog<void>(context: context, builder: (context) => AlertDialog(
         title: Text(textos.entrenador),
         content: Text(aceptada ? textos.sugerenciaAceptadaEntrenador : textos.sugerenciaAjustadaEntrenador),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(textos.aceptar))],
-      ));
+        ));
+      }
     } else {
       await guardarRotacion(widget.db, filas);
     }
