@@ -10,7 +10,8 @@
 ///   mucha más dispersión: son para quien quiere jugársela, no la
 ///   respuesta correcta.
 ///
-/// Los textos están solo en español, como el catálogo original.
+/// El catálogo original conserva sus textos españoles. Los eventos
+/// contextuales tienen traducciones en la interfaz.
 library;
 
 import 'dart:math';
@@ -60,6 +61,9 @@ class OpcionDeEventoDeCarrera {
   }
 }
 
+/// Situaciones verificables de la carrera, no suposiciones narrativas.
+enum ContextoEventoJugador { campeon, cambioEquipo, mvp, sinPlayoffs }
+
 /// Lo que hace falta saber de tu momento para elegir un evento.
 class MomentoDeCarrera {
   final bool enLaNba;
@@ -68,12 +72,14 @@ class MomentoDeCarrera {
 
   /// ¿Vienes de una temporada con una lesión de las serias?
   final bool vieneDeLesion;
+  final Set<ContextoEventoJugador> contextos;
 
   const MomentoDeCarrera({
     required this.enLaNba,
     required this.edad,
     required this.media,
     this.vieneDeLesion = false,
+    this.contextos = const {},
   });
 }
 
@@ -91,6 +97,7 @@ class EventoDeCarrera {
   final int mediaMin;
   final int mediaMax;
   final bool soloTrasLesion;
+  final ContextoEventoJugador? contexto;
 
   const EventoDeCarrera({
     required this.clave,
@@ -103,6 +110,7 @@ class EventoDeCarrera {
     this.mediaMin = 0,
     this.mediaMax = 99,
     this.soloTrasLesion = false,
+    this.contexto,
   });
 
   bool encaja(MomentoDeCarrera m) =>
@@ -111,7 +119,8 @@ class EventoDeCarrera {
       m.edad <= edadMax &&
       m.media >= mediaMin &&
       m.media <= mediaMax &&
-      (!soloTrasLesion || m.vieneDeLesion);
+      (!soloTrasLesion || m.vieneDeLesion) &&
+      (contexto == null || m.contextos.contains(contexto));
 
   /// La que se toma sola en los años en los que no se pregunta (cadencia de
   /// 2 o 3): la más prudente.
@@ -125,6 +134,76 @@ const _arriesgada = RiesgoOpcion.arriesgada;
 const _muyArriesgada = RiesgoOpcion.muyArriesgada;
 
 const catalogoDeEventosDeCarrera = <EventoDeCarrera>[
+  // --- Contexto real de la última temporada ---
+  EventoDeCarrera(
+    clave: 'defender_corona',
+    titulo: 'Defender la corona',
+    descripcion: 'Acabas de ganar el campeonato. Todos esperan que vuelvas a hacerlo.',
+    nba: true,
+    contexto: ContextoEventoJugador.campeon,
+    opciones: [
+      OpcionDeEventoDeCarrera('Conservar la rutina', _segura, [
+        Desenlace(1, 'Mantienes la estabilidad.'),
+        Desenlace(1, 'La experiencia del título te da confianza.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Preparar una nueva versión de tu juego', _arriesgada, [
+        Desenlace(3, 'Tu nuevo repertorio sorprende a los rivales.', media: 2),
+        Desenlace(2, 'Pierdes automatismos que ya funcionaban.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'nuevo_vestuario',
+    titulo: 'Un nuevo vestuario',
+    descripcion: 'Has cambiado de equipo desde la temporada anterior. Toca ganarse un sitio.',
+    nba: true,
+    contexto: ContextoEventoJugador.cambioEquipo,
+    opciones: [
+      OpcionDeEventoDeCarrera('Escuchar a los compañeros', _segura, [
+        Desenlace(1, 'Te adaptas poco a poco.'),
+        Desenlace(1, 'La química del equipo crece.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Imponer tu estilo desde el primer día', _arriesgada, [
+        Desenlace(3, 'Tu iniciativa acelera la adaptación.', media: 2),
+        Desenlace(2, 'Cuesta encontrar tu sitio en el nuevo sistema.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'peso_mvp',
+    titulo: 'El peso del MVP',
+    descripcion: 'La pasada temporada te eligieron MVP. Ahora te estudian más que nunca.',
+    nba: true,
+    contexto: ContextoEventoJugador.mvp,
+    opciones: [
+      OpcionDeEventoDeCarrera('Pulir tus fundamentos', _segura, [
+        Desenlace(1, 'Mantienes tu nivel.'),
+        Desenlace(1, 'Los detalles marcan la diferencia.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Desarrollar recursos inesperados', _arriesgada, [
+        Desenlace(3, 'Tienes nuevas respuestas ante las defensas.', media: 2),
+        Desenlace(2, 'El cambio te resta eficacia.', media: -2),
+      ]),
+    ],
+  ),
+  EventoDeCarrera(
+    clave: 'primavera_corta',
+    titulo: 'Una primavera demasiado corta',
+    descripcion: 'La temporada anterior acabó sin clasificarse para playoffs. Quieres que esta sea diferente.',
+    nba: true,
+    contexto: ContextoEventoJugador.sinPlayoffs,
+    opciones: [
+      OpcionDeEventoDeCarrera('Revisar tus puntos débiles', _segura, [
+        Desenlace(1, 'Identificas qué mejorar.'),
+        Desenlace(1, 'El trabajo paciente da resultado.', media: 1),
+      ]),
+      OpcionDeEventoDeCarrera('Cambiar por completo tu preparación', _arriesgada, [
+        Desenlace(3, 'La nueva preparación te devuelve el impulso.', media: 2),
+        Desenlace(2, 'La nueva rutina te hace perder el ritmo.', media: -2),
+      ]),
+    ],
+  ),
+
   // --- Solo de juvenil ------------------------------------------------------
   EventoDeCarrera(
     clave: 'estiron',
@@ -739,6 +818,10 @@ EventoDeCarrera elegirEventoDeCarrera(
   final deLesion = donde.where((e) => e.soloTrasLesion).toList();
   if (deLesion.isNotEmpty && rng.nextDouble() < 0.7) {
     return deLesion[rng.nextInt(deLesion.length)];
+  }
+  final contextuales = donde.where((e) => e.contexto != null).toList();
+  if (contextuales.isNotEmpty && rng.nextDouble() < 0.65) {
+    return contextuales[rng.nextInt(contextuales.length)];
   }
   return donde[rng.nextInt(donde.length)];
 }
