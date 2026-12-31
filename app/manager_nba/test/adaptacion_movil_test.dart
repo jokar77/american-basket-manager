@@ -21,6 +21,7 @@ import 'package:manager_nba/features/mercado/traspasos_screen.dart';
 import 'package:manager_nba/features/playoffs/playoffs_screen.dart';
 import 'package:manager_nba/features/roster/roster_config_screen.dart';
 import 'package:manager_nba/features/temporada/legado_screen.dart';
+import 'package:manager_nba/features/temporada/legado_gestion_screen.dart';
 import 'package:manager_nba/features/temporada/resumen_temporada_screen.dart';
 
 import 'package:manager_nba/shared/estilo.dart';
@@ -165,6 +166,17 @@ void main() {
 
   pruebaEnLosTresTamanos(
       'el legado', () => LegadoScreen(db: db, equipoUsuario: 'DEN'));
+
+  pruebaEnLosTresTamanos('el resumen final de gestión',
+      () => LegadoGestionScreen(db: db, equipo: 'DEN'));
+
+  pruebaEnLosTresTamanos(
+    'la alineación sugerida por el presidente',
+    () => RosterConfigScreen(
+      db: db, equipo: 'DEN', esConfiguracionInicial: false,
+      esPresidente: true, onGuardado: () {},
+    ),
+  );
 
   // El boxscore necesita un partido de verdad: el del All-Star sirve y se
   // juega en una línea.
