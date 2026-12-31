@@ -13,6 +13,7 @@ import '../../domain/entrenadores_repository.dart';
 import '../../domain/entrenador_usuario_repository.dart';
 import '../../domain/bandeja_entrenador_repository.dart';
 import '../modo_entrenador/bandeja_entrenador_screen.dart';
+import '../modo_entrenador/direccion_deportiva_screen.dart';
 import '../../domain/franquicia_repository.dart' show leerEquipoFranquicia;
 import '../modo_entrenador/busqueda_entrenador_screen.dart';
 import '../../domain/eventos_narrativos_repository.dart';
@@ -779,6 +780,12 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
           titulo: textos.bandejaTecnico, subtitulo: textos.vestuarioTecnico,
           insignia: estado.mensajesTecnico == 0 ? null : "${estado.mensajesTecnico}",
           onTap: () => _abrir((context) => BandejaEntrenadorScreen(db: widget.db)),
+        )),
+        const SizedBox(height: 9),
+        _Fila(destino: _Destino(
+          icono: Icons.handshake, color: const Color(0xFF14A38B),
+          titulo: textos.directorDeportivoTecnico, subtitulo: textos.peticionesTecnico,
+          onTap: () => _abrir((context) => DireccionDeportivaScreen(db: widget.db)),
         )),
         const SizedBox(height: 9),
       ],

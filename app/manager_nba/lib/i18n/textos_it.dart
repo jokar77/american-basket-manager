@@ -251,6 +251,52 @@ class TextosIt extends Textos {
   @override
   String get pausarGravesTecnico => "Avvisa dei conflitti gravi";
   @override
+  String get directorDeportivoTecnico => "Direzione sportiva";
+  @override
+  String get peticionesTecnico => "Richieste";
+  @override
+  String get solicitudFichajeTecnico => "Richiedi un giocatore";
+  @override
+  String get solicitudPuestoTecnico => "Rinforza un ruolo";
+  @override
+  String get solicitudSalidaTecnico => "Suggerisci una cessione";
+  @override
+  String get solicitudRenovarTecnico => "Richiedi rinnovo";
+  @override
+  String get solicitudImprescindibleTecnico => "Segna indispensabile";
+  @override
+  String get solicitudDraftTecnico => "Priorità draft";
+  @override
+  String get buscarJugadorTecnico => "Cerca giocatore";
+  @override
+  String get enviarPeticionTecnico => "Invia richiesta";
+  @override
+  String get confirmarPeticionTecnico => "La dirigenza valuterà la richiesta e potrà concludere un accordo sostenibile.";
+  @override
+  String get peticionRealizadaTecnico => "Operazione conclusa";
+  @override
+  String get peticionPrioridadTecnico => "Priorità accettata";
+  @override
+  String get peticionPresupuestoTecnico => "Budget insufficiente";
+  @override
+  String get peticionAcuerdoTecnico => "Nessun accordo sostenibile";
+  @override
+  String get peticionNoPrioridadTecnico => "Non è una priorità della dirigenza";
+  @override
+  String get peticionMercadoCerradoTecnico => "Il mercato è chiuso";
+  @override
+  String get peticionPlantillaTecnico => "La rosa è completa";
+  @override
+  String get peticionJugadorTecnico => "Giocatore non disponibile";
+  @override
+  String get peticionProtegidoTecnico => "La dirigenza ha accettato di tenere il giocatore";
+  @override
+  String get peticionPendienteTecnico => "In attesa di risposta";
+  @override
+  String get sinPeticionesTecnico => "Nessuna richiesta inviata.";
+  @override
+  String get peticionNoAprobadaTecnico => "La dirigenza ha rifiutato la richiesta.";
+  @override
   String get diferenciaObjetivoEntrenador => 'Differenza dall’obiettivo';
   @override
   String get negociarObjetivoEntrenador => 'Negozia obiettivo';
