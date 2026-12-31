@@ -29,8 +29,8 @@ void main() {
   test('el legado no duplica partidos ni atribuye el club ancla al técnico', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
-    await db.into(db.franquicia).insert(FranquiciaCompanion.insert(equipo: 'DET'));
-    await db.into(db.temporada).insert(TemporadaCompanion.insert(anioInicio: 2026));
+    await db.into(db.franquicia).insert(FranquiciaCompanion.insert(id: const Value(0), equipo: 'DET'));
+    await db.into(db.temporada).insert(TemporadaCompanion.insert(id: const Value(0), anioInicio: 2026));
     final entrenador = EstadoEntrenadorUsuario(entrenadorId: 1,
       nombre: 'Prueba', inicio: InicioEntrenador.emergencia,
       equipo: null, habilidades: HabilidadesEntrenador());
@@ -59,10 +59,13 @@ void main() {
   test('la temporada 25 no puede generar una 26', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
-    await db.into(db.franquicia).insert(FranquiciaCompanion.insert(equipo: 'DET'));
+    await db.into(db.franquicia).insert(FranquiciaCompanion.insert(id: const Value(0), equipo: 'DET'));
     await db.into(db.temporada).insert(TemporadaCompanion.insert(
-      anioInicio: 2050, numero: const Value(limiteTemporadasGestion)));
-    await expectLater(cerrarTemporada(db), throwsStateError);
+      id: const Value(0), anioInicio: 2050,
+      numero: const Value(limiteTemporadasGestion)));
+    expect((await leerTemporada(db)).numero, 25);
+    await expectLater(cerrarTemporada(db), throwsA(isA<StateError>()
+      .having((e) => e.message, "mensaje", contains("límite de temporadas"))));
     expect((await leerTemporada(db)).numero, 25);
   });
 }

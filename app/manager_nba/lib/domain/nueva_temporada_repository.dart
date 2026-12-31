@@ -121,7 +121,8 @@ Future<bool> sePuedeEmpezarNuevaTemporada(AppDatabase db) async {
   final finalNba = await (db.select(db.seriesPlayoffs)
         ..where((t) => t.conferencia.equals('Final')))
       .getSingleOrNull();
-  return finalNba?.ganador != null;
+  return finalNba?.ganador != null &&
+      (await leerTemporada(db)).numero < limiteTemporadasGestion;
 }
 
 /// Lo que sabe el cierre de temporada y necesita después la pretemporada.
