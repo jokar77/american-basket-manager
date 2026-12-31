@@ -1812,6 +1812,17 @@ class TextosFr extends Textos {
   @override
   String get tuTemporada => 'Ta saison';
   @override
+  String get resumenFinalGestion => "Bilan de carrière";
+  @override
+  String get legadoRegistroAviso => "Le bilan compte les matchs enregistrés, sans estimer les statistiques antérieures à cette fonction.";
+  @override
+  String legadoTemporadas(int n) => "Saisons : $n";
+  @override
+  String legadoPlantilla(int n) => "Joueurs de votre franchise : $n";
+  @override
+  String legadoTrofeos(int liga, int copa) => "Titres : $liga · Coupes : $copa";
+
+  @override
   String get compartir => 'Partager';
   @override
   String get noSePudoCompartir => 'Impossible de partager l\'image.';

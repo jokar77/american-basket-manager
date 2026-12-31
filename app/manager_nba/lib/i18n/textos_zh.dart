@@ -1713,6 +1713,17 @@ class TextosZh extends Textos {
   @override
   String get tuTemporada => '你的赛季';
   @override
+  String get resumenFinalGestion => "生涯总结";
+  @override
+  String get legadoRegistroAviso => "生涯记录仅统计已记录的比赛，不估算本功能推出前的数据。";
+  @override
+  String legadoTemporadas(int n) => "赛季：$n";
+  @override
+  String legadoPlantilla(int n) => "效力过球队的球员：$n";
+  @override
+  String legadoTrofeos(int liga, int copa) => "联赛冠军：$liga · 杯赛冠军：$copa";
+
+  @override
   String get compartir => '分享';
   @override
   String get noSePudoCompartir => '无法分享图片。';

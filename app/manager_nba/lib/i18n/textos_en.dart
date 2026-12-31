@@ -1787,6 +1787,17 @@ class TextosEn extends Textos {
   @override
   String get tuTemporada => 'Your season';
   @override
+  String get resumenFinalGestion => "Career summary";
+  @override
+  String get legadoRegistroAviso => "Career records count tracked games only, without estimating statistics from before this feature.";
+  @override
+  String legadoTemporadas(int n) => "Seasons: $n";
+  @override
+  String legadoPlantilla(int n) => "Players in your franchise: $n";
+  @override
+  String legadoTrofeos(int liga, int copa) => "Titles: $liga · Cups: $copa";
+
+  @override
   String get compartir => 'Share';
   @override
   String get noSePudoCompartir => 'The image could not be shared.';

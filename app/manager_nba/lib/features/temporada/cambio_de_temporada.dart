@@ -25,6 +25,8 @@ import 'patrocinadores_screen.dart';
 import 'pretemporada_screen.dart';
 import 'retirados_screen.dart';
 import 'tarjeta_temporada_screen.dart';
+import 'legado_gestion_screen.dart';
+import '../../domain/legado_gestion_repository.dart';
 
 /// Cierra el año y arranca el siguiente: envejecimiento, retiradas, Hall of
 /// Fame, patrocinadores, renovaciones, draft, agencia libre y resumen de
@@ -144,6 +146,14 @@ Future<bool> _ejecutar(
   // lo juegas tú), y solo al final se genera la temporada nueva.
   var verano = await leerVeranoPendiente(db);
   if (verano == null) {
+    final temporada = await leerTemporada(db);
+    if (temporada.numero >= limiteTemporadasGestion) {
+      if (!context.mounted) return false;
+      await Navigator.of(context).push<void>(MaterialPageRoute(
+        builder: (context) => LegadoGestionScreen(db: db, equipo: equipoUsuario),
+      ));
+      return false;
+    }
     // Última ocasión de mirar los logros de este año: al cerrarlo, la
     // plantilla y el cuadro ya son otros.
     if (context.mounted) await celebrarLogros(context, db);

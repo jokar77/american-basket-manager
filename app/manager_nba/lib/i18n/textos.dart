@@ -1016,6 +1016,11 @@ abstract class Textos {
   String get tutorialSiguiente;
   String get tuTemporada;
   String get compartir;
+  String get resumenFinalGestion;
+  String get legadoRegistroAviso;
+  String legadoTemporadas(int n);
+  String legadoPlantilla(int n);
+  String legadoTrofeos(int liga, int copa);
   String get noSePudoCompartir;
   String get maximoAnotadorLabel;
   String nombreMentalidad(Mentalidad valor);

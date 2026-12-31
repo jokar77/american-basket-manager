@@ -1792,6 +1792,17 @@ class TextosEs extends Textos {
   @override
   String get tuTemporada => 'Tu temporada';
   @override
+  String get resumenFinalGestion => "Resumen final";
+  @override
+  String get legadoRegistroAviso => "El legado contabiliza los partidos registrados, sin estimar estadísticas anteriores a esta función.";
+  @override
+  String legadoTemporadas(int n) => "Temporadas: $n";
+  @override
+  String legadoPlantilla(int n) => "Jugadores en tu franquicia: $n";
+  @override
+  String legadoTrofeos(int liga, int copa) => "Títulos: $liga · Copas: $copa";
+
+  @override
   String get compartir => 'Compartir';
   @override
   String get noSePudoCompartir => 'No se ha podido compartir la imagen.';

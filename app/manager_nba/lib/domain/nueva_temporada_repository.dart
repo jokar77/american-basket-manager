@@ -13,6 +13,7 @@ import 'entrenadores_repository.dart';
 import 'entrenador_usuario_repository.dart';
 import 'peticiones_entrenador_repository.dart' show jugadoresImprescindibles;
 import 'leyendas.dart';
+import 'legado_gestion_repository.dart';
 import 'draft_repository.dart';
 import 'equipos_especiales.dart';
 import 'eventos_narrativos_repository.dart' show limpiarEventosDeLaTemporada;
@@ -189,6 +190,9 @@ Future<CierreDeTemporada> _cerrarTemporada(
   }
 
   final temporada = await leerTemporada(db);
+  if (temporada.numero >= limiteTemporadasGestion) {
+    throw StateError('La partida ha alcanzado su límite de temporadas');
+  }
   final ordenDeDraft = await _ordenDeDraft(db);
   final record = await recordDeEstaTemporada(db, equipoUsuario);
   final usuarioEntrenador = await leerEntrenadorUsuario(db);

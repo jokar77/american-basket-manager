@@ -13,6 +13,7 @@ import 'eventos_narrativos_repository.dart' show gastarUnPartidoDeEfectos;
 import 'forma_repository.dart';
 import 'franquicia_repository.dart';
 import 'lesiones_repository.dart';
+import 'legado_gestion_repository.dart';
 import 'tipo_evento_temporada.dart';
 import 'torneo_repository.dart';
 
@@ -188,6 +189,8 @@ Future<ResultadoTramo> simularTramo(
         boxscore: resultado.boxscore,
       ));
       lesionesNuevas.addAll(resultado.lesiones);
+      await registrarPartidoLegado(db, clave: 'regular:${partido.id}',
+        propietario: equipoUsuario, boxscore: resultado.boxscore);
       // Un partido menos de vida para lo que dejó la última decisión de
       // vestuario. Va aquí, dentro del bucle de TUS partidos, y no en el de
       // la CPU: la duración de un efecto se cuenta en partidos tuyos, que
