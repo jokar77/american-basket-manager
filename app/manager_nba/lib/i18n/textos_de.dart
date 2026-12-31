@@ -1735,6 +1735,54 @@ class TextosDe extends Textos {
   String get logrosModoJugador => 'Spielererfolge';
 
   @override
+  String get equipoPersonalJugador => 'Persönliches Team';
+
+  @override
+  String get equipoPersonalDetalleJugador => 'Ein Spezialist für die nächste Saison. Keine automatische Verlängerung; vor dem Weiterspielen stornierbar.';
+
+  @override
+  String get saldoCarreraJugador => 'Karriereguthaben';
+
+  @override
+  String get gastosPersonalJugador => 'Ausgaben für Spezialisten';
+
+  @override
+  String get reservaPersonalJugador => 'Offene Reservierung';
+
+  @override
+  String get saldoLegadoJugador => 'Nettovermögen für das Vermächtnis';
+
+  @override
+  String get contratarJugador => 'Verpflichten';
+
+  @override
+  String get cancelarReservaJugador => 'Reservierung stornieren';
+
+  @override
+  String get reservadoJugador => 'Reserviert';
+
+  @override
+  String get ingresosBrutosJugador => 'Erhaltene Gehälter';
+
+  @override
+  String get fisioterapiaJugador => 'Physiotherapie';
+
+  @override
+  String get fisioterapiaDetalleJugador => 'Senkt das grundlegende Verletzungsrisiko der Saison um 15 %. Verletzungen bleiben möglich.';
+
+  @override
+  String get preparacionJugador => 'Technisches und körperliches Training';
+
+  @override
+  String get preparacionDetalleJugador => 'Erhöht den jährlichen Entwicklungseffekt um 1 Punkt, ohne das verborgene Potenzial zu erhöhen.';
+
+  @override
+  String get representacionJugador => 'Vertretung';
+
+  @override
+  String get representacionDetalleJugador => 'Erhöht den Marktwert für neue Verträge um 5 % innerhalb der Gehaltsgrenzen.';
+
+  @override
   String get hazanasJugador => 'Große Taten';
 
   @override

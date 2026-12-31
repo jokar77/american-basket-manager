@@ -11,6 +11,7 @@ import 'package:manager_nba/domain/carrera_repository.dart';
 import 'package:manager_nba/domain/curva_estadisticas.dart';
 import 'package:manager_nba/domain/equipos_especiales.dart';
 import 'package:manager_nba/domain/equipos_info.dart';
+import 'package:manager_nba/domain/equipo_personal_jugador_repository.dart';
 import 'package:manager_nba/domain/modo_carrera_repository.dart';
 import 'package:manager_nba/domain/salarios.dart';
 
@@ -271,6 +272,25 @@ void main() {
 
     final estado = await leerPartidaCarrera(db);
     expect(estado!.temporadaNba, 1);
+  });
+
+  test('el especialista reservado se usa una temporada sin modificar contratos firmados', () async {
+    final rng = Random(99);
+    final id = await llevarHastaLaNba(rng);
+    await (db.update(db.jugadores)..where((t) => t.id.equals(id)))
+        .write(const JugadoresCompanion(salario: Value(12000000), aniosContrato: Value(3)));
+    final primero = await avanzarTemporadaNba(db, random: rng);
+    expect(primero.seRetira, isFalse);
+    await elegirEquipoTemporada(db, primero.ofertaQuedarse);
+    expect(await reservarEspecialistaJugador(db, 2, EspecialistaJugador.representacion),
+        ResultadoReservaPersonal.reservado);
+    final segundo = await avanzarTemporadaNba(db, random: rng);
+    expect(segundo.ofertaQuedarse.salario, 12000000);
+    final f = await leerFinanzasCarreraJugador(db);
+    expect(f.ingresos, 24000000);
+    expect(f.gastado, 2000000);
+    expect(f.reserva, isNull);
+    expect(await especialistaDeTemporada(db, 3), isNull);
   });
 
   test('las estadísticas y los atributos se recalculan con la media nueva '

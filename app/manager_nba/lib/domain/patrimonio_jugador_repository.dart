@@ -24,7 +24,7 @@ class PatrimonioJugador {
 
   /// Incluye las carreras activas; nunca se reduce al gastar.
   final int gananciasHistoricas;
-  /// Solo dinero ganado en carreras retiradas: se liquida una vez por ID.
+  /// Dinero neto de carreras retiradas (salarios menos servicios usados).
   final int gananciasLiquidadas;
   final Map<String, int> compras;
 
@@ -67,7 +67,7 @@ Future<PatrimonioJugador> leerPatrimonioJugador(AppDatabase db) =>
       return PatrimonioJugador(
         gananciasHistoricas: registro.total(MetricaLogroJugador.ganancias),
         gananciasLiquidadas: registro.leyendas.fold<int>(
-          0, (total, r) => total + r.ganancias,
+          0, (total, r) => total + r.patrimonioNeto,
         ),
         compras: {
           for (final fila in filas)

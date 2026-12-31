@@ -1642,6 +1642,54 @@ class TextosZh extends Textos {
   String get logrosModoJugador => '球员成就';
 
   @override
+  String get equipoPersonalJugador => '个人团队';
+
+  @override
+  String get equipoPersonalDetalleJugador => '为下一赛季选择一名专家。不会自动续约；推进赛季前可取消。';
+
+  @override
+  String get saldoCarreraJugador => '生涯余额';
+
+  @override
+  String get gastosPersonalJugador => '专家支出';
+
+  @override
+  String get reservaPersonalJugador => '待使用预约';
+
+  @override
+  String get saldoLegadoJugador => '转入传奇资产的净财富';
+
+  @override
+  String get contratarJugador => '聘请';
+
+  @override
+  String get cancelarReservaJugador => '取消预约';
+
+  @override
+  String get reservadoJugador => '已预约';
+
+  @override
+  String get ingresosBrutosJugador => '已领取薪资';
+
+  @override
+  String get fisioterapiaJugador => '物理治疗';
+
+  @override
+  String get fisioterapiaDetalleJugador => '将赛季基础受伤风险降低15%，仍可能受伤。';
+
+  @override
+  String get preparacionJugador => '技术与体能训练';
+
+  @override
+  String get preparacionDetalleJugador => '年度发展效果增加1点，不提高隐藏潜力。';
+
+  @override
+  String get representacionJugador => '经纪人';
+
+  @override
+  String get representacionDetalleJugador => '新合同的市场价值提高5%，遵守薪资上限。';
+
+  @override
   String get hazanasJugador => '传奇成就';
 
   @override

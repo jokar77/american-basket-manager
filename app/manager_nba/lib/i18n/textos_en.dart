@@ -1716,6 +1716,54 @@ class TextosEn extends Textos {
   String get logrosModoJugador => 'Player achievements';
 
   @override
+  String get equipoPersonalJugador => 'Personal staff';
+
+  @override
+  String get equipoPersonalDetalleJugador => 'One specialist for next season. No automatic renewal; cancel before advancing.';
+
+  @override
+  String get saldoCarreraJugador => 'Career balance';
+
+  @override
+  String get gastosPersonalJugador => 'Spent on specialists';
+
+  @override
+  String get reservaPersonalJugador => 'Pending reservation';
+
+  @override
+  String get saldoLegadoJugador => 'Net wealth transferred to legacy';
+
+  @override
+  String get contratarJugador => 'Hire';
+
+  @override
+  String get cancelarReservaJugador => 'Cancel reservation';
+
+  @override
+  String get reservadoJugador => 'Reserved';
+
+  @override
+  String get ingresosBrutosJugador => 'Salary earned';
+
+  @override
+  String get fisioterapiaJugador => 'Physiotherapy';
+
+  @override
+  String get fisioterapiaDetalleJugador => 'Reduces the season’s base injury risk by 15%. Injuries remain possible.';
+
+  @override
+  String get preparacionJugador => 'Technical and physical training';
+
+  @override
+  String get preparacionDetalleJugador => 'Adds 1 point to the annual development effect, without increasing hidden potential.';
+
+  @override
+  String get representacionJugador => 'Representation';
+
+  @override
+  String get representacionDetalleJugador => 'Improves market value for new contracts by 5%, within salary limits.';
+
+  @override
   String get hazanasJugador => 'Feats';
 
   @override
