@@ -12,6 +12,7 @@ import 'entrenadores_repository.dart';
 import 'equipos_especiales.dart';
 import 'eventos_narrativos_repository.dart' show multiplicadorDeEventos;
 import 'entrenador_usuario_repository.dart';
+import 'entrenamiento_tecnico.dart';
 import 'forma_repository.dart';
 import 'jugador_mapping.dart';
 import 'lesiones_repository.dart';
@@ -549,7 +550,9 @@ Future<sim.EquipoPartido> construirEquipoUsuarioParaFecha(
       esSextoHombre: esSextoHombre,
       factorForma: (formas[jugadorRow.id] ?? 1.0) *
           (penalizacionLeve[jugadorRow.id] ?? 1.0) *
-          animo * (vestuario?.relacionDe(jugadorRow.id).factorRendimiento ?? 1.0),
+          animo * (vestuario?.relacionDe(jugadorRow.id).factorRendimiento ?? 1.0) *
+          (tecnicoUsuario != null && tecnicoUsuario.equipo == equipoUsuario
+            ? factorRecuperacion(tecnicoUsuario.habilidades, tecnicoUsuario.entrenamiento, jugadorRow.id) : 1.0),
     );
   }
 

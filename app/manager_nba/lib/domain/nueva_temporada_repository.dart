@@ -23,6 +23,7 @@ import 'legado_real_repository.dart';
 import 'ofertas_repository.dart';
 import 'patrocinadores_repository.dart' show caducarPatrocinios;
 import 'progresion_repository.dart';
+import 'entrenamiento_tecnico_repository.dart';
 import 'traspasos_cpu_repository.dart';
 import 'verano_repository.dart';
 
@@ -230,6 +231,7 @@ Future<CierreDeTemporada> _cerrarTemporada(
     for (final e in await db.select(db.entrenadores).get())
       if (esFranquicia(e.equipo)) e.equipo: e.atrDesarrollo,
   };
+  await aplicarEntrenamientosAutomaticos(db);
   final cambios = await envejecerLiga(db,
       random: rng, desarrolloPorEquipo: desarrollo);
   final retirados = cambios.where((c) => c.seRetira).toList();

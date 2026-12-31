@@ -297,6 +297,34 @@ class TextosDe extends Textos {
   @override
   String get peticionNoAprobadaTecnico => "Die Leitung hat deine Anfrage abgelehnt.";
   @override
+  String get entrenamientosTecnico => "Training";
+  @override
+  String get planGeneralTecnico => "Teamplan";
+  @override
+  String get trabajoIndividualTecnico => "Einzeltraining";
+  @override
+  String get focoEquilibradoTecnico => "Ausgewogen";
+  @override
+  String get focoAtaqueTecnico => "Angriff";
+  @override
+  String get focoDefensaTecnico => "Verteidigung";
+  @override
+  String get focoTiroTecnico => "Wurftraining";
+  @override
+  String get focoJuvenilTecnico => "Jugendentwicklung";
+  @override
+  String get focoRecuperacionTecnico => "Regeneration";
+  @override
+  String get sinIndividualTecnico => "Kein Einzeltraining";
+  @override
+  String get progresoEntrenoTecnico => "Trainingsfortschritt";
+  @override
+  String get mejorasEntrenoTecnico => "Attributpunkte in dieser Saison";
+  @override
+  String get entrenoLimiteTecnico => "Bis zu drei Einzelaufgaben. Verbesserungen sind schrittweise.";
+  @override
+  String get entrenoDescRecuperacionTecnico => "Regeneration verbessert die Einsatzbereitschaft, aber keine Attributpunkte.";
+  @override
   String get diferenciaObjetivoEntrenador => 'Abweichung vom Ziel';
   @override
   String get negociarObjetivoEntrenador => 'Ziel verhandeln';

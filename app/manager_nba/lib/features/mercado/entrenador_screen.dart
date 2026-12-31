@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/entrenadores_repository.dart';
+import '../../domain/entrenamiento_tecnico.dart';
+import '../modo_entrenador/entrenamientos_tecnico_screen.dart' show nombreFoco;
 import '../../domain/equipos_especiales.dart' show esFranquicia;
 import '../../domain/equipos_info.dart';
 import '../../domain/filosofia_franquicia.dart';
@@ -963,6 +965,7 @@ class _BotonHabilidades extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(entrenador.nombreFicticio),
+                    Text("${textos.planGeneralTecnico}: ${nombreFoco(textos, planAutomatico(habilidades))}"),
                     const SizedBox(height: 8),
                     for (final h in HabilidadEntrenador.values)
                       Padding(

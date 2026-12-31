@@ -303,6 +303,34 @@ class TextosZh extends Textos {
   @override
   String get peticionNoAprobadaTecnico => "管理层未批准你的请求。";
   @override
+  String get entrenamientosTecnico => "训练";
+  @override
+  String get planGeneralTecnico => "全队训练计划";
+  @override
+  String get trabajoIndividualTecnico => "个人训练";
+  @override
+  String get focoEquilibradoTecnico => "均衡";
+  @override
+  String get focoAtaqueTecnico => "进攻";
+  @override
+  String get focoDefensaTecnico => "防守";
+  @override
+  String get focoTiroTecnico => "投篮";
+  @override
+  String get focoJuvenilTecnico => "青年培养";
+  @override
+  String get focoRecuperacionTecnico => "恢复";
+  @override
+  String get sinIndividualTecnico => "无个人训练";
+  @override
+  String get progresoEntrenoTecnico => "训练进度";
+  @override
+  String get mejorasEntrenoTecnico => "本赛季获得的属性点";
+  @override
+  String get entrenoLimiteTecnico => "最多三名球员进行个人训练，提升循序渐进。";
+  @override
+  String get entrenoDescRecuperacionTecnico => "恢复训练可改善比赛状态，但不会增加属性点。";
+  @override
   String get diferenciaObjetivoEntrenador => '与目标的差距';
   @override
   String get negociarObjetivoEntrenador => '协商目标';

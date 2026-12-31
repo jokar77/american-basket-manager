@@ -297,6 +297,34 @@ class TextosPt extends Textos {
   @override
   String get peticionNoAprobadaTecnico => "A direção recusou o pedido.";
   @override
+  String get entrenamientosTecnico => "Treinos";
+  @override
+  String get planGeneralTecnico => "Plano geral";
+  @override
+  String get trabajoIndividualTecnico => "Trabalho individual";
+  @override
+  String get focoEquilibradoTecnico => "Equilibrado";
+  @override
+  String get focoAtaqueTecnico => "Ataque";
+  @override
+  String get focoDefensaTecnico => "Defesa";
+  @override
+  String get focoTiroTecnico => "Lançamento";
+  @override
+  String get focoJuvenilTecnico => "Desenvolvimento juvenil";
+  @override
+  String get focoRecuperacionTecnico => "Recuperação";
+  @override
+  String get sinIndividualTecnico => "Sem treino individual";
+  @override
+  String get progresoEntrenoTecnico => "Progresso do treino";
+  @override
+  String get mejorasEntrenoTecnico => "Pontos de atributo ganhos na época";
+  @override
+  String get entrenoLimiteTecnico => "Até três tarefas individuais. As melhorias são graduais.";
+  @override
+  String get entrenoDescRecuperacionTecnico => "A recuperação melhora a condição, sem pontos de atributo.";
+  @override
   String get diferenciaObjetivoEntrenador => 'Diferença para o objetivo';
   @override
   String get negociarObjetivoEntrenador => 'Negociar objetivo';

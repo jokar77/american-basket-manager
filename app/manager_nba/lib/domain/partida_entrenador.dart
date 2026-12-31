@@ -2,6 +2,7 @@ import 'habilidades_entrenador.dart';
 import 'carrera_laboral_entrenador.dart';
 import 'bandeja_entrenador.dart';
 import 'peticiones_entrenador.dart';
+import 'entrenamiento_tecnico.dart';
 
 enum InicioEntrenador { libre, realista, retos, emergencia }
 
@@ -74,6 +75,7 @@ class EstadoEntrenadorUsuario {
   final int partidoAvisoDirectiva;
   final BandejaEntrenador bandeja;
   final List<PeticionTecnica> peticiones;
+  final PlanEntrenamiento entrenamiento;
 
   const EstadoEntrenadorUsuario({
     required this.entrenadorId,
@@ -99,6 +101,7 @@ class EstadoEntrenadorUsuario {
     this.partidoAvisoDirectiva = 0,
     this.bandeja = const BandejaEntrenador(),
     this.peticiones = const [],
+    this.entrenamiento = const PlanEntrenamiento(),
   });
 
   EstadoEntrenadorUsuario copyWith({
@@ -123,6 +126,7 @@ class EstadoEntrenadorUsuario {
     int? partidoAvisoDirectiva,
     BandejaEntrenador? bandeja,
     List<PeticionTecnica>? peticiones,
+    PlanEntrenamiento? entrenamiento,
   }) =>
       EstadoEntrenadorUsuario(
         entrenadorId: entrenadorId,
@@ -150,6 +154,7 @@ class EstadoEntrenadorUsuario {
         partidoAvisoDirectiva: partidoAvisoDirectiva ?? this.partidoAvisoDirectiva,
         bandeja: bandeja ?? this.bandeja,
         peticiones: peticiones ?? this.peticiones,
+        entrenamiento: entrenamiento ?? this.entrenamiento,
       );
 
   Map<String, dynamic> aJson() => {
@@ -177,6 +182,7 @@ class EstadoEntrenadorUsuario {
         'partidoAvisoDirectiva': partidoAvisoDirectiva,
         'bandeja': bandeja.aJson(),
         'peticiones': peticiones.map((p) => p.aJson()).toList(),
+        'entrenamiento': entrenamiento.aJson(),
       };
 
   factory EstadoEntrenadorUsuario.desdeJson(Map<String, dynamic> json) =>
@@ -207,6 +213,7 @@ class EstadoEntrenadorUsuario {
         partidosUltimaRevision: json['partidosUltimaRevision'] as int? ?? 0,
         partidoAvisoDirectiva: json['partidoAvisoDirectiva'] as int? ?? 0,
         bandeja: BandejaEntrenador.desdeJson(Map<String, dynamic>.from(json['bandeja'] as Map? ?? const {})),
+        entrenamiento: PlanEntrenamiento.desdeJson(Map<String, dynamic>.from(json['entrenamiento'] as Map? ?? const {})),
         peticiones: [for (final p in json['peticiones'] as List? ?? const [])
           PeticionTecnica.desdeJson(Map<String, dynamic>.from(p as Map))],
       );
