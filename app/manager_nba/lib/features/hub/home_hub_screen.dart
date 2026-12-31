@@ -405,6 +405,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> with RouteAware {
               db: db,
               equipo: equipo,
               esConfiguracionInicial: false,
+              esPresidente: !widget.esEntrenador,
               onGuardado: () => Navigator.of(context).pop(),
             ),
             paso: PasoTutorial.alineacion),

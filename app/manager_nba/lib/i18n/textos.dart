@@ -273,6 +273,11 @@ abstract class Textos {
   String get mejorasEntrenoTecnico;
   String get entrenoLimiteTecnico;
   String get entrenoDescRecuperacionTecnico;
+  String get autonomiaEntrenadorDetalle;
+  String get sugerirRotacionEntrenador;
+  String get sugerenciaAceptadaEntrenador;
+  String get sugerenciaAjustadaEntrenador;
+  String get rolesDecididosEntrenador;
   String get diferenciaObjetivoEntrenador;
   String get negociarObjetivoEntrenador;
   String get margenObjetivoEntrenador;

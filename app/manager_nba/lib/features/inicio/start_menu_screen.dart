@@ -534,6 +534,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                 db: db,
                 equipo: equipo,
                 esConfiguracionInicial: true,
+                esPresidente: true,
                 onGuardado: () {
                   // Los patrocinadores se eligen también el primer año, antes
                   // de entrar al menú: es la misma decisión de pretemporada
