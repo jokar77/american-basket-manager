@@ -96,6 +96,20 @@ class BandejaEntrenador {
   int get sinLeer => mensajes.where((m) => !m.leido).length;
   RelacionTecnica relacionDe(int id) => relaciones[id] ?? const RelacionTecnica();
 
+  /// Si una queja acabó en un conflicto más reciente, se conserva como
+  /// historial pero ya no puede modificarse el ánimo respondiendo al aviso
+  /// antiguo. Las respuestas al conflicto son las que cuentan desde entonces.
+  bool avisoSuperado(MensajeTecnico m) {
+    if (m.tipo != TipoMensajeTecnico.minutos &&
+        m.tipo != TipoMensajeTecnico.critica) return false;
+    return mensajes.any((a) =>
+        a.tipo == TipoMensajeTecnico.pelea &&
+        a.equipo == m.equipo &&
+        a.temporada == m.temporada &&
+        a.fecha.isAfter(m.fecha) &&
+        a.jugadores.any(m.jugadores.contains));
+  }
+
   BandejaEntrenador copiar({
     List<MensajeTecnico>? mensajes, Map<int, RelacionTecnica>? relaciones,
     String? equipoRevision, int? temporadaRevision, int? partidosRevision,
@@ -148,6 +162,55 @@ RelacionTecnica revisarRelacion({
   final ajuste = diferencia < -8 ? -7 : diferencia < -3 ? -4 : 3;
   return previa.ajustar(ajuste + (buenosResultados ? 2 : -2),
       diferencia < -8 ? -2 - (estrella ? 1 : 0) : min(3, 1 + liderazgo ~/ 2));
+}
+
+/// Selección determinista. No se inventa una pelea sin antecedentes:
+/// ambos jugadores deben haber recibido una queja individual esta temporada,
+/// seguir muy descontentos y tener una relación deteriorada con el técnico.
+/// El repositorio separa las intervenciones al menos doce partidos.
+({TipoMensajeTecnico tipo, List<int> jugadores})? elegirIncidenteVestuario({
+  required Map<int, RelacionTecnica> relaciones,
+  required List<int> disponibles,
+  required Set<int> estrellas,
+  required List<MensajeTecnico> historial,
+  required bool buenosResultados,
+}) {
+  final candidatos = disponibles.where((id) =>
+      (relaciones[id]?.satisfaccion ?? 65) <= 48).toList()
+    ..sort((a, b) {
+      final prioridad = (estrellas.contains(b) ? 1 : 0) -
+          (estrellas.contains(a) ? 1 : 0);
+      if (prioridad != 0) return prioridad;
+      final gravedad = relaciones[a]!.satisfaccion
+          .compareTo(relaciones[b]!.satisfaccion);
+      return gravedad != 0 ? gravedad : a.compareTo(b);
+    });
+  final avisados = {
+    for (final m in historial)
+      if (m.tipo == TipoMensajeTecnico.minutos ||
+          m.tipo == TipoMensajeTecnico.critica)
+        ...m.jugadores,
+  };
+  if (!buenosResultados &&
+      !historial.any((m) => m.tipo == TipoMensajeTecnico.pelea)) {
+    final graves = candidatos.where((id) =>
+        avisados.contains(id) &&
+        relaciones[id]!.satisfaccion <= 35 &&
+        relaciones[id]!.relacion <= 50).take(2).toList();
+    if (graves.length == 2) {
+      return (tipo: TipoMensajeTecnico.pelea, jugadores: graves);
+    }
+  }
+
+  final tratados = {for (final m in historial) ...m.jugadores};
+  final nuevo = candidatos.where((id) => !tratados.contains(id)).firstOrNull;
+  if (nuevo == null) return null;
+  return (
+    tipo: estrellas.contains(nuevo) && !buenosResultados
+        ? TipoMensajeTecnico.critica
+        : TipoMensajeTecnico.minutos,
+    jugadores: [nuevo],
+  );
 }
 
 /// Las dos respuestas tienen costes distintos. Hablar exige cambios

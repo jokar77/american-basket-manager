@@ -116,7 +116,8 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
                         }
                         final m = bandeja.mensajes[i - 1];
                         return _tarjeta(m, m.equipo == estado.equipo &&
-                            m.temporada == datos.temporada && !datos.cerrados.contains(m.tipo));
+                            m.temporada == datos.temporada && !datos.cerrados.contains(m.tipo) &&
+                            !bandeja.avisoSuperado(m));
                       },
                     ),
               ListView(

@@ -78,6 +78,65 @@ void main() {
       greaterThan(responderVestuario(estrella, TipoMensajeTecnico.pelea, 1, segundo: true).relacion));
   });
 
+  test('las peleas requieren dos avisos previos y mal ambiente persistente', () {
+    const mal = RelacionTecnica(satisfaccion: 30, relacion: 42);
+    final relaciones = {1: mal, 2: mal};
+    final historial = <MensajeTecnico>[];
+    TipoMensajeTecnico? elegir({bool buenos = false}) =>
+        elegirIncidenteVestuario(
+          relaciones: relaciones, disponibles: [2, 1], estrellas: {1},
+          historial: historial, buenosResultados: buenos,
+        )?.tipo;
+    MensajeTecnico aviso(int id, TipoMensajeTecnico tipo) => MensajeTecnico(
+        id: '$id', tipo: tipo, equipo: 'DET', temporada: 1,
+        fecha: DateTime(2027, 1, id), jugadores: [id]);
+
+    expect(elegir(), TipoMensajeTecnico.critica);
+    historial.add(aviso(1, TipoMensajeTecnico.critica));
+    expect(elegir(), TipoMensajeTecnico.minutos);
+    historial.add(aviso(2, TipoMensajeTecnico.minutos));
+    expect(elegir(buenos: true), isNull);
+    relaciones[2] = const RelacionTecnica(satisfaccion: 40, relacion: 55);
+    expect(elegir(), isNull);
+    relaciones[2] = mal;
+    expect(elegir(), TipoMensajeTecnico.pelea);
+
+    historial.add(MensajeTecnico(
+      id: 'pelea', tipo: TipoMensajeTecnico.pelea, equipo: 'DET',
+      temporada: 1, fecha: DateTime(2027, 2, 1), jugadores: [1, 2],
+    ));
+    expect(elegir(), isNull);
+  });
+
+  test('una queja superada se conserva pero no se puede contestar después',
+      () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await _preparar(db);
+    final temporada = await db.select(db.temporada).getSingle();
+    final aviso = MensajeTecnico(
+      id: 'queja', tipo: TipoMensajeTecnico.minutos, equipo: 'DET',
+      temporada: temporada.numero, fecha: DateTime(2027, 1, 1),
+      jugadores: [1],
+    );
+    final pelea = MensajeTecnico(
+      id: 'pelea', tipo: TipoMensajeTecnico.pelea, equipo: 'DET',
+      temporada: temporada.numero, fecha: DateTime(2027, 2, 1),
+      jugadores: [1, 2],
+    );
+    final b = BandejaEntrenador(mensajes: [pelea, aviso]);
+    expect(b.avisoSuperado(aviso), isTrue);
+    expect(b.avisoSuperado(pelea), isFalse);
+    expect(BandejaEntrenador(mensajes: [aviso]).avisoSuperado(aviso), isFalse);
+    await guardarEntrenadorUsuario(db, _estado().copyWith(bandeja: b));
+    await responderMensajeTecnico(db, aviso.id, 0);
+    final guardado = (await leerEntrenadorUsuario(db))!.bandeja;
+    expect(guardado.mensajes.last.respuesta, isNull);
+    expect(guardado.avisoSuperado(guardado.mensajes.last), isTrue);
+    await responderMensajeTecnico(db, pelea.id, 0);
+    expect((await leerEntrenadorUsuario(db))!.bandeja.mensajes.first.respuesta, 0);
+  });
+
   testWidgets('bandeja a 390 px en los siete idiomas', (tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
