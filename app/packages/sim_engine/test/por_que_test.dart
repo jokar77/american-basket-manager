@@ -45,7 +45,123 @@ EquipoPartido _equipo(
 PorQue _porQue(EquipoPartido a, EquipoPartido b, {int seed = 1}) =>
     simularPartido(local: a, visitante: b, seed: seed).porQue!;
 
+JugadorEnPartido _especialista(
+  String id, {
+  String posicion = 'SG',
+  int ataque = 74,
+  int defensa = 74,
+  int triples = 70,
+  double puntos = 12,
+  double asistencias = 2,
+  int minutos = 48,
+  double puesto = 1,
+}) =>
+    JugadorEnPartido(
+      jugador: Jugador(
+        id: id,
+        nombreFicticio: id,
+        posicion: posicion,
+        equipo: 'TST',
+        edad: 26,
+        atrAtaque: ataque,
+        atrDefensa: defensa,
+        atrTiro3: triples,
+        media: 78,
+        potencial: 80,
+        ptsPg: puntos,
+        astPg: asistencias,
+        trbPg: 5,
+        factorLongevidad: 1,
+      ),
+      minutos: minutos,
+      penalizacionFueraDePosicion: puesto,
+    );
+
 void main() {
+  test('organizador con finalizador y tirador: complementos sin autopremio', () {
+    final base = _especialista('base', posicion: 'PG', asistencias: 8);
+    final pivot = _especialista('pivot',
+        posicion: 'C', ataque: 90, puntos: 20);
+    final tirador = _especialista('tirador', triples: 92);
+    final completo = aporteComplementariedad([base, pivot, tirador]);
+
+    expect(aporteComplementariedad([base, pivot]).ataque, greaterThan(0));
+    expect(aporteComplementariedad([base, tirador]).ataque, greaterThan(0));
+    expect(completo.ataque, inInclusiveRange(0.99, 1.0));
+    expect(
+        aporteComplementariedad([
+          _especialista('solo', posicion: 'C', ataque: 90,
+              puntos: 20, asistencias: 8, triples: 92)
+        ]).ataque,
+        closeTo(0, 1e-9));
+    expect(
+        aporteComplementariedad([
+          base,
+          _especialista('sin minutos', triples: 92, minutos: 0)
+        ]).ataque,
+        0);
+    expect(
+        aporteComplementariedad([
+          base,
+          _especialista('menos minutos', triples: 92, minutos: 12)
+        ]).ataque,
+        lessThan(aporteComplementariedad([base, tirador]).ataque));
+    expect(
+        aporteComplementariedad([
+          base,
+          _especialista('fuera de puesto', triples: 92, puesto: 0.5)
+        ]).ataque,
+        lessThan(aporteComplementariedad([base, tirador]).ataque));
+  });
+
+  test('un atacante y un defensor se complementan sin acumular un gran bonus',
+      () {
+    final anotador = _especialista('anotador', ataque: 94, defensa: 70);
+    final defensa = _especialista('defensor', ataque: 70, defensa: 94);
+    final tirador = _especialista('tirador', triples: 92);
+    expect(aporteComplementariedad([anotador, defensa]).defensa, 0.5);
+    expect(aporteComplementariedad([anotador, tirador]).ataque,
+        greaterThan(0));
+    expect(aporteComplementariedad([anotador, anotador]).defensa, 0);
+    final muchos = aporteComplementariedad([
+      anotador, defensa, tirador,
+      for (var i = 0; i < 10; i++)
+        _especialista('base$i', asistencias: 9, triples: 93),
+    ]);
+    expect(muchos.ataque, lessThanOrEqualTo(1));
+    expect(muchos.defensa, lessThanOrEqualTo(0.5));
+  });
+
+  test('el complemento de plantilla influye en el partido y su explicación',
+      () {
+    EquipoPartido equipo(String nombre, double asistencias) => EquipoPartido(
+        nombre: nombre,
+        jugadores: [
+          _especialista('base', posicion: 'PG', asistencias: asistencias),
+          _especialista('pivot', posicion: 'C', ataque: 85, puntos: 18),
+          _especialista('tirador', triples: 90),
+          _especialista('alero'),
+          _especialista('ala pivot', posicion: 'PF'),
+        ]);
+    final con = equipo('A', 8);
+    final sin = equipo('B', 2);
+    var diferenciaTotal = 0;
+    for (var seed = 0; seed < 400; seed++) {
+      final partido = simularPartido(local: con, visitante: sin,
+          campoNeutral: true, seed: seed);
+      final p = partido.porQue!;
+      final control = simularPartido(local: equipo('A', 2), visitante: sin,
+          campoNeutral: true, seed: seed);
+      diferenciaTotal += partido.marcadorLocal - partido.marcadorVisitante -
+          (control.marcadorLocal - control.marcadorVisitante);
+      expect(p[FactorDePartido.plantilla], greaterThan(0));
+      expect(p[FactorDePartido.plantilla], lessThan(2));
+      expect(p.puntos.values.reduce((a, b) => a + b),
+          closeTo(partido.marcadorLocal - partido.marcadorVisitante, 1e-6));
+    }
+    expect(diferenciaTotal, greaterThan(0));
+  });
+
   test('suma la diferencia exacta del marcador, con prórroga y sin ella', () {
     var prorrogas = 0;
     for (var seed = 0; seed < 300; seed++) {
