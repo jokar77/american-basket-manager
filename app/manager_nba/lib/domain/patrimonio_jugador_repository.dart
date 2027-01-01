@@ -32,6 +32,7 @@ class PatrimonioJugador {
   int get disponible =>
       gananciasLiquidadas > gastado ? gananciasLiquidadas - gastado : 0;
   bool posee(ActivoLegadoJugador activo) => compras.containsKey(activo.name);
+  bool get galeriaCompleta => compras.containsKey(claveGaleriaCompletaJugador);
 
   /// La compra antigua de museo completo equivale a las ocho salas básicas.
   int nivelSala(SalaMuseoJugador sala) {
@@ -100,6 +101,23 @@ Future<ResultadoCompraLegado> comprarActivoLegadoJugador(
       return ResultadoCompraLegado.comprado;
     });
 
+
+const claveGaleriaCompletaJugador = 'galeria_completa';
+const precioGaleriaCompletaJugador = 1000000000;
+
+Future<ResultadoCompraLegado> comprarGaleriaCompletaJugador(AppDatabase db) =>
+    db.transaction(() async {
+      final patrimonio = await leerPatrimonioJugador(db);
+      if (patrimonio.galeriaCompleta) return ResultadoCompraLegado.yaComprado;
+      if (patrimonio.disponible < precioGaleriaCompletaJugador) {
+        return ResultadoCompraLegado.fondosInsuficientes;
+      }
+      await db.customStatement(
+        'INSERT INTO patrimonio_jugador (clave, coste) VALUES (?, ?)',
+        [claveGaleriaCompletaJugador, precioGaleriaCompletaJugador],
+      );
+      return ResultadoCompraLegado.comprado;
+    });
 
 /// Compra solo el próximo nivel. Dos pulsaciones no compran dos niveles:
 /// el nivel esperado se envía desde la interfaz, no se recalcula al cobrar.

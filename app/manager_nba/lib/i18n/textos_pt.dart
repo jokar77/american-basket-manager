@@ -2132,6 +2132,12 @@ class TextosPt extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Galeria de lendas';
+  @override
+  String get galeriaBasicaJugador => 'Galeria básica';
+  @override
+  String get galeriaCompletaJugador => 'Galeria completa';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Desbloqueie fichas detalhadas, estatísticas, classificações e comparações de todas as suas lendas. Compra permanente com o património das carreiras.';
 
   @override
   String get carrerasCompletadasJugador => 'Carreiras concluídas';

@@ -2142,6 +2142,12 @@ class TextosDe extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Legendengalerie';
+  @override
+  String get galeriaBasicaJugador => 'Basisgalerie';
+  @override
+  String get galeriaCompletaJugador => 'Vollständige Galerie';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Schalte detaillierte Spielerprofile, Statistiken, Ranglisten und Vergleiche aller Legenden frei. Dauerhafter Kauf mit deinem Karrierevermögen.';
 
   @override
   String get carrerasCompletadasJugador => 'Abgeschlossene Karrieren';

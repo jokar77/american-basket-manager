@@ -2049,6 +2049,12 @@ class TextosZh extends Textos {
 
   @override
   String get galeriaLeyendasJugador => '传奇名人堂';
+  @override
+  String get galeriaBasicaJugador => '基础展廊';
+  @override
+  String get galeriaCompletaJugador => '完整展廊';
+  @override
+  String get galeriaCompletaDetalleJugador => '解锁所有传奇球员的详细档案、统计数据、排名和对比。使用生涯积累的财富永久购买。';
 
   @override
   String get carrerasCompletadasJugador => '已完成生涯';

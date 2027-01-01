@@ -2148,6 +2148,12 @@ class TextosFr extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Galerie des légendes';
+  @override
+  String get galeriaBasicaJugador => 'Galerie de base';
+  @override
+  String get galeriaCompletaJugador => 'Galerie complète';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Débloquez les fiches détaillées, statistiques, classements et comparaisons de toutes vos légendes. Achat permanent avec votre patrimoine de carrière.';
 
   @override
   String get carrerasCompletadasJugador => 'Carrières terminées';

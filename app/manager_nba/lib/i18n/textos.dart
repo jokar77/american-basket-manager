@@ -1093,6 +1093,9 @@ abstract class Textos {
   String get logrosGlobalesJugador;
   String get logrosPorCarreraJugador;
   String get galeriaLeyendasJugador;
+  String get galeriaBasicaJugador;
+  String get galeriaCompletaJugador;
+  String get galeriaCompletaDetalleJugador;
   String get carrerasCompletadasJugador;
   String get nacionalidadesCompletadasJugador;
   String get temporadasCompletadasJugador;

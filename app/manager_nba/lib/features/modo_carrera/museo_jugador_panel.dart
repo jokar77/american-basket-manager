@@ -11,7 +11,8 @@ import '../../shared/numeros.dart';
 /// Las vitrinas ocupan el lugar del museo monolítico: cada sala se abre
 /// por separado y sus ampliaciones permiten mostrar más piezas.
 class MuseoJugadorPanel extends StatefulWidget {
-  const MuseoJugadorPanel({super.key, required this.db, required this.registro});
+  const MuseoJugadorPanel({super.key, required this.db, required this.registro, this.onPatrimonioChanged});
+  final VoidCallback? onPatrimonioChanged;
   final AppDatabase db;
   final RegistroJugadores registro;
 
@@ -47,6 +48,7 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
       final resultado = await ampliarSalaMuseoJugador(widget.db, sala, nivel);
       if (!mounted) return;
       setState(() => _datos = leerPatrimonioJugador(widget.db));
+      if (resultado == ResultadoCompraLegado.comprado) widget.onPatrimonioChanged?.call();
       if (resultado == ResultadoCompraLegado.fondosInsuficientes) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(textos.museoFondosJugador)),

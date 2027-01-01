@@ -2123,6 +2123,12 @@ class TextosEn extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Legends gallery';
+  @override
+  String get galeriaBasicaJugador => 'Basic gallery';
+  @override
+  String get galeriaCompletaJugador => 'Full gallery';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Unlock detailed player profiles, statistics, rankings and comparisons for all your legends. Permanent purchase using your career wealth.';
 
   @override
   String get carrerasCompletadasJugador => 'Completed careers';
