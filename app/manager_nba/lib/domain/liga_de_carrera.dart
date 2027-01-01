@@ -114,6 +114,25 @@ int minutosDelProtagonista(int media, double nivel) {
   return (12 + (m - 64) * 1.05).round().clamp(10, 37);
 }
 
+/// Papel previsto calculado con la misma rotación y criterio de estrella
+/// que emplea el motor, sin consumir azar ni cambiar los partidos.
+enum RolPrevistoJugador { estrella, titular, rotacion, suplente }
+
+bool esEstrellaAtaqueJugador(int media, double nivel) {
+  final mejorCompanero = (nivel + _escalera.first.$1).round().clamp(60, 97);
+  return media >= mejorCompanero - 3;
+}
+
+({RolPrevistoJugador rol, int minutos}) previsionRolJugador(int media, double nivel) {
+  final minutos = minutosDelProtagonista(media, nivel);
+  final rol = esEstrellaAtaqueJugador(media, nivel)
+      ? RolPrevistoJugador.estrella
+      : minutos >= 28 ? RolPrevistoJugador.titular
+      : minutos >= 18 ? RolPrevistoJugador.rotacion
+      : RolPrevistoJugador.suplente;
+  return (rol: rol, minutos: minutos);
+}
+
 sim.Jugador _sintetico(String id, String posicion, int media) => sim.Jugador(
       id: id,
       nombreFicticio: '',
@@ -156,9 +175,8 @@ sim.EquipoPartido _equipo(String nombre, double nivel,
     minutos[i]++;
   }
 
-  final mejorCompanero = (nivel + _escalera.first.$1).round().clamp(60, 97);
   final soyLaEstrella =
-      protagonista != null && protagonista.media >= mejorCompanero - 3;
+      protagonista != null && esEstrellaAtaqueJugador(protagonista.media, nivel);
   return sim.EquipoPartido(nombre: nombre, jugadores: [
     if (protagonista != null)
       sim.JugadorEnPartido(

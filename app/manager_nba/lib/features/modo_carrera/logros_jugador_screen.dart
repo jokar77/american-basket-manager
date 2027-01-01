@@ -12,7 +12,8 @@ import 'museo_jugador_panel.dart';
 import 'comparar_leyendas_jugador_screen.dart';
 
 class LogrosJugadorScreen extends StatefulWidget {
-  const LogrosJugadorScreen({super.key, required this.db, this.carreraInicial});
+  const LogrosJugadorScreen({super.key, required this.db, this.carreraInicial, this.logroInicial});
+  final LogroJugadorDesbloqueado? logroInicial;
   final AppDatabase db;
   final String? carreraInicial;
 
@@ -34,7 +35,8 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
     final e = Estilo.de(context);
     return DefaultTabController(
       length: 4,
-      initialIndex: widget.carreraInicial == null ? 0 : 1,
+      initialIndex: widget.logroInicial?.global == true ? 0 :
+          widget.carreraInicial == null ? 0 : 1,
       child: Scaffold(
         backgroundColor: e.fondo,
         appBar: BarraNeutraAppBar(titulo: textos.logrosModoJugador),
@@ -64,7 +66,9 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
                   child: TabBarView(
                     children: [
                       _listaLogros(context, progresoGlobalJugador(registro),
-                          hazanas: _panelHazanas(context, recuentoHazanasJugador(registro), global: true)),
+                          foco: widget.logroInicial?.global == true ? widget.logroInicial : null,
+                          hazanas: _panelHazanas(context, recuentoHazanasJugador(registro), global: true,
+                              foco: widget.logroInicial?.global == true ? widget.logroInicial : null)),
                       _porCarrera(context, registro),
                       _galeria(context, registro),
                       MuseoJugadorPanel(
@@ -93,12 +97,15 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
       (r) => r.id == preferida,
       orElse: () => carreras.first,
     );
+    final foco = widget.logroInicial?.global == false &&
+        actual.id == widget.carreraInicial ? widget.logroInicial : null;
     return _listaLogros(
       context,
       progresoIndividualJugador(actual),
+      foco: foco,
       hazanas: _panelHazanas(context, {
         for (final h in hazanasDeJugador(actual)) h: 1,
-      }, global: false),
+      }, global: false, foco: foco),
       cabecera: [
         Text(textos.elegirCarreraJugador),
         DropdownButton<String>(
@@ -346,9 +353,19 @@ Widget _listaLogros(
   List<ProgresoLogroJugador> progresos, {
   List<Widget> cabecera = const [],
   Widget? hazanas,
+  LogroJugadorDesbloqueado? foco,
 }) {
   final e = Estilo.de(context);
   final textos = t(context);
+  final familias = proximosLogrosJugador(progresos);
+  if (foco?.metrica != null) {
+    for (final exacto in progresos) {
+      if (exacto.clave != foco!.clave) continue;
+      familias.removeWhere((p) => p.metrica == exacto.metrica);
+      familias.insert(0, exacto);
+      break;
+    }
+  }
   return _lista([
     ...cabecera,
     Text(
@@ -359,8 +376,8 @@ Widget _listaLogros(
       style: cifra(e, tamano: 24),
     ),
     const SizedBox(height: 12),
-    if (hazanas != null) ...[hazanas, const SizedBox(height: 12)],
-    for (final siguiente in proximosLogrosJugador(progresos))
+    if (hazanas != null && foco?.metrica == null) ...[hazanas, const SizedBox(height: 12)],
+    for (final siguiente in familias)
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: PanelCortado(
@@ -372,6 +389,9 @@ Widget _listaLogros(
               children: [
                 Text(_nombre(textos, siguiente.metrica),
                     style: titular(e, tamano: 20)),
+                if (foco?.clave == siguiente.clave)
+                  Text(textos.logroConseguido(1),
+                      style: TextStyle(color: e.bien, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Text(
                   '${_valor(siguiente.metrica, siguiente.llevas)} / '
@@ -397,11 +417,10 @@ Widget _listaLogros(
                               horizontal: 8, vertical: 5),
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: p.conseguido
-                                  ? e.bien
-                                  : p.objetivo == siguiente.objetivo
-                                      ? e.marca
-                                      : e.lineaFuerte,
+                              color: foco?.clave == p.clave ? e.marca :
+                                  p.conseguido ? e.bien :
+                                  p.objetivo == siguiente.objetivo ? e.marca : e.lineaFuerte,
+                              width: foco?.clave == p.clave ? 2 : 1,
                             ),
                             borderRadius: BorderRadius.circular(4),
                           ),
@@ -429,6 +448,7 @@ Widget _listaLogros(
           ),
         ),
       ),
+    if (hazanas != null && foco?.metrica != null) hazanas,
   ]);
 }
 
@@ -437,10 +457,14 @@ Widget _panelHazanas(
   BuildContext context,
   Map<HazanaJugador, int> recuento, {
   required bool global,
+  LogroJugadorDesbloqueado? foco,
 }) {
   final e = Estilo.de(context);
   final textos = t(context);
   final objetivos = global ? metasHazanasGlobales : const [1];
+  final primera = foco?.hazana;
+  final orden = [if (primera != null) primera,
+    ...HazanaJugador.values.where((h) => h != primera)];
   final total = HazanaJugador.values.length * objetivos.length;
   final conseguidos = HazanaJugador.values.fold<int>(0, (n,h) =>
       n + objetivos.where((o) => (recuento[h] ?? 0) >= o).length);
@@ -450,13 +474,15 @@ Widget _panelHazanas(
       type: MaterialType.transparency,
       child: ExpansionTile(
         key: PageStorageKey(global ? 'hazanas-globales' : 'hazanas-carrera'),
+        initiallyExpanded: primera != null,
         leading: Icon(Icons.workspace_premium, color: e.marca),
         title: Text(textos.hazanasJugador, style: titular(e, tamano: 20)),
         subtitle: Text(textos.nDeTotal(conseguidos, total)),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         children: [
-          for (final h in HazanaJugador.values)
-            _filaHazana(context, h, recuento[h] ?? 0, objetivos),
+          for (final h in orden)
+            _filaHazana(context, h, recuento[h] ?? 0, objetivos,
+              foco: h == primera ? foco : null),
         ],
       ),
     ),
@@ -465,13 +491,13 @@ Widget _panelHazanas(
 
 Widget _filaHazana(
   BuildContext context, HazanaJugador h, int actual, List<int> objetivos,
+  {LogroJugadorDesbloqueado? foco}
 ) {
   final e = Estilo.de(context);
   final textos = t(context);
   final texto = textos.hazanaJugador(h);
-  final siguiente = objetivos.firstWhere((o) => actual < o,
+  final siguiente = foco?.objetivo ?? objetivos.firstWhere((o) => actual < o,
       orElse: () => objetivos.last);
-  final completo = actual >= objetivos.last;
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
     child: Column(
@@ -487,11 +513,13 @@ Widget _filaHazana(
           ],
         ),
         const SizedBox(height: 4),
+        if (foco != null)
+          Text(textos.logroConseguido(1), style: TextStyle(color: e.bien, fontWeight: FontWeight.bold)),
         Text(texto.detalle, style: TextStyle(color: e.textoTenue)),
         const SizedBox(height: 6),
         LinearProgressIndicator(
           value: (actual / siguiente).clamp(0, 1).toDouble(),
-          color: completo ? e.bien : e.marca,
+          color: actual >= siguiente ? e.bien : e.marca,
           backgroundColor: e.lineaFuerte,
         ),
         if (objetivos.length > 1)
@@ -500,7 +528,8 @@ Widget _filaHazana(
             children: [
               for (final o in objetivos)
                 Text('${actual >= o ? "✓ " : ""}$o',
-                    style: TextStyle(color: actual >= o ? e.bien : e.textoTenue)),
+                    style: TextStyle(color: actual >= o ? e.bien : e.textoTenue,
+                    fontWeight: foco?.objetivo == o ? FontWeight.bold : FontWeight.normal)),
             ],
           ),
         const Divider(),
@@ -528,3 +557,44 @@ String _valor(MetricaLogroJugador metrica, int valor) =>
     metrica == MetricaLogroJugador.ganancias
         ? '\$${conSeparadores(valor)}'
         : conSeparadores(valor);
+
+String tituloLogroJugador(Textos textos, LogroJugadorDesbloqueado logro) {
+  final metrica = logro.metrica;
+  if (metrica != null) {
+    return '${_nombre(textos, metrica)} · ${_valor(metrica, logro.objetivo)}';
+  }
+  final titulo = textos.hazanaJugador(logro.hazana!).titulo;
+  return logro.global ? '$titulo · ×${logro.objetivo}' : titulo;
+}
+
+SnackBar avisoLogroJugador(Textos textos, LogroJugadorDesbloqueado logro, {
+  required VoidCallback onPressed,
+}) => SnackBar(
+  content: Text('${textos.logroConseguido(1)}\n'
+    '${tituloLogroJugador(textos, logro)} · '
+    '${logro.global ? textos.logrosGlobalesJugador : textos.logrosPorCarreraJugador}'),
+  action: SnackBarAction(label: textos.verLogroJugador, onPressed: onPressed),
+);
+
+/// Una tanda de temporadas puede conseguir varios peldaños de golpe. Se
+/// muestran todos en un solo aviso desplazable, sin encadenar diálogos.
+SnackBar avisoVariosLogrosJugador(Textos textos, List<LogroJugadorDesbloqueado> logros, {
+  required VoidCallback onPressed,
+}) => SnackBar(
+  content: Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(textos.logroConseguido(logros.length)),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 120),
+        child: SingleChildScrollView(child: Text([
+          for (final logro in logros)
+            '${tituloLogroJugador(textos, logro)} · '
+            '${logro.global ? textos.logrosGlobalesJugador : textos.logrosPorCarreraJugador}',
+        ].join('\n'))),
+      ),
+    ],
+  ),
+  action: SnackBarAction(label: textos.logros, onPressed: onPressed),
+);

@@ -13,6 +13,7 @@ import 'package:manager_nba/domain/equipos_especiales.dart';
 import 'package:manager_nba/domain/equipos_info.dart';
 import 'package:manager_nba/domain/equipo_personal_jugador_repository.dart';
 import 'package:manager_nba/domain/modo_carrera_repository.dart';
+import 'package:manager_nba/domain/liga_de_carrera.dart' show leerNivelesDeEquipos, previsionRolJugador;
 import 'package:manager_nba/domain/salarios.dart';
 
 void main() {
@@ -353,6 +354,10 @@ void main() {
       if (resumen.seRetira) break;
 
       expect(resumen.ofertasDeTraspaso, hasLength(2));
+      final niveles = await leerNivelesDeEquipos(db);
+      for (final oferta in [resumen.ofertaQuedarse, ...resumen.ofertasDeTraspaso]) {
+        expect(oferta.prevision, previsionRolJugador(resumen.mediaDespues, niveles[oferta.equipo]!));
+      }
       final equiposOfrecidos = {
         resumen.ofertaQuedarse.equipo,
         for (final o in resumen.ofertasDeTraspaso) o.equipo,

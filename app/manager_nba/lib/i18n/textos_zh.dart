@@ -1562,6 +1562,19 @@ class TextosZh extends Textos {
   @override
   String get situacionPlayoffs => '季后赛球队';
   @override
+  String get verLogroJugador => '查看成就';
+  @override
+  String get rolPrevistoJugadorLabel => '预计角色';
+  @override
+  String rolPrevistoJugador(RolPrevistoJugador rol) => switch (rol) {
+    RolPrevistoJugador.estrella => '核心球星',
+    RolPrevistoJugador.titular => '首发',
+    RolPrevistoJugador.rotacion => '轮换',
+    RolPrevistoJugador.suplente => '替补',
+  };
+  @override
+  String minutosPrevistosJugador(int minutos) => '预计每场 $minutos 分钟';
+  @override
   String get situacionReconstruccion => '重建中';
   @override
   String get convocatoriaTitulo => '国家队征召';

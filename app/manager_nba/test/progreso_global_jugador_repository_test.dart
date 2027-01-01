@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/domain/progreso_global_jugador_repository.dart';
+import 'package:manager_nba/domain/progreso_global_jugador.dart';
 
 void main() {
   late AppDatabase db;
@@ -12,6 +13,27 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
   });
   tearDown(() => db.close());
+
+  test('devuelve los peldaños y hazañas exactos sin volver a avisar', () async {
+    const resumen = ResumenJugadorGlobal(
+      id: 'primera', apellido: 'Torres', posicion: 'PG', nacionalidad: 'ESP',
+      edad: 40, retirado: true, puntos: 60000, temporadas: 15,
+    );
+    final nuevos = await guardarYObtenerLogrosJugador(db, resumen);
+    expect(nuevos.map((l) => l.clave), containsAll([
+      'jugador_global_puntos_50000',
+      'jugador_carrera_puntos_10000',
+      'jugador_carrera_puntos_20000',
+      'jugador_carrera_puntos_30000',
+      'jugador_hazana_carrera_longevidad',
+      'jugador_hazana_global_longevidad_1',
+    ]));
+    final global = nuevos.singleWhere((l) => l.clave == 'jugador_global_puntos_50000');
+    expect(global.global, isTrue);
+    expect(global.metrica, MetricaLogroJugador.puntos);
+    expect(global.objetivo, 50000);
+    expect(await guardarYObtenerLogrosJugador(db, resumen), isEmpty);
+  });
 
   test('una ranura sin carrera no cuenta para Modo Jugador', () async {
     expect(await leerResumenJugadorGlobal(db, 'ID'), isNull);
