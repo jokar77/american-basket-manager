@@ -39,15 +39,19 @@ void main() {
     await tester.tap(find.text('Activar aviso'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Puntos · 50.000 · Globales'), findsOneWidget);
+    // El tap y la animación del SnackBar deben ocurrir en el reloj
+    // de WidgetTester, no en la zona de tiempo real de runAsync.
+    await tester.tap(find.text('Ver logro'));
+    await tester.pump();
     await tester.runAsync(() async {
-      await tester.tap(find.text('Ver logro'));
-      await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
     expect(find.text('60.000 / 50.000'), findsOneWidget);
     expect(find.text('Elegir carrera'), findsNothing);
     expect(find.text('¡Logro conseguido!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
