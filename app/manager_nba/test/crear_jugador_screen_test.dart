@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:drift/native.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,6 +41,39 @@ void main() {
     await tester.pump();
     return creado;
   }
+
+  testWidgets('la camiseta deja libres las sisas y conserva tirantes y dorsal',
+      (tester) async {
+    final clave = GlobalKey();
+    await tester.pumpWidget(MaterialApp(
+      home: Center(child: RepaintBoundary(
+        key: clave,
+        child: const CamisetaJugador(dorsal: 23, apellido: 'Pérez'),
+      )),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('PÉREZ'), findsOneWidget);
+    expect(find.text('23'), findsOneWidget);
+    final borde = clave.currentContext!.findRenderObject()!
+        as RenderRepaintBoundary;
+    await tester.runAsync(() async {
+      final imagen = await borde.toImage();
+      final bytes = (await imagen.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      int alfa(double x, double y) => bytes.getUint8(
+          ((imagen.height * y).floor() * imagen.width +
+              (imagen.width * x).floor()) * 4 + 3);
+      // En la altura del hombro no hay mangas y sí dos tirantes.
+      expect(alfa(0.10, 0.12), lessThan(20));
+      expect(alfa(0.90, 0.12), lessThan(20));
+      expect(alfa(0.29, 0.08), greaterThan(200));
+      expect(alfa(0.71, 0.08), greaterThan(200));
+      // El escote queda abierto; el torso conserva el tejido.
+      expect(alfa(0.50, 0.07), lessThan(20));
+      expect(alfa(0.50, 0.85), greaterThan(200));
+      imagen.dispose();
+    });
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('el botón de confirmar empieza apagado sin apellido',
       (WidgetTester tester) async {
