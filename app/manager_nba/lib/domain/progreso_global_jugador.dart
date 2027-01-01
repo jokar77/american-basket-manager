@@ -422,9 +422,9 @@ class LogroJugadorDesbloqueado {
 
   const LogroJugadorDesbloqueado.deHazana({
     required this.global,
-    required HazanaJugador hazana,
+    required HazanaJugador this.hazana,
     required this.objetivo,
-  }) : hazana = hazana, metrica = null;
+  }) : metrica = null;
 
   final bool global;
   final MetricaLogroJugador? metrica;

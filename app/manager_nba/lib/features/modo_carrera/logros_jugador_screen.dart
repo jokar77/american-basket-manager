@@ -463,8 +463,11 @@ Widget _panelHazanas(
   final textos = t(context);
   final objetivos = global ? metasHazanasGlobales : const [1];
   final primera = foco?.hazana;
-  final orden = [if (primera != null) primera,
-    ...HazanaJugador.values.where((h) => h != primera)];
+  final orden = HazanaJugador.values.toList();
+  if (primera != null) {
+    orden.remove(primera);
+    orden.insert(0, primera);
+  }
   final total = HazanaJugador.values.length * objetivos.length;
   final conseguidos = HazanaJugador.values.fold<int>(0, (n,h) =>
       n + objetivos.where((o) => (recuento[h] ?? 0) >= o).length);
