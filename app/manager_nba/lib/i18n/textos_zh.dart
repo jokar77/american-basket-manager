@@ -1890,6 +1890,18 @@ class TextosZh extends Textos {
 
   @override
   String get logrosModoJugador => '球员成就';
+  @override
+  String get elegirModoPartida => '选择游戏模式';
+  @override
+  String get logrosYLegadoJugador => '成就与传承';
+  @override
+  String get logrosGestion => '管理成就';
+  @override
+  String get salonFamaJugador => '名人堂';
+  @override
+  String get salonFamaDetalleJugador => '在这里致敬凭借职业成就入选的自创退役球员，无需购买博物馆。';
+  @override
+  String get sinSalonFamaJugador => '你的球员尚无人入选名人堂。';
 
   @override
   String get compararLeyendasJugador => '比较传奇';

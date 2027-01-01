@@ -1976,6 +1976,18 @@ class TextosIt extends Textos {
 
   @override
   String get logrosModoJugador => 'Traguardi giocatore';
+  @override
+  String get elegirModoPartida => 'Scegli una modalità di gioco';
+  @override
+  String get logrosYLegadoJugador => 'Traguardi e lascito';
+  @override
+  String get logrosGestion => 'Traguardi di gestione';
+  @override
+  String get salonFamaJugador => 'Hall of Fame';
+  @override
+  String get salonFamaDetalleJugador => 'Celebra i tuoi giocatori ritirati entrati grazie ai loro meriti sportivi. Non serve acquistare il museo.';
+  @override
+  String get sinSalonFamaJugador => 'Nessuno dei tuoi giocatori è ancora entrato nella Hall of Fame.';
 
   @override
   String get compararLeyendasJugador => 'Confronta leggende';

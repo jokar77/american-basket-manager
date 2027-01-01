@@ -50,10 +50,10 @@ void main() {
       });
     }
 
-    // 1) Menú de inicio: se elige Modo Franquicia (Modo Jugador, del 25 de
-    // agosto de 2026, es la otra opción directa del menú) y ahí salen las
-    // ranuras; se estrena la primera.
-    await esperarTexto('Nueva partida');
+    // 1) Menú de inicio: nueva partida, modo Franquicia y primera ranura.
+    await esperarTexto('NUEVA PARTIDA');
+    await tester.tap(find.widgetWithText(FilledButton, 'NUEVA PARTIDA'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
     await tester.pumpAndSettle();
     // La primera partida pregunta por el tutorial.

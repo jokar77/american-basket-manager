@@ -77,6 +77,8 @@ void main() {
   /// Sin partidas, el modo franquicia pregunta antes por el tutorial.
   Future<void> primeraFranquicia(WidgetTester tester,
       {String respuesta = 'NO HACE FALTA'}) async {
+    await tester.tap(find.widgetWithText(FilledButton, 'NUEVA PARTIDA'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(respuesta));
@@ -92,13 +94,39 @@ void main() {
     expect(find.text('Ranura vacía'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'CONTINUAR'), findsNothing);
     expect(find.widgetWithText(OutlinedButton, 'CARGAR PARTIDA'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'MODO JUGADOR'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'NUEVA PARTIDA'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'LOGROS Y LEGADO'), findsOneWidget);
+    expect(find.text('MODO FRANQUICIA'), findsNothing);
+    expect(find.text('MODO JUGADOR'), findsNothing);
+    expect(find.text('MODO ENTRENADOR'), findsNothing);
 
     await primeraFranquicia(tester);
     expect(find.text('Ranura vacía'), findsNWidgets(numeroDeSlots));
     expect(find.widgetWithText(OutlinedButton, 'EMPEZAR'),
         findsNWidgets(numeroDeSlots));
+  });
+
+  testWidgets('el menú de progreso agrupa gestión, jugador y Salón de la Fama',
+      (tester) async {
+    await pump(tester);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.text('LOGROS DE JUGADOR'), findsNothing);
+    await tester.tap(find.text('LOGROS Y LEGADO'));
+    await tester.pumpAndSettle();
+    expect(find.text('LOGROS DE GESTIÓN'), findsOneWidget);
+    expect(find.text('LOGROS DE JUGADOR'), findsOneWidget);
+    expect(find.text('SALÓN DE LA FAMA'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('SALÓN DE LA FAMA'));
+    await tester.runAsync(() async {
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Aún no tienes ningún jugador en el Salón de la Fama.'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('con una partida guardada el menú ofrece continuar y cargar, y '
@@ -299,6 +327,8 @@ void main() {
     testWidgets('atrás desde las ofertas de cantera no pierde la carrera',
         (tester) async {
       await pump(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'NUEVA PARTIDA'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'MODO JUGADOR'));
       await tester.pump();
       await tester.tap(find.text('EMPEZAR').first);

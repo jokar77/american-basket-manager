@@ -1973,6 +1973,18 @@ class TextosPt extends Textos {
 
   @override
   String get logrosModoJugador => 'Conquistas de jogador';
+  @override
+  String get elegirModoPartida => 'Escolha o modo de jogo';
+  @override
+  String get logrosYLegadoJugador => 'Conquistas e legado';
+  @override
+  String get logrosGestion => 'Conquistas de gestão';
+  @override
+  String get salonFamaJugador => 'Hall da Fama';
+  @override
+  String get salonFamaDetalleJugador => 'Homenagem aos seus jogadores aposentados que entraram pelo mérito esportivo. Não é preciso comprar o museu.';
+  @override
+  String get sinSalonFamaJugador => 'Nenhum dos seus jogadores entrou no Hall da Fama ainda.';
 
   @override
   String get compararLeyendasJugador => 'Comparar lendas';

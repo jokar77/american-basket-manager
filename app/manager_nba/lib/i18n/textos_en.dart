@@ -1964,6 +1964,18 @@ class TextosEn extends Textos {
 
   @override
   String get logrosModoJugador => 'Player achievements';
+  @override
+  String get elegirModoPartida => 'Choose a game mode';
+  @override
+  String get logrosYLegadoJugador => 'Achievements and legacy';
+  @override
+  String get logrosGestion => 'Management achievements';
+  @override
+  String get salonFamaJugador => 'Hall of Fame';
+  @override
+  String get salonFamaDetalleJugador => 'Honoring your retired players inducted on the strength of their careers. No museum purchase required.';
+  @override
+  String get sinSalonFamaJugador => 'None of your players have been inducted yet.';
 
   @override
   String get compararLeyendasJugador => 'Compare legends';

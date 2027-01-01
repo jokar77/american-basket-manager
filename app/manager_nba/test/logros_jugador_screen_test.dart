@@ -30,6 +30,13 @@ void main() {
           hallDeLaFama: true,
         ),
       );
+      await guardarResumenJugadorGlobal(
+        db,
+        const ResumenJugadorGlobal(
+          id: 'segunda', apellido: 'Cruz', posicion: 'C',
+          nacionalidad: 'ESP', edad: 35, retirado: true,
+        ),
+      );
       await tester.pumpWidget(MaterialApp(
         home: LogrosJugadorScreen(db: db),
       ));
@@ -58,6 +65,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Torres'), findsOneWidget);
     expect(find.text('Hall of Fame'), findsOneWidget);
+    expect(find.text('Cruz'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final salon = find.widgetWithText(Tab, 'Salón de la Fama');
+    await tester.ensureVisible(salon);
+    await tester.tap(salon);
+    await tester.pumpAndSettle();
+    expect(find.text('Torres'), findsOneWidget);
+    expect(find.text('Cruz'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

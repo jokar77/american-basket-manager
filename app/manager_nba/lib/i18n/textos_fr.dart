@@ -1989,6 +1989,18 @@ class TextosFr extends Textos {
 
   @override
   String get logrosModoJugador => 'Succès joueur';
+  @override
+  String get elegirModoPartida => 'Choisissez un mode de jeu';
+  @override
+  String get logrosYLegadoJugador => 'Succès et héritage';
+  @override
+  String get logrosGestion => 'Succès de gestion';
+  @override
+  String get salonFamaJugador => 'Hall of Fame';
+  @override
+  String get salonFamaDetalleJugador => 'Retrouvez vos joueurs retraités intronisés grâce à leurs performances sportives. Aucun achat du musée n’est nécessaire.';
+  @override
+  String get sinSalonFamaJugador => 'Aucun de vos joueurs n’a encore été intronisé.';
 
   @override
   String get compararLeyendasJugador => 'Comparer les légendes';

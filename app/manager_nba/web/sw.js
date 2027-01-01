@@ -21,7 +21,7 @@
 //
 // Al subirla, el `activate` borra las cachés viejas y la nueva se llena de
 // cero, así que no quedan mezclados ficheros de dos compilaciones.
-const CACHE = 'basket-manager-v33';
+const CACHE = 'basket-manager-v34';
 
 const CARPETA_DE_CANVASKIT =
   typeof ImageDecoder !== 'undefined' &&

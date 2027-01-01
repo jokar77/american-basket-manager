@@ -11,9 +11,11 @@ import 'museo_jugador_panel.dart';
 import 'comparar_leyendas_jugador_screen.dart';
 
 class LogrosJugadorScreen extends StatefulWidget {
-  const LogrosJugadorScreen({super.key, required this.db, this.carreraInicial});
+  const LogrosJugadorScreen({super.key, required this.db, this.carreraInicial,
+    this.salonInicial = false});
   final AppDatabase db;
   final String? carreraInicial;
+  final bool salonInicial;
 
   @override
   State<LogrosJugadorScreen> createState() => _LogrosJugadorScreenState();
@@ -29,8 +31,8 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
     final textos = t(context);
     final e = Estilo.de(context);
     return DefaultTabController(
-      length: 4,
-      initialIndex: widget.carreraInicial == null ? 0 : 1,
+      length: 5,
+      initialIndex: widget.salonInicial ? 3 : (widget.carreraInicial == null ? 0 : 1),
       child: Scaffold(
         backgroundColor: e.fondo,
         appBar: BarraNeutraAppBar(titulo: textos.logrosModoJugador),
@@ -53,6 +55,7 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
                     Tab(text: textos.logrosGlobalesJugador),
                     Tab(text: textos.logrosPorCarreraJugador),
                     Tab(text: textos.galeriaLeyendasJugador),
+                    Tab(text: textos.salonFamaJugador),
                     Tab(text: textos.museoJugador),
                   ],
                 ),
@@ -63,6 +66,7 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
                           hazanas: _panelHazanas(context, recuentoHazanasJugador(registro), global: true)),
                       _porCarrera(context, registro),
                       _galeria(context, registro),
+                      _galeria(context, registro, soloSalon: true),
                       MuseoJugadorPanel(db: widget.db, registro: registro),
                     ],
                   ),
@@ -113,11 +117,30 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
     );
   }
 
-  Widget _galeria(BuildContext context, RegistroJugadores registro) {
+  Widget _galeria(BuildContext context, RegistroJugadores registro,
+      {bool soloSalon = false}) {
     final textos = t(context);
-    final filas = clasificarLeyendasJugador(registro.leyendas, _ordenGaleria);
-    if (filas.isEmpty) return _vacio(context, textos.sinLeyendasJugador);
+    final e = Estilo.de(context);
+    final leyendas = soloSalon
+        ? registro.leyendas.where((r) => r.hallDeLaFama)
+        : registro.leyendas;
+    final filas = clasificarLeyendasJugador(leyendas, _ordenGaleria);
+    if (filas.isEmpty && !soloSalon) return _vacio(context, textos.sinLeyendasJugador);
     return _lista([
+      if (soloSalon) ...[
+        Row(children: [
+          Icon(Icons.star, color: e.marca, size: 32),
+          const SizedBox(width: 10),
+          Expanded(child: Text(textos.salonFamaJugador,
+              style: titular(e, tamano: 26))),
+          Text(conSeparadores(filas.length), style: cifra(e, tamano: 28)),
+        ]),
+        const SizedBox(height: 8),
+        Text(textos.salonFamaDetalleJugador, style: TextStyle(color: e.textoTenue)),
+        const SizedBox(height: 16),
+        if (filas.isEmpty) Text(textos.sinSalonFamaJugador),
+      ],
+      if (filas.isNotEmpty) ...[
       Text(textos.ordenarPorLabel),
       DropdownButton<MetricaLeyendaJugador>(
         value: _ordenGaleria,
@@ -144,6 +167,7 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
       const SizedBox(height: 12),
       for (final fila in filas)
         _tarjetaLeyenda(context, fila),
+      ],
     ]);
   }
 
