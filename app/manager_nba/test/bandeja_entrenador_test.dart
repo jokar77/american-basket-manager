@@ -9,6 +9,7 @@ import 'package:manager_nba/domain/habilidades_entrenador.dart';
 import 'package:manager_nba/domain/partida_entrenador.dart';
 import 'package:manager_nba/domain/tipo_evento_temporada.dart';
 import 'package:manager_nba/features/modo_entrenador/bandeja_entrenador_screen.dart';
+import 'package:manager_nba/features/calendario/simulacion_ui.dart';
 import 'package:manager_nba/i18n/textos.dart';
 import 'package:manager_nba/shared/estilo.dart';
 
@@ -49,6 +50,7 @@ void main() {
     final segundo = await prepararMensajesDirectiva(db, DateTime(2027, 2, 1), DateTime(2027, 2, 8));
     expect(segundo.single.tipo, TipoMensajeTecnico.traspasos);
     expect(segundo.single.fecha.isBefore(DateTime(2027, 2, 15)), isTrue);
+    expect(segundo.single.fecha, DateTime(2027, 2, 1));
     expect(await prepararMensajesDirectiva(db, DateTime(2027, 2, 1), DateTime(2027, 2, 8)), isEmpty);
     await responderMensajeTecnico(db, segundo.single.id, 0);
     await responderMensajeTecnico(db, segundo.single.id, 1);
@@ -170,6 +172,58 @@ void main() {
         isTrue);
     historial.add(negativa);
     expect(elegir(1), isNull);
+  });
+
+  testWidgets('el aviso de mercado devuelve el control antes del partido',
+      (tester) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.runAsync(() async {
+      await _preparar(db);
+      await db.into(db.partidosCalendario).insert(
+        PartidosCalendarioCompanion.insert(
+          equipoPropietario: 'DET', rival: 'BOS',
+          fecha: DateTime(2027, 2, 1), esLocal: true,
+        ),
+      );
+    });
+
+    late BuildContext contexto;
+    final textos = textosDe(Idioma.espanol);
+    await tester.pumpWidget(MaterialApp(
+      theme: temaDeApp(Brightness.dark),
+      home: Idiomas(textos: textos, child: Builder(builder: (context) {
+        contexto = context;
+        return const SizedBox();
+      })),
+    ));
+    late Future<ResultadoLoteSimulado> simulacion;
+    final aviso = find.byType(AlertDialog);
+    await tester.runAsync(() async {
+      simulacion = simularHastaConDialogo(
+          contexto, db, 'DET', DateTime(2027, 2, 8));
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        if (aviso.evaluate().isNotEmpty) return;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(aviso, findsOneWidget);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(textos.masTarde.toUpperCase()));
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() async {
+      final resultado = await simulacion.timeout(const Duration(seconds: 5));
+      expect(resultado.partidos, isEmpty);
+      expect((await db.select(db.partidosCalendario).getSingle()).jugado, isFalse);
+      final b = (await leerEntrenadorUsuario(db))!.bandeja;
+      final m = b.mensajes.singleWhere((m) =>
+          m.tipo == TipoMensajeTecnico.traspasos);
+      expect(m.fecha, DateTime(2027, 2, 1));
+      expect(await prepararMensajesDirectiva(
+          db, DateTime(2027, 2, 1), DateTime(2027, 2, 8)), isEmpty);
+    });
   });
 
   testWidgets('bandeja a 390 px en los siete idiomas', (tester) async {

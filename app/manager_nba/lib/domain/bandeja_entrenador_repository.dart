@@ -39,7 +39,9 @@ Future<List<MensajeTecnico>> prepararMensajesDirectiva(
     };
     if (tipo == null || e.fecha.isBefore(desde)) continue;
     final aviso = e.fecha.subtract(const Duration(days: 10));
-    if (!aviso.isAfter(hasta)) recibir(tipo, desde.isAfter(aviso) ? desde : aviso);
+    // El lote puede detenerse antes de simular esta semana. Fecha el
+    // mensaje cuando llega a la bandeja, nunca en un día aún no jugado.
+    if (!aviso.isAfter(hasta)) recibir(tipo, desde);
   }
   if (nuevos.isNotEmpty) {
     await guardarEntrenadorUsuario(db, estado.copyWith(bandeja: bandeja));
