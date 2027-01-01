@@ -46,9 +46,9 @@ Boxscore simularPartido({
   final random = seed != null ? Random(seed) : Random();
 
   final (ataque: ratingOfensivoLocal, defensa: ratingDefensivoLocal) =
-      _ratingsDe(local);
+      _ratingsDe(local, visitante);
   final (ataque: ratingOfensivoVisitante, defensa: ratingDefensivoVisitante) =
-      _ratingsDe(visitante);
+      _ratingsDe(visitante, local);
 
   // Un único sorteo para los dos equipos: es lo que hace que un partido se
   // sienta de anotación baja, media o alta de verdad (ver PesosAtributos.
@@ -224,7 +224,8 @@ enum _Capa { plantillaSana, plantilla, puestos, cansancio, entrenador, estilo }
 
 typedef _Ratings = ({double ataque, double defensa});
 
-_Ratings _ratingsDe(EquipoPartido equipo, [_Capa hasta = _Capa.estilo]) {
+_Ratings _ratingsDe(EquipoPartido equipo, EquipoPartido rival,
+    [_Capa hasta = _Capa.estilo]) {
   final activos = hasta == _Capa.plantillaSana
       ? _conLasBajas(equipo)
       : equipo.jugadoresActivos;
@@ -256,7 +257,8 @@ _Ratings _ratingsDe(EquipoPartido equipo, [_Capa hasta = _Capa.estilo]) {
     }
     if (cuenta(_Capa.estilo)) {
       total += esRolAtaque
-          ? equipo.estilo.aporteOfensivo(activos)
+          ? equipo.estilo.aporteOfensivo(activos) +
+              equipo.estilo.aporteContra(rival.estilo, rival.jugadores)
           : equipo.estilo.aporteDefensivo(activos);
     }
     return total;
@@ -325,8 +327,8 @@ PorQue _explicar({
     (_Capa.entrenador, FactorDePartido.entrenador),
     (_Capa.estilo, FactorDePartido.estilo),
   ]) {
-    final l = _ratingsDe(local, capa);
-    final v = _ratingsDe(visitante, capa);
+    final l = _ratingsDe(local, visitante, capa);
+    final v = _ratingsDe(visitante, local, capa);
     esperadoLocal = _puntosEsperados(l.ataque, v.defensa) * factorRitmo;
     esperadoVisitante = _puntosEsperados(v.ataque, l.defensa) * factorRitmo;
     final diferencia = esperadoLocal - esperadoVisitante;
