@@ -101,7 +101,9 @@ class BandejaEntrenador {
   /// antiguo. Las respuestas al conflicto son las que cuentan desde entonces.
   bool avisoSuperado(MensajeTecnico m) {
     if (m.tipo != TipoMensajeTecnico.minutos &&
-        m.tipo != TipoMensajeTecnico.critica) return false;
+        m.tipo != TipoMensajeTecnico.critica) {
+      return false;
+    }
     return mensajes.any((a) =>
         a.tipo == TipoMensajeTecnico.pelea &&
         a.equipo == m.equipo &&
