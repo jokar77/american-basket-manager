@@ -342,7 +342,7 @@ class _SelectorDeNacionalidad extends StatelessWidget {
 
 /// La camiseta grande de la ficha, con dorsal y apellido — cambia en vivo
 /// mientras escribes, igual que la identidad de Copero. La silueta se
-/// dibuja a mano (sin imagen): cuello en pico y sisas de camiseta de
+/// dibuja a mano (sin imagen): cuello redondeado y sisas profundas de
 /// básquet, sin mangas.
 class CamisetaJugador extends StatelessWidget {
   final int dorsal;

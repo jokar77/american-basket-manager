@@ -30,7 +30,7 @@ void main() {
     await tester.runAsync(() async {
       for (var i = 0; i < 50; i++) {
         if (find
-            .widgetWithText(FilledButton, 'Nueva partida')
+            .widgetWithText(FilledButton, 'NUEVA PARTIDA')
             .evaluate()
             .isNotEmpty) {
           break;
@@ -41,9 +41,9 @@ void main() {
     });
     expect(find.text('AMERICAN BASKET MANAGER'), findsOneWidget);
 
-    // Las ranuras viven detrás de "Modo Franquicia": el menú son opciones
-    // directas (Modo Jugador, del 25 de agosto de 2026, es la otra), no la
-    // lista de guardados.
+    // Nueva partida agrupa los tres modos sin mostrar aún las ranuras.
+    await tester.tap(find.widgetWithText(FilledButton, 'NUEVA PARTIDA'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'MODO FRANQUICIA'));
     await tester.pumpAndSettle();
     // La primera partida pregunta por el tutorial.
