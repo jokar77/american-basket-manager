@@ -2103,6 +2103,12 @@ class TextosDe extends Textos {
 
   @override
   String get museoPiezasJugador => 'Ausgestellte Stücke';
+  @override
+  String get museoVitrinaBasicaJugador => 'Bronzevitrine';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Beleuchtete Ausstellung';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Monumentalausstellung';
 
   @override
   String get museoCampeonesJugador => 'Meisterschaftssaal';

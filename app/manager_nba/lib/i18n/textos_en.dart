@@ -2084,6 +2084,12 @@ class TextosEn extends Textos {
 
   @override
   String get museoPiezasJugador => 'Exhibits on display';
+  @override
+  String get museoVitrinaBasicaJugador => 'Bronze display';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Illuminated exhibition';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Monumental exhibition';
 
   @override
   String get museoCampeonesJugador => 'Champions room';

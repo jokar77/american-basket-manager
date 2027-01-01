@@ -2093,6 +2093,12 @@ class TextosPt extends Textos {
 
   @override
   String get museoPiezasJugador => 'Peças expostas';
+  @override
+  String get museoVitrinaBasicaJugador => 'Vitrine de bronze';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Exposição iluminada';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Exposição monumental';
 
   @override
   String get museoCampeonesJugador => 'Sala dos campeões';

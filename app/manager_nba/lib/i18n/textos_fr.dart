@@ -2109,6 +2109,12 @@ class TextosFr extends Textos {
 
   @override
   String get museoPiezasJugador => 'Pièces exposées';
+  @override
+  String get museoVitrinaBasicaJugador => 'Vitrine de bronze';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Exposition éclairée';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Exposition monumentale';
 
   @override
   String get museoCampeonesJugador => 'Salle des champions';

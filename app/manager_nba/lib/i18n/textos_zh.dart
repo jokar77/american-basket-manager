@@ -2010,6 +2010,12 @@ class TextosZh extends Textos {
 
   @override
   String get museoPiezasJugador => '展出藏品';
+  @override
+  String get museoVitrinaBasicaJugador => '青铜展柜';
+  @override
+  String get museoVitrinaIluminadaJugador => '灯光展览';
+  @override
+  String get museoVitrinaMonumentalJugador => '纪念级展览';
 
   @override
   String get museoCampeonesJugador => '冠军展厅';

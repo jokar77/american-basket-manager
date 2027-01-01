@@ -1080,6 +1080,9 @@ abstract class Textos {
   String get museoSinPiezasJugador;
   String get museoFondosJugador;
   String get museoPiezasJugador;
+  String get museoVitrinaBasicaJugador;
+  String get museoVitrinaIluminadaJugador;
+  String get museoVitrinaMonumentalJugador;
   String get museoCampeonesJugador;
   String get museoPremiosJugador;
   String get museoFamaJugador;
