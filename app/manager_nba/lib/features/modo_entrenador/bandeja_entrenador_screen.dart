@@ -169,6 +169,8 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
       TipoMensajeTecnico.agenciaLibre => textos.cierreAgenciaTecnico,
       TipoMensajeTecnico.minutos => textos.quejaMinutosTecnico,
       TipoMensajeTecnico.pelea => textos.peleaTecnico,
+      TipoMensajeTecnico.pideTraspaso => textos.pideTraspasoTecnico,
+      TipoMensajeTecnico.noRenueva => textos.noRenuevaTecnico,
       TipoMensajeTecnico.critica => textos.criticaTecnico,
       TipoMensajeTecnico.prensa => textos.prensaTecnico,
       TipoMensajeTecnico.ultimatum => textos.avisoUltimatumTecnico,
@@ -203,7 +205,10 @@ class _BandejaEntrenadorScreenState extends State<BandejaEntrenadorScreen> {
             if (m.nombres.isNotEmpty)
               Text(m.nombres.join(' · '), style: titular(estilo, tamano: 17)),
             Text(contenido),
-            if (m.tipo == TipoMensajeTecnico.peticionAceptada || m.tipo == TipoMensajeTecnico.peticionRechazada)
+            if (m.tipo == TipoMensajeTecnico.peticionAceptada ||
+                m.tipo == TipoMensajeTecnico.peticionRechazada ||
+                (vigente && (m.tipo == TipoMensajeTecnico.pideTraspaso ||
+                    m.tipo == TipoMensajeTecnico.noRenueva)))
               TextButton(onPressed: () async {
                 await leerMensajeTecnico(widget.db, m.id);
                 if (!mounted) return;

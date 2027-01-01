@@ -137,6 +137,41 @@ void main() {
     expect((await leerEntrenadorUsuario(db))!.bandeja.mensajes.first.respuesta, 0);
   });
 
+  test('una salida exige crisis prolongada, es excepcional y reversible', () {
+    final historial = [
+      MensajeTecnico(id: 'aviso', tipo: TipoMensajeTecnico.critica,
+          equipo: 'DET', temporada: 1, fecha: DateTime(2027, 1, 1),
+          jugadores: [1]),
+      MensajeTecnico(id: 'pelea', tipo: TipoMensajeTecnico.pelea,
+          equipo: 'DET', temporada: 1, fecha: DateTime(2027, 2, 1),
+          jugadores: [1, 2]),
+    ];
+    final relaciones = {
+      1: const RelacionTecnica(satisfaccion: 16, relacion: 28),
+    };
+    TipoMensajeTecnico? elegir(int anios, {int jugados = 56, bool buenos = false}) =>
+        elegirSalidaVestuario(relaciones: relaciones, contratos: {1: anios},
+            historial: historial, jugados: jugados, buenosResultados: buenos)?.tipo;
+    expect(elegir(2, jugados: 40), isNull);
+    expect(elegir(2, buenos: true), isNull);
+    expect(elegir(2), TipoMensajeTecnico.pideTraspaso);
+    expect(elegir(1), TipoMensajeTecnico.noRenueva);
+    final negativa = MensajeTecnico(id: 'no', tipo: TipoMensajeTecnico.noRenueva,
+        equipo: 'DET', temporada: 1, fecha: DateTime(2027, 3, 1),
+        jugadores: [1]);
+    final b = BandejaEntrenador(mensajes: [negativa, ...historial],
+        relaciones: relaciones, equipoRevision: 'DET', temporadaRevision: 1);
+    expect(b.rechazaRenovar(1, 'DET', 1), isTrue);
+    expect(b.rechazaRenovar(1, 'DET', 2), isFalse);
+    expect(b.rechazaRenovar(1, 'BOS', 1), isFalse);
+    expect(b.copiar(relaciones: {1: const RelacionTecnica()})
+        .rechazaRenovar(1, 'DET', 1), isFalse);
+    expect(BandejaEntrenador.desdeJson(b.aJson()).rechazaRenovar(1, 'DET', 1),
+        isTrue);
+    historial.add(negativa);
+    expect(elegir(1), isNull);
+  });
+
   testWidgets('bandeja a 390 px en los siete idiomas', (tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

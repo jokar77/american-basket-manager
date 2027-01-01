@@ -185,6 +185,20 @@ Future<RespuestaOferta> ofrecerRenovacion(
     );
   }
 
+  final tecnico = await leerEntrenadorUsuario(db);
+  final temporada = tecnico == null
+      ? null
+      : (await db.select(db.temporada).getSingleOrNull())?.numero;
+  if (tecnico != null && tecnico.equipo == jugador.equipo &&
+      temporada != null &&
+      tecnico.bandeja.rechazaRenovar(jugador.id, jugador.equipo, temporada)) {
+    return const RespuestaOferta(
+      aceptada: false,
+      ofertasRechazadas: maxOfertasDeRenovacion,
+      mensaje: 'Ya no quiere seguir negociando. Le verás en la agencia libre.',
+    );
+  }
+
   // Ya está en plantilla: lo que cuenta es la diferencia con lo que cobra.
   if (!await puedeAsumir(db, jugador.equipo, salario,
       salarioQueLibera: jugador.salario)) {
@@ -310,11 +324,20 @@ Future<void> resolverVencimientosDeLaCpu(
           : r.victorias / (r.victorias + r.derrotas),
   };
 
+  final tecnico = await leerEntrenadorUsuario(db);
+  final temporada = tecnico == null
+      ? null
+      : (await db.select(db.temporada).getSingleOrNull())?.numero;
   for (final equipo in equipos) {
     final vencen = await contratosQueVencen(db, equipo);
     final winPct = winPctPorEquipo[equipo] ?? 0.5;
     final sueltos = <int>[];
     for (final jugador in vencen) {
+      if (tecnico != null && tecnico.equipo == equipo && temporada != null &&
+          tecnico.bandeja.rechazaRenovar(jugador.id, equipo, temporada)) {
+        sueltos.add(jugador.id);
+        continue;
+      }
       final pedido = valorDeMercado(jugador);
       // La CPU paga lo que vale, con un pequeño regateo aleatorio.
       final oferta = (pedido * (0.95 + rng.nextDouble() * 0.15)).round();

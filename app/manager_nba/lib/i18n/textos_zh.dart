@@ -230,6 +230,10 @@ class TextosZh extends Textos {
   @override
   String get peleaTecnico => "角色与战绩引发了更衣室争执。";
   @override
+  String get pideTraspasoTecnico => "他已提出在转会市场允许时离队。管理层将决定是否有可行的交易。";
+  @override
+  String get noRenuevaTecnico => "在与教练的矛盾解决之前，他不愿续约。";
+  @override
   String get criticaTecnico => "因战绩不佳而质疑球队打法。";
   @override
   String get prensaTecnico => "媒体询问球队的连胜表现。";

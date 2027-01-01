@@ -224,6 +224,10 @@ class TextosIt extends Textos {
   @override
   String get peleaTecnico => "La tensione per ruoli e risultati ha causato un litigio nello spogliatoio.";
   @override
+  String get pideTraspasoTecnico => "Ha chiesto di lasciare la squadra quando il mercato lo consentirà. La dirigenza valuterà se esiste un accordo praticabile.";
+  @override
+  String get noRenuevaTecnico => "Non vuole rinnovare finché il conflitto con l’allenatore non sarà risolto.";
+  @override
   String get criticaTecnico => "Mette in discussione l’approccio dopo i cattivi risultati.";
   @override
   String get prensaTecnico => "La stampa chiede della serie positiva.";

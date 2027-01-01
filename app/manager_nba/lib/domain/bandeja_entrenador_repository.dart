@@ -100,6 +100,7 @@ Future<MensajeTecnico?> revisarVestuarioTecnico(
       m.temporada == temporada.numero && const {
         TipoMensajeTecnico.minutos, TipoMensajeTecnico.pelea,
         TipoMensajeTecnico.critica, TipoMensajeTecnico.prensa,
+        TipoMensajeTecnico.pideTraspaso, TipoMensajeTecnico.noRenueva,
       }.contains(m.tipo)).toList();
   MensajeTecnico? mensaje;
   if (jugados >= 16 && jugados - ultimoEvento >= 12 && anterioresEventos.length < 5) {
@@ -108,9 +109,17 @@ Future<MensajeTecnico?> revisarVestuarioTecnico(
       relaciones: relaciones, disponibles: descontentos.map((j) => j.id).toList(),
       estrellas: estrellas, historial: historial, buenosResultados: buenos,
     );
+    final salida = elegirSalidaVestuario(
+      relaciones: relaciones, historial: historial, jugados: jugados,
+      buenosResultados: buenos,
+      contratos: {for (final j in descontentos) j.id: j.aniosContrato},
+    );
     TipoMensajeTecnico? tipo;
     List<Jugador> protagonistas = [];
-    if (incidente != null) {
+    if (salida != null) {
+      tipo = salida.tipo;
+      protagonistas = [descontentos.firstWhere((j) => j.id == salida.jugador)];
+    } else if (incidente != null) {
       tipo = incidente.tipo;
       protagonistas = [
         for (final id in incidente.jugadores)

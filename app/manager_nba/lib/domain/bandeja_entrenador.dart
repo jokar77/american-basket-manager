@@ -3,6 +3,7 @@ import 'dart:math';
 enum TipoMensajeTecnico {
   bienvenida, traspasos, agenciaLibre, minutos, pelea, critica, prensa,
   ultimatum, despido, peticionAceptada, peticionRechazada,
+  pideTraspaso, noRenueva,
 }
 
 class MensajeTecnico {
@@ -30,7 +31,8 @@ class MensajeTecnico {
   }.contains(tipo);
   bool get grave => const {
     TipoMensajeTecnico.pelea, TipoMensajeTecnico.ultimatum,
-    TipoMensajeTecnico.despido,
+    TipoMensajeTecnico.despido, TipoMensajeTecnico.pideTraspaso,
+    TipoMensajeTecnico.noRenueva,
   }.contains(tipo);
 
   MensajeTecnico copiar({bool? leido, int? respuesta}) => MensajeTecnico(
@@ -110,6 +112,19 @@ class BandejaEntrenador {
         a.temporada == m.temporada &&
         a.fecha.isAfter(m.fecha) &&
         a.jugadores.any(m.jugadores.contains));
+  }
+
+  /// El rechazo depende del mismo entrenador y de que siga sin resolverse
+  /// el problema. No se convierte en una condena permanente para la franquicia.
+  bool rechazaRenovar(int id, String equipo, int temporada) {
+    final r = relacionDe(id);
+    return equipoRevision == equipo &&
+        temporadaRevision == temporada &&
+        r.satisfaccion <= 35 && r.relacion <= 45 &&
+        mensajes.any((m) =>
+            m.equipo == equipo && m.temporada == temporada &&
+            m.tipo == TipoMensajeTecnico.noRenueva &&
+            m.jugadores.contains(id));
   }
 
   BandejaEntrenador copiar({
@@ -213,6 +228,46 @@ RelacionTecnica revisarRelacion({
         : TipoMensajeTecnico.minutos,
     jugadores: [nuevo],
   );
+}
+
+/// No basta con estar enfadado: tiene que haber una queja individual,
+/// un conflicto posterior y un deterioro extremo que persiste. Como máximo
+/// una petición de salida o negativa a renovar por equipo y temporada.
+({TipoMensajeTecnico tipo, int jugador})? elegirSalidaVestuario({
+  required Map<int, RelacionTecnica> relaciones,
+  required Map<int, int> contratos,
+  required List<MensajeTecnico> historial,
+  required int jugados,
+  required bool buenosResultados,
+}) {
+  if (jugados < 48 || buenosResultados || historial.any((m) =>
+      m.tipo == TipoMensajeTecnico.pideTraspaso ||
+      m.tipo == TipoMensajeTecnico.noRenueva)) {
+    return null;
+  }
+  final conflictos = historial.where((m) => m.tipo == TipoMensajeTecnico.pelea);
+  for (final m in conflictos) {
+    for (final id in m.jugadores) {
+      final r = relaciones[id];
+      if (!contratos.containsKey(id) || r == null ||
+          r.satisfaccion > 20 || r.relacion > 35) {
+        continue;
+      }
+      final aviso = historial.any((a) =>
+          (a.tipo == TipoMensajeTecnico.minutos ||
+              a.tipo == TipoMensajeTecnico.critica) &&
+          a.jugadores.contains(id) && a.fecha.isBefore(m.fecha));
+      if (aviso) {
+        return (
+          tipo: contratos[id]! <= 1
+              ? TipoMensajeTecnico.noRenueva
+              : TipoMensajeTecnico.pideTraspaso,
+          jugador: id,
+        );
+      }
+    }
+  }
+  return null;
 }
 
 /// Las dos respuestas tienen costes distintos. Hablar exige cambios
