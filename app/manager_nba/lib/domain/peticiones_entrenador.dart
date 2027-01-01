@@ -58,3 +58,25 @@ double probabilidadDeEscucharTecnico({
   required double necesidad, required double coste,
 }) => (0.25 + 0.045 * labia + 0.003 * confianza + 0.0015 * prestigio +
     0.25 * necesidad.clamp(0, 1) - 0.30 * coste.clamp(0, 1)).clamp(0.05, 0.95);
+
+/// El valor de mercado es la base. Entregar futuro por un jugador veterano
+/// tiene un coste adicional cuando el objetivo de la directiva es reconstruir,
+/// menos cuando el proyecto ya aspira a muchas victorias. No bloquea
+/// fichajes por edad: hace que el precio y el momento importen.
+double costeDeTraspasoTecnico({
+  required double valorEntregado,
+  required double valorRecibido,
+  required int edadObjetivo,
+  required int primerasRondas,
+  required int jovenesConRecorrido,
+  required int objetivoVictorias,
+}) {
+  final base = (valorEntregado /
+          (valorRecibido > 1 ? valorRecibido : 1) - 0.75) / 0.8;
+  final futuro = (0.20 * primerasRondas + 0.12 * jovenesConRecorrido)
+      .clamp(0.0, 0.45);
+  final veterano = ((edadObjetivo - 28) / 6).clamp(0.0, 1.0);
+  final reconstruccion = ((45 - objetivoVictorias) / 20).clamp(0.0, 1.0);
+  return (base + futuro * (0.35 + 0.65 * reconstruccion) *
+      (0.4 + 0.6 * veterano)).clamp(0.0, 1.0).toDouble();
+}

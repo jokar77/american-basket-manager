@@ -96,12 +96,25 @@ Future<PeticionTecnica> solicitarAlDirector(
       return peticion.resolver(MotivoPeticionTecnica.mercadoCerrado);
     }
     final propuestas = await buscarFichajeDe(db, equipoUsuario: equipo, jugadorObjetivoId: j.id);
-    final propuesta = propuestas.where((p) => !p.idsQueSalen.any(protegidos.contains) &&
-      p.valorQueEntregas <= p.valorQueRecibes * 1.35 && p.picksQueSalen.length <= 1).firstOrNull;
-    if (propuesta == null) return peticion.resolver(MotivoPeticionTecnica.noHayAcuerdo);
-    final coste = (propuesta.valorQueEntregas / max(1.0, propuesta.valorQueRecibes) - 0.75) / 0.8;
-    if (!escucha(necesidadDe(j), coste)) {
-      return peticion.resolver(MotivoPeticionTecnica.noEsPrioridad);
+    double coste(PropuestaTraspaso p) => costeDeTraspasoTecnico(
+      valorEntregado: p.valorQueEntregas, valorRecibido: p.valorQueRecibes,
+      edadObjetivo: j.edad, objetivoVictorias: estado.objetivoVictorias,
+      primerasRondas: p.picksQueSalen.where((x) => x.ronda == 1).length,
+      jovenesConRecorrido: p.jugadoresQueSalen.where((x) =>
+          x.edad <= 25 && x.potencial - x.media >= 4).length,
+    );
+    final candidatas = propuestas.where((p) =>
+        !p.idsQueSalen.any(protegidos.contains) &&
+        p.valorQueEntregas <= p.valorQueRecibes * 1.35 &&
+        p.picksQueSalen.length <= 1).toList()
+      ..sort((a, b) => coste(a).compareTo(coste(b)));
+    final propuesta = candidatas.firstOrNull;
+    if (propuesta == null) {
+      return peticion.resolver(MotivoPeticionTecnica.noHayAcuerdo);
+    }
+    if (!escucha(necesidadDe(j), coste(propuesta))) {
+      return peticion.resolver(MotivoPeticionTecnica.noEsPrioridad,
+          detalle: '${propuesta.resumenQueSale} → ${propuesta.resumenQueLlega}');
     }
     return _cerrarPropuesta(db, peticion, propuesta);
   }
