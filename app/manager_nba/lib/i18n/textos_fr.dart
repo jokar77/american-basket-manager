@@ -1996,11 +1996,7 @@ class TextosFr extends Textos {
   @override
   String get logrosGestion => 'Succès de gestion';
   @override
-  String get salonFamaJugador => 'Hall of Fame';
-  @override
-  String get salonFamaDetalleJugador => 'Retrouvez vos joueurs retraités intronisés grâce à leurs performances sportives. Aucun achat du musée n’est nécessaire.';
-  @override
-  String get sinSalonFamaJugador => 'Aucun de vos joueurs n’a encore été intronisé.';
+  String get salonFamaDetalleJugador => 'Les joueurs sont intronisés grâce à leurs performances sportives. Inaugurez cette salle avec le patrimoine de vos carrières pour exposer vos membres.';
 
   @override
   String get compararLeyendasJugador => 'Comparer les légendes';

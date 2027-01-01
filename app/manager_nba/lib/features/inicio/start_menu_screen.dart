@@ -893,15 +893,6 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
           MaterialPageRoute(builder: (context) =>
               LogrosJugadorScreen(db: abrirAjustes()))),
       ),
-      const SizedBox(height: 12),
-      BotonPerfilado(
-        texto: textos.salonFamaJugador,
-        icono: Icons.star_outline,
-        color: e.marca,
-        onTap: _procesando ? null : () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (context) =>
-              LogrosJugadorScreen(db: abrirAjustes(), salonInicial: true))),
-      ),
       const SizedBox(height: 20),
       _volverDelSubmenu(),
     ];

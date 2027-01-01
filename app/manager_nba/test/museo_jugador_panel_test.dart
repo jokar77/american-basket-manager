@@ -33,6 +33,46 @@ void main() {
     expect(previa.dorsal, isNull);
   });
 
+  testWidgets('el Salón de la Fama exige abrir la sala antes de exponer miembros',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    Future<void> mostrar() async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(MaterialApp(home: Scaffold(
+          body: MuseoJugadorPanel(db: db, registro: RegistroJugadores([jugador])),
+        )));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      final sala = find.text('Salón de la Fama');
+      await tester.ensureVisible(sala);
+      await tester.tap(sala);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.runAsync(() => guardarResumenJugadorGlobal(db, jugador));
+    await mostrar();
+    expect(find.text('Torres'), findsNothing);
+    expect(find.textContaining('1.000.000.000'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() async {
+      expect(await ampliarSalaMuseoJugador(db, SalaMuseoJugador.fama, 1),
+          ResultadoCompraLegado.comprado);
+      expect((await leerPatrimonioJugador(db)).disponible, 2500000000);
+    });
+    await mostrar();
+    expect(find.text('Torres'), findsOneWidget);
+    expect(find.textContaining('35.000'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('la sala comprada muestra una pieza auténtica a 390 px', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

@@ -106,7 +106,7 @@ void main() {
         findsNWidgets(numeroDeSlots));
   });
 
-  testWidgets('el menú de progreso agrupa gestión, jugador y Salón de la Fama',
+  testWidgets('el menú de progreso agrupa gestión y jugador sin duplicar el museo',
       (tester) async {
     await pump(tester);
     tester.view.physicalSize = const Size(390, 844);
@@ -116,16 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('LOGROS DE GESTIÓN'), findsOneWidget);
     expect(find.text('LOGROS DE JUGADOR'), findsOneWidget);
-    expect(find.text('SALÓN DE LA FAMA'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.tap(find.text('SALÓN DE LA FAMA'));
-    await tester.runAsync(() async {
-      await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
-    expect(find.text('Aún no tienes ningún jugador en el Salón de la Fama.'),
-        findsOneWidget);
+    expect(find.text('SALÓN DE LA FAMA'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

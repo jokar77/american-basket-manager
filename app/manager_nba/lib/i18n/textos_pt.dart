@@ -1980,11 +1980,7 @@ class TextosPt extends Textos {
   @override
   String get logrosGestion => 'Conquistas de gestão';
   @override
-  String get salonFamaJugador => 'Hall da Fama';
-  @override
-  String get salonFamaDetalleJugador => 'Homenagem aos seus jogadores aposentados que entraram pelo mérito esportivo. Não é preciso comprar o museu.';
-  @override
-  String get sinSalonFamaJugador => 'Nenhum dos seus jogadores entrou no Hall da Fama ainda.';
+  String get salonFamaDetalleJugador => 'Os jogadores entram por mérito esportivo. Inaugure esta sala com o patrimônio das suas carreiras para exibir seus membros.';
 
   @override
   String get compararLeyendasJugador => 'Comparar lendas';

@@ -187,6 +187,7 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
     final piezas = _piezas(textos, sala, widget.registro.leyendas);
     final limite = nivel == 3 ? (_limites[sala] ?? 30) : const [0, 3, 10][nivel];
     final expuestas = piezas.take(limite).toList();
+    final salaFama = sala == SalaMuseoJugador.fama;
     return PanelCortado(
       fondo: nivel == 0 ? e.panelSuave : e.panel,
       child: Material(
@@ -206,6 +207,9 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (salaFama)
+              Padding(padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(textos.salonFamaDetalleJugador)),
             if (sala == SalaMuseoJugador.inmortalidad)
               Padding(padding: const EdgeInsets.only(bottom: 8),
                   child: Text(textos.museoRequisitoEstatuaJugador)),
@@ -216,21 +220,26 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Container(
                     decoration: BoxDecoration(
-                      border: Border.all(color: nivel == 3 ? e.marca : e.lineaFuerte),
-                      color: e.marcador,
+                      border: Border.all(color: salaFama ? const Color(0xFFD8B65B) :
+                          (nivel == 3 ? e.marca : e.lineaFuerte)),
+                      color: salaFama ? const Color(0xFF151B28) : e.marcador,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        Icon(_icono(sala), color: e.marca, size: nivel == 3 ? 36 : 28),
+                        Icon(_icono(sala),
+                            color: salaFama ? const Color(0xFFD8B65B) : e.marca,
+                            size: nivel == 3 ? 36 : 28),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(pieza.titulo, style: titular(e, tamano: 18)),
-                              Text(pieza.detalle, style: TextStyle(color: e.textoTenue)),
+                              Text(pieza.titulo, style: titular(e, tamano: 18).copyWith(
+                                  color: salaFama ? Colors.white : null)),
+                              Text(pieza.detalle, style: TextStyle(
+                                  color: salaFama ? const Color(0xFFCFD4DE) : e.textoTenue)),
                             ],
                           ),
                         ),
@@ -324,7 +333,8 @@ List<_Pieza> _piezas(Textos t, SalaMuseoJugador sala, List<ResumenJugadorGlobal>
       ];
     case SalaMuseoJugador.fama:
       return [for (final j in r.where((j) => j.hallDeLaFama))
-        (titulo: j.apellido, detalle: '${j.nacionalidad} · ${conSeparadores(j.puntos)} ${t.ordenPuntos}')];
+        (titulo: j.apellido, detalle: '${j.nacionalidad} · ${j.posicion}\n'
+          '${conSeparadores(j.puntos)} ${t.ordenPuntos} · ${t.anillos(j.anillos)} · ${t.premioMvp} × ${j.mvp}')];
     case SalaMuseoJugador.records:
       final asistentes = r.toList()..sort((a,b) => b.asistencias.compareTo(a.asistencias));
       final reboteadores = r.toList()..sort((a,b) => b.rebotes.compareTo(a.rebotes));

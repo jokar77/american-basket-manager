@@ -1976,11 +1976,7 @@ class TextosEs extends Textos {
   @override
   String get logrosGestion => 'Logros de gestión';
   @override
-  String get salonFamaJugador => 'Salón de la Fama';
-  @override
-  String get salonFamaDetalleJugador => 'Aquí se homenajea a tus propios jugadores retirados que han entrado en el Salón de la Fama por sus méritos deportivos. No hace falta comprar el museo.';
-  @override
-  String get sinSalonFamaJugador => 'Aún no tienes ningún jugador en el Salón de la Fama.';
+  String get salonFamaDetalleJugador => 'La entrada de un jugador se gana por sus méritos deportivos. Para exponer a tus miembros, debes inaugurar esta sala con el patrimonio de tus carreras.';
 
   @override
   String get compararLeyendasJugador => 'Comparar leyendas';

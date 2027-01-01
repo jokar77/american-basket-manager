@@ -1990,11 +1990,7 @@ class TextosDe extends Textos {
   @override
   String get logrosGestion => 'Management-Erfolge';
   @override
-  String get salonFamaJugador => 'Hall of Fame';
-  @override
-  String get salonFamaDetalleJugador => 'Hier werden deine zurückgetretenen Spieler für ihre sportlichen Leistungen geehrt. Ein Museumskauf ist nicht erforderlich.';
-  @override
-  String get sinSalonFamaJugador => 'Noch keiner deiner Spieler wurde aufgenommen.';
+  String get salonFamaDetalleJugador => 'Die Aufnahme erfolgt aufgrund sportlicher Leistungen. Eröffne diesen Raum mit deinem Karrierevermögen, um deine Mitglieder auszustellen.';
 
   @override
   String get compararLeyendasJugador => 'Legenden vergleichen';
