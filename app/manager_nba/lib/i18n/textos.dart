@@ -944,6 +944,8 @@ abstract class Textos {
   String get situacionReconstruccion;
   String get convocatoriaTitulo;
   String get irConLaSeleccionBtn;
+  String get primasSeleccionJugador;
+  String get primaCobradaSeleccionJugador;
   String get descansarVeranoBtn;
   String get retirarmeBtn;
   String get retirarmeConfirmacion;

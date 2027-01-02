@@ -1660,6 +1660,10 @@ class TextosEs extends Textos {
   @override
   String get irConLaSeleccionBtn => 'Ir con la selección';
   @override
+  String get primasSeleccionJugador => 'Primas de selección';
+  @override
+  String get primaCobradaSeleccionJugador => 'Prima cobrada';
+  @override
   String get descansarVeranoBtn => 'Renunciar y descansar';
   @override
   String get retirarmeBtn => 'Retirarme';

@@ -283,7 +283,13 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     if (preguntar) {
       final va = await _confirmar(
         titulo: textos.convocatoriaTitulo,
-        mensaje: textos.convocatoriaMensaje(torneo, convocatoria.anio),
+        mensaje: [
+          textos.convocatoriaMensaje(torneo, convocatoria.anio),
+          '',
+          textos.primasSeleccionJugador,
+          for (final puesto in PuestoSeleccion.values.reversed)
+            '${textos.nombreDePuesto(puesto)}: \$${conSeparadores(primaSeleccionJugador(convocatoria.torneo, puesto))}',
+        ].join('\n'),
         si: textos.irConLaSeleccionBtn,
         no: textos.descansarVeranoBtn,
       );
@@ -301,7 +307,8 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
         rutasJuveniles[_estado.nacionalidad]?.bandera ?? '',
         medalla,
         textos.nombreDePuesto(puesto),
-      ].where((x) => x.isNotEmpty).join(' '),
+      ].where((x) => x.isNotEmpty).join(' ') +
+          '\n\n${textos.primaCobradaSeleccionJugador}: \$${conSeparadores(primaSeleccionJugador(convocatoria.torneo, puesto))}',
     );
   }
 
@@ -1163,6 +1170,10 @@ class _ResumenDeRetiro extends StatelessWidget {
                               datos.extras.gananciasTotales)),
                   ],
                 ),
+                if (datos.extras.primasSeleccion > 0) ...[
+                  const SizedBox(height: 6),
+                  Text('${textos.primasSeleccionJugador}: ${formatearMillones(datos.extras.primasSeleccion)}'),
+                ],
                 if (datos.finanzas.gastado > 0) ...[
                   const SizedBox(height: 6),
                   Text('${textos.gastosPersonalJugador}: ${formatearMillones(datos.finanzas.gastado)}'),

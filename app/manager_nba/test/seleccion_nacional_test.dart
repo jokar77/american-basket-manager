@@ -6,6 +6,23 @@ import 'package:manager_nba/domain/rutas_juveniles.dart';
 import 'package:manager_nba/domain/seleccion_nacional.dart';
 
 void main() {
+  test('cada ronda aumenta la prima y los continentales pagan la mitad', () {
+    const resultados = [
+      PuestoSeleccion.grupos, PuestoSeleccion.cuartos, PuestoSeleccion.cuarto,
+      PuestoSeleccion.bronce, PuestoSeleccion.plata, PuestoSeleccion.oro,
+    ];
+    const premios = [2000000, 4000000, 6000000, 9000000, 12000000, 16000000];
+    for (var i = 0; i < resultados.length; i++) {
+      for (final torneo in TorneoSeleccion.values) {
+        final internacional = torneo == TorneoSeleccion.mundial ||
+            torneo == TorneoSeleccion.juegos;
+        expect(primaSeleccionJugador(torneo, resultados[i]),
+            internacional ? premios[i] : premios[i] ~/ 2);
+      }
+    }
+  });
+
+
   test('el calendario es el real: uno libre de cada cuatro veranos', () {
     expect(torneoDelVerano(2027, 'ESP'), TorneoSeleccion.mundial);
     expect(torneoDelVerano(2028, 'ESP'), TorneoSeleccion.juegos);

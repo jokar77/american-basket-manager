@@ -1680,6 +1680,10 @@ class TextosFr extends Textos {
   @override
   String get irConLaSeleccionBtn => 'Rejoindre la sélection';
   @override
+  String get primasSeleccionJugador => 'Primes en sélection';
+  @override
+  String get primaCobradaSeleccionJugador => 'Prime reçue';
+  @override
   String get descansarVeranoBtn => 'Refuser et se reposer';
   @override
   String get retirarmeBtn => 'Prendre ma retraite';

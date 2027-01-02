@@ -15,6 +15,7 @@ import 'package:manager_nba/domain/equipo_personal_jugador_repository.dart';
 import 'package:manager_nba/domain/modo_carrera_repository.dart';
 import 'package:manager_nba/domain/liga_de_carrera.dart' show leerNivelesDeEquipos, previsionRolJugador;
 import 'package:manager_nba/domain/salarios.dart';
+import 'package:manager_nba/domain/progreso_global_jugador_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -512,14 +513,27 @@ void main() {
 
     Future<double> riesgo() async =>
         (await db.select(db.partidaCarrera).getSingle()).riesgoDelVerano;
+    final antes = (await leerExtrasDeCarrera(db)).gananciasTotales;
     await descansarElVerano(db);
     expect(await riesgo(), lessThan(1));
+    expect((await leerExtrasDeCarrera(db)).gananciasTotales, antes);
     final puesto = await irConLaSeleccion(db, convocatoria, random: Random(1));
     expect(await riesgo(), greaterThan(1));
 
     final extras = await leerExtrasDeCarrera(db);
     expect(extras.torneos.single.puesto, puesto);
     expect(extras.torneos.single.anio, 2031);
+    final prima = primaSeleccionJugador(convocatoria.torneo, puesto);
+    expect(extras.primasSeleccion, prima);
+    expect(extras.gananciasTotales, antes + prima);
+    final finanzas = await leerFinanzasCarreraJugador(db);
+    expect(finanzas.primasSeleccion, prima);
+    expect(finanzas.ingresos, antes + prima);
+    expect((await leerResumenJugadorGlobal(db, 'jugador'))!.ganancias, antes + prima);
+    expect(await convocatoriaDelVerano(db, random: Random(1)), isNull);
+    expect(await irConLaSeleccion(db, convocatoria, random: Random(99)), puesto);
+    expect((await leerExtrasDeCarrera(db)).gananciasTotales, antes + prima);
+    expect((await leerFinanzasCarreraJugador(db)).ingresos, antes + prima);
   });
 
   test('siguienteEvento no repite los últimos y sobrevive a reabrir la '

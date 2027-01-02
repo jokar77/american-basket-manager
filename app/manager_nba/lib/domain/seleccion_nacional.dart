@@ -15,6 +15,22 @@ enum TorneoSeleccion { mundial, juegos, eurobasket, americup, asiaCup }
 /// Cómo quedaste. El `name` se guarda en la base.
 enum PuestoSeleccion { oro, plata, bronce, cuarto, cuartos, grupos }
 
+/// Prima total de un torneo: incluye la participación y aumenta al pasar
+/// de ronda. Las competiciones continentales pagan la mitad. Se calcula
+/// a partir del resultado histórico, sin depender de un cobro repetible.
+int primaSeleccionJugador(TorneoSeleccion torneo, PuestoSeleccion puesto) {
+  final mundial = switch (puesto) {
+    PuestoSeleccion.grupos => 2000000,
+    PuestoSeleccion.cuartos => 4000000,
+    PuestoSeleccion.cuarto => 6000000,
+    PuestoSeleccion.bronce => 9000000,
+    PuestoSeleccion.plata => 12000000,
+    PuestoSeleccion.oro => 16000000,
+  };
+  return torneo == TorneoSeleccion.mundial || torneo == TorneoSeleccion.juegos
+      ? mundial : mundial ~/ 2;
+}
+
 const medallas = [
   PuestoSeleccion.oro,
   PuestoSeleccion.plata,

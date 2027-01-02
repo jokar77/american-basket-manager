@@ -1581,6 +1581,10 @@ class TextosZh extends Textos {
   @override
   String get irConLaSeleccionBtn => '加入国家队';
   @override
+  String get primasSeleccionJugador => '国家队奖金';
+  @override
+  String get primaCobradaSeleccionJugador => '已获得奖金';
+  @override
   String get descansarVeranoBtn => '婉拒并休息';
   @override
   String get retirarmeBtn => '退役';
