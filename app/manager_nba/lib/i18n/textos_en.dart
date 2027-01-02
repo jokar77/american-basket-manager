@@ -223,6 +223,10 @@ class TextosEn extends Textos {
   @override
   String get peleaTecnico => "Tension over roles and results has led to an argument in the locker room.";
   @override
+  String get pideTraspasoTecnico => "He has requested a move when the market allows it. The front office will decide whether a viable deal exists.";
+  @override
+  String get noRenuevaTecnico => "He does not want to renew while his dispute with the coach remains unresolved.";
+  @override
   String get criticaTecnico => "Questions the team approach after poor results.";
   @override
   String get prensaTecnico => "The press asks about the team’s winning run.";

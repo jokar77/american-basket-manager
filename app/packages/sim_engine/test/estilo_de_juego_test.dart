@@ -86,6 +86,57 @@ void main() {
     }
   });
 
+  test('cerrar una zona dificulta su ataque y deja espacio en la otra', () {
+    const triples = EstiloDeJuego(ataque: EstiloDeAtaque.triples);
+    const interior = EstiloDeJuego(ataque: EstiloDeAtaque.interior);
+    const perimetro = EstiloDeJuego(defensa: EstiloDeDefensa.perimetro);
+    const dentro = EstiloDeJuego(defensa: EstiloDeDefensa.interior);
+    final buenos = plantilla(defensa: 90);
+    final flojos = plantilla(defensa: 70);
+
+    expect(triples.aporteContra(perimetro, buenos), lessThan(0));
+    expect(interior.aporteContra(dentro, buenos), lessThan(0));
+    expect(triples.aporteContra(dentro, buenos), greaterThan(0));
+    expect(interior.aporteContra(perimetro, buenos), greaterThan(0));
+    expect(triples.aporteContra(perimetro, buenos),
+        lessThan(triples.aporteContra(perimetro, flojos)));
+    expect(triples.aporteContra(perimetro, buenos),
+        closeTo(-PesosAtributos.maxContrapesoTactico, 1e-9));
+    expect(triples.aporteContra(const EstiloDeJuego(), buenos), 0);
+    expect(const EstiloDeJuego().aporteContra(perimetro, buenos), 0);
+    expect(triples.aporteContra(perimetro, []), 0);
+  });
+
+  test('el contrapeso afecta al marcador y se explica como estilo', () {
+    final jugadores = plantilla(tiro3: 90, defensa: 85);
+    var puntosPerimetro = 0;
+    var puntosDentro = 0;
+    for (var i = 0; i < 400; i++) {
+      Boxscore jugar(EstiloDeDefensa defensa) => simularPartido(
+          local: EquipoPartido(
+              nombre: 'A',
+              jugadores: jugadores,
+              estilo: const EstiloDeJuego(ataque: EstiloDeAtaque.triples)),
+          visitante: EquipoPartido(
+              nombre: 'B',
+              jugadores: jugadores,
+              estilo: EstiloDeJuego(defensa: defensa)),
+          campoNeutral: true,
+          seed: i);
+      final cerrado = jugar(EstiloDeDefensa.perimetro);
+      final abierto = jugar(EstiloDeDefensa.interior);
+      puntosPerimetro += cerrado.marcadorLocal;
+      puntosDentro += abierto.marcadorLocal;
+      for (final partido in [cerrado, abierto]) {
+        expect(partido.porQue!.puntos.values.reduce((a, b) => a + b),
+            closeTo(partido.marcadorLocal - partido.marcadorVisitante, 1e-6));
+      }
+      expect(abierto.porQue![FactorDePartido.estilo],
+          greaterThan(cerrado.porQue![FactorDePartido.estilo]));
+    }
+    expect(puntosDentro, greaterThan(puntosPerimetro));
+  });
+
   test('el ritmo sube los puntos de los dos y el lento los baja', () {
     int puntos(Ritmo ritmo) {
       var total = 0;

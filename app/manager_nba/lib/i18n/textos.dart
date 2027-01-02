@@ -224,6 +224,8 @@ abstract class Textos {
   String get mantenerPlantillaTecnico;
   String get quejaMinutosTecnico;
   String get peleaTecnico;
+  String get pideTraspasoTecnico;
+  String get noRenuevaTecnico;
   String get criticaTecnico;
   String get prensaTecnico;
   String get revisarMinutosTecnico;

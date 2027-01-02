@@ -26,6 +26,20 @@ void main() {
       prestigio: 80, necesidad: 0.5, coste: 1), lessThan(alta));
   });
 
+  test('reconstruir protege el futuro sin impedir todos los fichajes', () {
+    double coste(int edad, int objetivo, {int picks = 1, int jovenes = 1}) =>
+        costeDeTraspasoTecnico(
+          valorEntregado: 100, valorRecibido: 100, edadObjetivo: edad,
+          primerasRondas: picks, jovenesConRecorrido: jovenes,
+          objetivoVictorias: objetivo,
+        );
+    expect(coste(34, 25), greaterThan(coste(34, 50)));
+    expect(coste(34, 25), greaterThan(coste(23, 25)));
+    expect(coste(34, 25), greaterThan(coste(34, 25, picks: 0, jovenes: 0)));
+    expect(coste(34, 25, picks: 0, jovenes: 0), coste(23, 50, picks: 0, jovenes: 0));
+    expect(coste(34, 25), inInclusiveRange(0, 1));
+  });
+
   test('puede solicitar desde el primer día y las respuestas no se duplican', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

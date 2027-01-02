@@ -247,7 +247,8 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
       if (mensajes.any((m) => m.requiereRespuesta) &&
           (await leerEntrenadorUsuario(db))?.bandeja.pausarMercado == true && context.mounted) {
         await _avisoBandeja(context, db, mercado: true);
-        if (!context.mounted) break;
+        // Volver al calendario permite actuar antes de cerrar el mercado.
+        break;
       }
     }
     final tramo = await simularTramo(
@@ -331,7 +332,8 @@ Future<ResultadoLoteSimulado> simularHastaConDialogo(
       if (mensaje?.grave == true &&
           (await leerEntrenadorUsuario(db))?.bandeja.pausarGraves == true && context.mounted) {
         await _avisoBandeja(context, db, mercado: false);
-        if (!context.mounted) break;
+        // El entrenador puede ajustar la rotación antes del próximo partido.
+        break;
       }
     }
 

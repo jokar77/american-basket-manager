@@ -39,7 +39,9 @@ Future<List<MensajeTecnico>> prepararMensajesDirectiva(
     };
     if (tipo == null || e.fecha.isBefore(desde)) continue;
     final aviso = e.fecha.subtract(const Duration(days: 10));
-    if (!aviso.isAfter(hasta)) recibir(tipo, desde.isAfter(aviso) ? desde : aviso);
+    // El lote puede detenerse antes de simular esta semana. Fecha el
+    // mensaje cuando llega a la bandeja, nunca en un día aún no jugado.
+    if (!aviso.isAfter(hasta)) recibir(tipo, desde);
   }
   if (nuevos.isNotEmpty) {
     await guardarEntrenadorUsuario(db, estado.copyWith(bandeja: bandeja));
@@ -100,24 +102,31 @@ Future<MensajeTecnico?> revisarVestuarioTecnico(
       m.temporada == temporada.numero && const {
         TipoMensajeTecnico.minutos, TipoMensajeTecnico.pelea,
         TipoMensajeTecnico.critica, TipoMensajeTecnico.prensa,
+        TipoMensajeTecnico.pideTraspaso, TipoMensajeTecnico.noRenueva,
       }.contains(m.tipo)).toList();
   MensajeTecnico? mensaje;
   if (jugados >= 16 && jugados - ultimoEvento >= 12 && anterioresEventos.length < 5) {
-    final libres = descontentos.where((j) => !anterioresEventos.any((m) =>
-      m.jugadores.contains(j.id) && m.respuesta == null && m.equipo == equipo)).toList();
+    final historial = anterioresEventos.where((m) => m.equipo == equipo).toList();
+    final incidente = elegirIncidenteVestuario(
+      relaciones: relaciones, disponibles: descontentos.map((j) => j.id).toList(),
+      estrellas: estrellas, historial: historial, buenosResultados: buenos,
+    );
+    final salida = elegirSalidaVestuario(
+      relaciones: relaciones, historial: historial, jugados: jugados,
+      buenosResultados: buenos,
+      contratos: {for (final j in descontentos) j.id: j.aniosContrato},
+    );
     TipoMensajeTecnico? tipo;
     List<Jugador> protagonistas = [];
-    if (!buenos && libres.length >= 2 && libres.take(2).every(
-        (j) => relaciones[j.id]!.satisfaccion <= 40)) {
-      tipo = TipoMensajeTecnico.pelea;
-      protagonistas = libres.take(2).toList();
-    } else if (libres.any((j) => !anterioresEventos.any((m) =>
-        m.jugadores.contains(j.id) && m.equipo == equipo))) {
-      final j = libres.firstWhere((j) => !anterioresEventos.any((m) =>
-          m.jugadores.contains(j.id) && m.equipo == equipo));
-      tipo = estrellas.contains(j.id) && !buenos
-          ? TipoMensajeTecnico.critica : TipoMensajeTecnico.minutos;
-      protagonistas = [j];
+    if (salida != null) {
+      tipo = salida.tipo;
+      protagonistas = [descontentos.firstWhere((j) => j.id == salida.jugador)];
+    } else if (incidente != null) {
+      tipo = incidente.tipo;
+      protagonistas = [
+        for (final id in incidente.jugadores)
+          descontentos.firstWhere((j) => j.id == id),
+      ];
     } else if (jugados >= 24 && buenos && record.victorias - victoriasPrevias >=
         jugados - anteriores - 1 &&
         !anterioresEventos.any((m) => m.tipo == TipoMensajeTecnico.prensa)) {
@@ -166,7 +175,8 @@ Future<void> responderMensajeTecnico(AppDatabase db, String id, int opcion) =>
   final b = estado.bandeja;
   final m = b.mensajes.where((m) => m.id == id).firstOrNull;
   if (m == null || !m.requiereRespuesta || m.respuesta != null ||
-      m.equipo != estado.equipo || m.temporada != temporada.numero) {
+      m.equipo != estado.equipo || m.temporada != temporada.numero ||
+      b.avisoSuperado(m)) {
     return;
   }
   if (m.tipo == TipoMensajeTecnico.traspasos &&

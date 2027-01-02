@@ -46,9 +46,9 @@ Boxscore simularPartido({
   final random = seed != null ? Random(seed) : Random();
 
   final (ataque: ratingOfensivoLocal, defensa: ratingDefensivoLocal) =
-      _ratingsDe(local);
+      _ratingsDe(local, visitante);
   final (ataque: ratingOfensivoVisitante, defensa: ratingDefensivoVisitante) =
-      _ratingsDe(visitante);
+      _ratingsDe(visitante, local);
 
   // Un único sorteo para los dos equipos: es lo que hace que un partido se
   // sienta de anotación baja, media o alta de verdad (ver PesosAtributos.
@@ -224,11 +224,71 @@ enum _Capa { plantillaSana, plantilla, puestos, cansancio, entrenador, estilo }
 
 typedef _Ratings = ({double ataque, double defensa});
 
-_Ratings _ratingsDe(EquipoPartido equipo, [_Capa hasta = _Capa.estilo]) {
+/// Complementos de plantilla, calculados con los atributos que ya existen.
+/// Las coincidencias de minutos son aproximadas: el simulador conoce el
+/// reparto de minutos, no las cinco personas en pista en cada posesión.
+/// No hay química oculta ni se premia dos veces a un jugador por combinar
+/// consigo mismo. La suma queda limitada aunque haya muchos especialistas.
+({double ataque, double defensa}) aporteComplementariedad(
+  List<JugadorEnPartido> jugadores, {
+  bool penalizarPuestos = true,
+}) {
+  double escala(num valor, num inicio, num recorrido) =>
+      ((valor - inicio) / recorrido).clamp(0.0, 1.0).toDouble();
+
+  var pase = 0.0, interior = 0.0, creadorExterior = 0.0, tiro = 0.0;
+  var anotador = 0.0, defensor = 0.0;
+  var propioInterior = 0.0, propioExterior = 0.0, propioDefensa = 0.0;
+  for (final j in jugadores) {
+    if (!j.juega) continue;
+    final p = j.jugador;
+    final peso =
+        j.minutos / 48 * (penalizarPuestos ? j.penalizacionFueraDePosicion : 1);
+    final asiste = escala(p.astPg, 4, 4);
+    final ataque = escala(p.atrAtaque, 74, 16);
+    final dentro = p.posicion == 'PF' || p.posicion == 'C'
+        ? ataque * escala(p.ptsPg, 8, 12)
+        : 0.0;
+    // No existe un atributo de penetración: aproximamos al creador de
+    // espacio con el ataque fuerte que no depende especialmente del triple.
+    final penetra = ataque * escala(p.atrAtaque - p.atrTiro3, 6, 18);
+    final crea = max(asiste, penetra);
+    final abierto = escala(p.atrTiro3, 78, 14);
+    final anota = ataque * escala(p.atrAtaque - p.atrDefensa, 4, 16);
+    final protege = escala(p.atrDefensa, 74, 16) *
+        escala(p.atrDefensa - p.atrAtaque, 4, 16);
+
+    pase += asiste * peso;
+    interior += dentro * peso;
+    creadorExterior += crea * peso;
+    tiro += abierto * peso;
+    anotador += anota * peso;
+    defensor += protege * peso;
+    propioInterior += asiste * dentro * peso * peso;
+    propioExterior += crea * abierto * peso * peso;
+    propioDefensa += anota * protege * peso * peso;
+  }
+
+  // Producto de las disponibilidades de dos roles, descontando al propio
+  // jugador. Así cuentan más las parejas que juegan y no el fondo de armario.
+  double pareja(double a, double b, double propio) =>
+      (a * b - propio).clamp(0.0, 1.0).toDouble();
+
+  return (
+    ataque: 0.55 * pareja(pase, interior, propioInterior) +
+        0.45 * pareja(creadorExterior, tiro, propioExterior),
+    defensa: 0.5 * pareja(anotador, defensor, propioDefensa),
+  );
+}
+
+_Ratings _ratingsDe(EquipoPartido equipo, EquipoPartido rival,
+    [_Capa hasta = _Capa.estilo]) {
   final activos = hasta == _Capa.plantillaSana
       ? _conLasBajas(equipo)
       : equipo.jugadoresActivos;
   bool cuenta(_Capa capa) => hasta.index >= capa.index;
+  final complemento = aporteComplementariedad(activos,
+      penalizarPuestos: cuenta(_Capa.puestos));
 
   double rating({required bool esRolAtaque}) {
     double sumaPonderada = 0;
@@ -248,7 +308,8 @@ _Ratings _ratingsDe(EquipoPartido equipo, [_Capa hasta = _Capa.estilo]) {
     }
     if (sumaPesos == 0) return PesosAtributos.ratingLigaMedio;
 
-    var total = sumaPonderada / sumaPesos;
+    var total = sumaPonderada / sumaPesos +
+        (esRolAtaque ? complemento.ataque : complemento.defensa);
     if (cuenta(_Capa.entrenador)) {
       total += aporteDelEntrenador(esRolAtaque
           ? equipo.entrenador?.ataque
@@ -256,7 +317,8 @@ _Ratings _ratingsDe(EquipoPartido equipo, [_Capa hasta = _Capa.estilo]) {
     }
     if (cuenta(_Capa.estilo)) {
       total += esRolAtaque
-          ? equipo.estilo.aporteOfensivo(activos)
+          ? equipo.estilo.aporteOfensivo(activos) +
+              equipo.estilo.aporteContra(rival.estilo, rival.jugadores)
           : equipo.estilo.aporteDefensivo(activos);
     }
     return total;
@@ -325,8 +387,8 @@ PorQue _explicar({
     (_Capa.entrenador, FactorDePartido.entrenador),
     (_Capa.estilo, FactorDePartido.estilo),
   ]) {
-    final l = _ratingsDe(local, capa);
-    final v = _ratingsDe(visitante, capa);
+    final l = _ratingsDe(local, visitante, capa);
+    final v = _ratingsDe(visitante, local, capa);
     esperadoLocal = _puntosEsperados(l.ataque, v.defensa) * factorRitmo;
     esperadoVisitante = _puntosEsperados(v.ataque, l.defensa) * factorRitmo;
     final diferencia = esperadoLocal - esperadoVisitante;

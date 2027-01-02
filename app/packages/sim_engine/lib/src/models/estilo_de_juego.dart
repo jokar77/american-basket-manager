@@ -96,6 +96,32 @@ class EstiloDeJuego {
         Mentalidad.ofensiva => PesosAtributos.cambioDeMentalidad,
       };
 
+  /// Ajuste al ataque ante el planteamiento defensivo rival. Cerrar una zona
+  /// deja más espacio en la otra, pero solo cuenta si los jugadores que
+  /// defienden esa zona tienen capacidad para hacerlo. Los planteamientos
+  /// equilibrados y el ataque centrado en una estrella no tienen un
+  /// contrapeso fijo: pueden buscar soluciones en distintas zonas.
+  double aporteContra(
+    EstiloDeJuego rival,
+    List<JugadorEnPartido> defensores,
+  ) {
+    if (ataque != EstiloDeAtaque.triples &&
+        ataque != EstiloDeAtaque.interior) {
+      return 0;
+    }
+    if (rival.defensa == EstiloDeDefensa.equilibrada) return 0;
+
+    final cierraInterior = rival.defensa == EstiloDeDefensa.interior;
+    final linea = defensores.where((j) => _esInterior(j) == cierraInterior);
+    final nivel = _media(linea,
+        (j) => j.jugador.atrDefensa * j.penalizacionFueraDePosicion);
+    final calidad = ((nivel - 60) / 30).clamp(0.0, 1.0).toDouble();
+    final coincide = (ataque == EstiloDeAtaque.interior) == cierraInterior;
+    return (coincide ? -1.0 : 1.0) *
+        calidad *
+        PesosAtributos.maxContrapesoTactico;
+  }
+
   /// Cuánto más (o menos) tira [jep] con este ataque, para repartir los
   /// puntos: jugar a triples es que anoten los tiradores.
   double pesoAnotador(JugadorEnPartido jep) {

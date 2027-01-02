@@ -65,6 +65,10 @@ class PesosAtributos {
   /// y que quita uno que no pega nada.
   static const double maxAporteEstilo = 0.7;
 
+  /// Un enfrentamiento táctico favorable (o desfavorable) nunca sustituye
+  /// la calidad de la plantilla ni decide por sí solo un partido.
+  static const double maxContrapesoTactico = 0.9;
+
   /// Puntos de rating que la mentalidad pasa del ataque a la defensa.
   static const double cambioDeMentalidad = 1.5;
 

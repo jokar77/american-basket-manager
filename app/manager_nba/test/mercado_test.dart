@@ -8,6 +8,10 @@ import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/data/importer/jugadores_importer.dart';
 import 'package:manager_nba/domain/agencia_libre_repository.dart';
 import 'package:manager_nba/domain/contratos_repository.dart';
+import 'package:manager_nba/domain/bandeja_entrenador.dart';
+import 'package:manager_nba/domain/entrenador_usuario_repository.dart';
+import 'package:manager_nba/domain/habilidades_entrenador.dart';
+import 'package:manager_nba/domain/partida_entrenador.dart';
 import 'package:manager_nba/domain/draft_repository.dart';
 import 'package:manager_nba/domain/equipos_especiales.dart';
 import 'package:manager_nba/domain/franquicia_repository.dart';
@@ -172,6 +176,37 @@ void main() {
       expect(respuesta.mensaje, contains('espacio salarial'));
       expect(respuesta.ofertasRechazadas, 0,
           reason: 'una oferta que no puedes hacer no cuenta como rechazo');
+    });
+
+    test('una negativa de vestuario impide renovar también a la directiva',
+        () async {
+      await descontarAnioDeContrato(db);
+      final j = (await contratosQueVencen(db, 'LAL')).first;
+      final temporada = await db.select(db.temporada).getSingle();
+      final b = BandejaEntrenador(
+        equipoRevision: 'LAL', temporadaRevision: temporada.numero,
+        relaciones: {j.id: const RelacionTecnica(satisfaccion: 16, relacion: 28)},
+        mensajes: [MensajeTecnico(
+          id: 'negativa', tipo: TipoMensajeTecnico.noRenueva, equipo: 'LAL',
+          temporada: temporada.numero, fecha: DateTime(2027, 3, 1),
+          jugadores: [j.id],
+        )],
+      );
+      await guardarEntrenadorUsuario(db, EstadoEntrenadorUsuario(
+        entrenadorId: 1, nombre: 'Prueba', inicio: InicioEntrenador.libre,
+        equipo: 'LAL', habilidades: HabilidadesEntrenador(), bandeja: b,
+      ));
+      final oferta = await ofrecerRenovacion(db, j.id,
+          salario: valorDeMercado(j), anios: 2, random: _RandomFijo(0));
+      expect(oferta.aceptada, isFalse);
+      expect(oferta.quedanOfertas, isFalse);
+      // En modo Entrenador, el director deportivo resuelve su equipo
+      // con el resto de la liga; no puede saltarse la negativa.
+      await resolverVencimientosDeLaCpu(db,
+          equipoUsuario: '', random: _RandomFijo(0));
+      final actual = await (db.select(db.jugadores)
+          ..where((t) => t.id.equals(j.id))).getSingle();
+      expect(actual.equipo, equipoAgenciaLibre);
     });
 
     test('la CPU resuelve sus vencimientos sola: renueva o suelta, pero no '
