@@ -301,14 +301,15 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     final puesto = await irConLaSeleccion(widget.db, convocatoria);
     if (!await _releer() || !mounted || !preguntar) return;
     final medalla = _emojiDeMedalla(puesto);
+    final resultado = [
+      rutasJuveniles[_estado.nacionalidad]?.bandera ?? '',
+      medalla,
+      textos.nombreDePuesto(puesto),
+    ].where((x) => x.isNotEmpty).join(' ');
     await _dialogoSimple(
       titulo: '${_mayusInicial(torneo)} ${convocatoria.anio}',
-      mensaje: [
-        rutasJuveniles[_estado.nacionalidad]?.bandera ?? '',
-        medalla,
-        textos.nombreDePuesto(puesto),
-      ].where((x) => x.isNotEmpty).join(' ') +
-          '\n\n${textos.primaCobradaSeleccionJugador}: \$${conSeparadores(primaSeleccionJugador(convocatoria.torneo, puesto))}',
+      mensaje: '$resultado\n\n${textos.primaCobradaSeleccionJugador}: '
+          '\$${conSeparadores(primaSeleccionJugador(convocatoria.torneo, puesto))}',
     );
   }
 
