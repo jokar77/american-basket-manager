@@ -248,15 +248,15 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
                   piezas.any((x) => x.prima != null))
                 _balanceInternacional(context, piezas),
               if (piezas.isEmpty) Text(textos.museoSinPiezasJugador),
+              if (nivel == 3 && piezas.length > expuestas.length)
+                TextButton.icon(
+                  onPressed: () => _abrirGaleria(context, sala, nivel, piezas),
+                  icon: const Icon(Icons.arrow_forward),
+                  label: Text('${textos.museoPiezasJugador} · ${piezas.length}'),
+                ),
               for (final pieza in expuestas)
                 _exposicion(context, sala, nivel, pieza),
             ],
-            if (nivel == 3 && piezas.length > expuestas.length)
-              TextButton.icon(
-                onPressed: () => _abrirGaleria(context, sala, nivel, piezas),
-                icon: const Icon(Icons.arrow_forward),
-                label: Text('${textos.museoPiezasJugador} · ${piezas.length}'),
-              ),
             const SizedBox(height: 10),
             if (proximo != null)
               Container(

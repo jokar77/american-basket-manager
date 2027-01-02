@@ -155,7 +155,8 @@ void main() {
     final vitrinas = find.byKey(const ValueKey('vitrina-internacional-3'));
     expect(vitrinas, findsNWidgets(10));
     final boton = find.text('Piezas expuestas · 53');
-    await tester.scrollUntilVisible(boton, 320, scrollable: listaMuseo);
+    await tester.scrollUntilVisible(boton.hitTestable(), 160, scrollable: listaMuseo);
+    await tester.pumpAndSettle();
     await tester.tap(boton);
     await tester.pumpAndSettle();
     final galeria = find.byKey(const ValueKey('galeria-museo-internacional'));
@@ -163,7 +164,7 @@ void main() {
     expect(find.textContaining('2052'), findsOneWidget);
     expect(vitrinas.evaluate().length, lessThan(53));
     final scroll = find.descendant(of: galeria, matching: find.byType(Scrollable));
-    await tester.scrollUntilVisible(find.textContaining('2000'), 600,
+    await tester.scrollUntilVisible(find.textContaining('2000').hitTestable(), 400,
       scrollable: scroll, maxScrolls: 80);
     expect(find.textContaining('2000'), findsOneWidget);
     expect(vitrinas.evaluate().length, lessThan(53));
