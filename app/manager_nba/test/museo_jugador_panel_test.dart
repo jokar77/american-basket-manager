@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:manager_nba/data/database/app_database.dart';
 import 'package:manager_nba/domain/patrimonio_jugador_repository.dart';
 import 'package:manager_nba/domain/progreso_global_jugador.dart';
+import 'package:manager_nba/domain/seleccion_nacional.dart' show PuestoSeleccion;
 import 'package:manager_nba/domain/progreso_global_jugador_repository.dart';
 import 'package:manager_nba/features/modo_carrera/museo_jugador_panel.dart';
 import 'package:manager_nba/features/modo_carrera/museo_vitrina_jugador.dart';
@@ -17,6 +18,10 @@ const jugador = ResumenJugadorGlobal(
         asistencias: 700, rebotes: 400, partidos: 82, anillo: true),
   ],
   vitrinaMedallas: [MedallaMuseoJugador('mundial', 'oro', 2030)],
+  vitrinaTorneos: [
+    TorneoMuseoJugador('mundial', 'oro', 2030, prima: 16000000),
+    TorneoMuseoJugador('juegos', 'grupos', 2032, prima: 2000000),
+  ],
 );
 
 void main() {
@@ -26,8 +31,12 @@ void main() {
     expect(copia.vitrinaTemporadas.single.equipo, 'BOS');
     expect(copia.vitrinaTemporadas.single.anillo, isTrue);
     expect(copia.vitrinaMedallas.single.anio, 2030);
+    expect(copia.torneosExpuestos.last.prima, 2000000);
+    final soloMedallas = ResumenJugadorGlobal.fromJson(jugador.toJson()..remove('vitrinaTorneos'));
+    expect(soloMedallas.torneosExpuestos.single.puesto, 'oro');
+    expect(soloMedallas.torneosExpuestos.single.prima, isNull);
     final antiguo = jugador.toJson()
-      ..remove('dorsal')..remove('vitrinaTemporadas')..remove('vitrinaMedallas');
+      ..remove('dorsal')..remove('vitrinaTemporadas')..remove('vitrinaMedallas')..remove('vitrinaTorneos');
     final previa = ResumenJugadorGlobal.fromJson(antiguo);
     expect(previa.anillos, 1);
     expect(previa.vitrinaTemporadas, isEmpty);
@@ -74,6 +83,41 @@ void main() {
     expect(find.textContaining('35.000'), findsWidgets);
     expect(find.text('Vitrina de bronce'), findsOneWidget);
     expect(find.text('Exposición iluminada'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la sala internacional expone medallas, diplomas y primas reales',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.runAsync(() async {
+      await guardarResumenJugadorGlobal(db, jugador);
+      expect(await ampliarSalaMuseoJugador(db, SalaMuseoJugador.internacional, 1),
+          ResultadoCompraLegado.comprado);
+      await tester.pumpWidget(MaterialApp(home: Scaffold(
+        body: MuseoJugadorPanel(db: db, registro: RegistroJugadores([jugador])),
+      )));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    final sala = find.text('Sala internacional');
+    await tester.scrollUntilVisible(sala, 320, scrollable: find.byType(Scrollable).first);
+    await tester.tap(sala);
+    await tester.pumpAndSettle();
+    expect(find.text('Primas de selección'), findsOneWidget);
+    expect(find.textContaining('18.000.000'), findsOneWidget);
+    expect(find.textContaining('16.000.000'), findsOneWidget);
+    expect(find.textContaining('Eliminados en la fase de grupos'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) =>
+        w is VitrinaMuseoJugador && w.puestoSeleccion == PuestoSeleccion.oro),
+        findsOneWidget);
+    expect(find.byWidgetPredicate((w) =>
+        w is VitrinaMuseoJugador && w.puestoSeleccion == PuestoSeleccion.grupos),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

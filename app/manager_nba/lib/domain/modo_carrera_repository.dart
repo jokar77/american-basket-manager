@@ -30,7 +30,7 @@ export 'progresion_de_carrera.dart' show GravedadLesion, LesionDeCarrera;
 export 'rutas_juveniles.dart'
     show rutasJuveniles, ofertasJuvenilesIniciales, TipoOrganizacionJuvenil;
 export 'seleccion_nacional.dart'
-    show PuestoSeleccion, TorneoSeleccion, medallas;
+    show PuestoSeleccion, TorneoSeleccion, medallas, primaSeleccionJugador;
 export 'tipo_premio.dart' show TipoPremio;
 
 /// El Modo Carrera: controlas a un único jugador desde los 16 años hasta el
@@ -1179,6 +1179,9 @@ Future<Convocatoria?> convocatoriaDelVerano(AppDatabase db,
   if (fila.vieneDeLesion) return null;
 
   final anio = anioDeVerano(estado.edad);
+  final disputado = await (db.select(db.historialSeleccion)
+      ..where((t) => t.anio.equals(anio))).getSingleOrNull();
+  if (disputado != null) return null;
   final torneo = torneoDelVerano(anio, estado.nacionalidad);
   if (torneo == null) return null;
   final teLlaman = teConvocan(
@@ -1194,7 +1197,11 @@ Future<Convocatoria?> convocatoriaDelVerano(AppDatabase db,
 /// más cargado a la temporada siguiente.
 Future<PuestoSeleccion> irConLaSeleccion(
     AppDatabase db, Convocatoria convocatoria,
-    {Random? random}) async {
+    {Random? random}) => db.transaction(() async {
+  final anterior = await (db.select(db.historialSeleccion)
+    ..where((t) => t.anio.equals(convocatoria.anio))).getSingleOrNull();
+  // Una relectura o doble pulsación no repite el torneo ni su premio.
+  if (anterior != null) return PuestoSeleccion.values.byName(anterior.puesto);
   final estado = (await leerPartidaCarrera(db))!;
   final puesto = jugarTorneoDeSeleccion(
     pais: estado.nacionalidad,
@@ -1202,7 +1209,7 @@ Future<PuestoSeleccion> irConLaSeleccion(
     torneo: convocatoria.torneo,
     rng: random ?? Random(),
   );
-  await db.into(db.historialSeleccion).insertOnConflictUpdate(
+  await db.into(db.historialSeleccion).insert(
         HistorialSeleccionCompanion.insert(
           anio: Value(convocatoria.anio),
           edad: estado.edad,
@@ -1212,7 +1219,7 @@ Future<PuestoSeleccion> irConLaSeleccion(
       );
   await _guardarRiesgoDelVerano(db, 1.3);
   return puesto;
-}
+});
 
 /// Renuncias y descansas: menos riesgo de lesión la temporada que viene.
 Future<void> descansarElVerano(AppDatabase db) =>
@@ -1249,6 +1256,9 @@ class ExtrasDeCarrera {
     required this.torneos,
   });
 
+  int get primasSeleccion => torneos.fold(0, (n, t) =>
+      n + primaSeleccionJugador(t.torneo, t.puesto));
+
   /// Solo oro, plata y bronce.
   Iterable<({TorneoSeleccion torneo, PuestoSeleccion puesto, int anio})>
       get medallero => torneos.where((t) => medallas.contains(t.puesto));
@@ -1260,7 +1270,11 @@ Future<ExtrasDeCarrera> leerExtrasDeCarrera(AppDatabase db) async {
         ..orderBy([(t) => OrderingTerm.asc(t.anio)]))
       .get();
   return ExtrasDeCarrera(
-    gananciasTotales: temporadas.fold(0, (a, t) => a + t.salario),
+    gananciasTotales: temporadas.fold<int>(0, (a, t) => a + t.salario) +
+        torneos.fold<int>(0, (n, t) => n + primaSeleccionJugador(
+          TorneoSeleccion.values.byName(t.torneo),
+          PuestoSeleccion.values.byName(t.puesto),
+        )),
     torneos: [
       for (final x in torneos)
         (

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Variable;
 
 import '../data/database/app_database.dart';
+import 'seleccion_nacional.dart';
 
 /// Solo un especialista por temporada. Los costes son por servicio, no
 /// permanentes. Elegir uno nunca aumenta el techo de talento del personaje.
@@ -22,9 +23,10 @@ class FinanzasCarreraJugador {
   const FinanzasCarreraJugador({
     required this.ingresos, required this.gastado, required this.temporadaSiguiente,
     required this.puedeContratar, this.reserva, this.costeReserva = 0,
+    this.primasSeleccion = 0,
   });
 
-  final int ingresos, gastado, temporadaSiguiente, costeReserva;
+  final int ingresos, gastado, temporadaSiguiente, costeReserva, primasSeleccion;
   final bool puedeContratar;
   final EspecialistaJugador? reserva;
 
@@ -43,8 +45,13 @@ Future<FinanzasCarreraJugador> leerFinanzasCarreraJugador(AppDatabase db) =>
           ..where((t) => t.id.equals(0))).getSingleOrNull();
       final cerradas = estado?.temporadaNba ?? 0;
       final activa = estado?.fase == 'nba';
-      final ingresos = (await db.select(db.historialTemporadaCarrera).get())
+      final salarios = (await db.select(db.historialTemporadaCarrera).get())
           .fold<int>(0, (n, t) => n + t.salario);
+      final primas = (await db.select(db.historialSeleccion).get()).fold<int>(0,
+          (n, t) => n + primaSeleccionJugador(
+            TorneoSeleccion.values.byName(t.torneo),
+            PuestoSeleccion.values.byName(t.puesto),
+          ));
       final filas = await db.customSelect(
         'SELECT temporada, especialista, coste FROM equipo_personal_jugador',
       ).get();
@@ -61,7 +68,8 @@ Future<FinanzasCarreraJugador> leerFinanzasCarreraJugador(AppDatabase db) =>
         }
       }
       return FinanzasCarreraJugador(
-        ingresos: ingresos, gastado: gastado, temporadaSiguiente: cerradas + 1,
+        ingresos: salarios + primas, primasSeleccion: primas,
+        gastado: gastado, temporadaSiguiente: cerradas + 1,
         puedeContratar: activa, reserva: reserva, costeReserva: costeReserva,
       );
     });

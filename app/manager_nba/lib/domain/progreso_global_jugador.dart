@@ -43,6 +43,20 @@ class MedallaMuseoJugador {
 }
 
 
+/// Recuerdo internacional: registra también los torneos sin medalla.
+/// La prima nula significa que el archivo antiguo no conserva ese ingreso.
+class TorneoMuseoJugador {
+  const TorneoMuseoJugador(this.torneo, this.puesto, this.anio, {this.prima});
+  final String torneo, puesto;
+  final int anio;
+  final int? prima;
+  Map<String, Object?> toJson() =>
+      {'torneo': torneo, 'puesto': puesto, 'anio': anio, 'prima': prima};
+  factory TorneoMuseoJugador.fromJson(Map<String, Object?> j) =>
+      TorneoMuseoJugador(j['torneo'] as String, j['puesto'] as String,
+        j['anio'] as int, prima: j['prima'] as int?);
+}
+
 /// Son datos de temporadas cerradas, no estimaciones ni potencial oculto.
 /// El identificador se asigna al crear la partida y no es el número de ranura.
 class ResumenJugadorGlobal {
@@ -69,6 +83,7 @@ class ResumenJugadorGlobal {
     this.dorsal,
     this.vitrinaTemporadas = const [],
     this.vitrinaMedallas = const [],
+    this.vitrinaTorneos = const [],
   });
 
   final String id;
@@ -85,7 +100,7 @@ class ResumenJugadorGlobal {
   final int mvp;
   final int allStar;
   final int mejorMedia;
-  /// Salarios cobrados, no el saldo disponible tras gastar.
+  /// Salarios y primas cobrados, no el saldo disponible tras gastar.
   final int ganancias;
   final int gastosPersonales;
   int get patrimonioNeto => ganancias > gastosPersonales ? ganancias - gastosPersonales : 0;
@@ -95,6 +110,12 @@ class ResumenJugadorGlobal {
   final int? dorsal;
   final List<TemporadaMuseoJugador> vitrinaTemporadas;
   final List<MedallaMuseoJugador> vitrinaMedallas;
+  final List<TorneoMuseoJugador> vitrinaTorneos;
+
+  // Las fotos antiguas solo guardaban medallas: se exponen sin inventar primas.
+  List<TorneoMuseoJugador> get torneosExpuestos => vitrinaTorneos.isNotEmpty
+      ? vitrinaTorneos : [for (final m in vitrinaMedallas)
+          TorneoMuseoJugador(m.torneo, m.puesto, m.anio)];
 
   Map<String, Object?> toJson() => {
         'id': id,
@@ -119,6 +140,7 @@ class ResumenJugadorGlobal {
         'dorsal': dorsal,
         'vitrinaTemporadas': [for (final t in vitrinaTemporadas) t.toJson()],
         'vitrinaMedallas': [for (final m in vitrinaMedallas) m.toJson()],
+        'vitrinaTorneos': [for (final t in vitrinaTorneos) t.toJson()],
       };
 
   factory ResumenJugadorGlobal.fromJson(Map<String, Object?> datos) =>
@@ -147,6 +169,8 @@ class ResumenJugadorGlobal {
           TemporadaMuseoJugador.fromJson(Map<String, Object?>.from(t as Map))],
         vitrinaMedallas: [for (final m in (datos['vitrinaMedallas'] as List? ?? const []))
           MedallaMuseoJugador.fromJson(Map<String, Object?>.from(m as Map))],
+        vitrinaTorneos: [for (final t in (datos['vitrinaTorneos'] as List? ?? const []))
+          TorneoMuseoJugador.fromJson(Map<String, Object?>.from(t as Map))],
       );
 }
 

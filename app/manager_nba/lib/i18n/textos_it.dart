@@ -1667,6 +1667,10 @@ class TextosIt extends Textos {
   @override
   String get irConLaSeleccionBtn => 'Vai in nazionale';
   @override
+  String get primasSeleccionJugador => 'Premi della nazionale';
+  @override
+  String get primaCobradaSeleccionJugador => 'Premio ricevuto';
+  @override
   String get descansarVeranoBtn => 'Rinuncia e riposa';
   @override
   String get retirarmeBtn => 'Ritirarmi';

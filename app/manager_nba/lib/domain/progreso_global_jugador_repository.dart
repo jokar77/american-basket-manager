@@ -71,6 +71,9 @@ Future<ResumenJugadorGlobal?> leerResumenJugadorGlobal(
         ],
         vitrinaMedallas: [for (final m in extras.medallero)
           MedallaMuseoJugador(m.torneo.name, m.puesto.name, m.anio)],
+        vitrinaTorneos: [for (final t in extras.torneos)
+          TorneoMuseoJugador(t.torneo.name, t.puesto.name, t.anio,
+            prima: primaSeleccionJugador(t.torneo, t.puesto))],
       );
     });
 

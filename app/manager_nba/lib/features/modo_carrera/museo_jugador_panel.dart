@@ -243,6 +243,9 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
               const SizedBox(height: 8),
               Text(_estiloVitrina(textos, nivel),
                 style: titular(e, tamano: 17)),
+              if (sala == SalaMuseoJugador.internacional &&
+                  piezas.any((x) => x.prima != null))
+                _balanceInternacional(context, piezas),
               if (piezas.isEmpty) Text(textos.museoSinPiezasJugador),
               for (final pieza in expuestas)
                 _exposicion(context, sala, nivel, pieza),
@@ -294,6 +297,33 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
     );
   }
 
+  Widget _balanceInternacional(BuildContext context, List<_Pieza> piezas) {
+    final textos = t(context);
+    final total = piezas.fold<int>(0, (n, p) => n + (p.prima ?? 0));
+    return Container(
+      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(top: 8, bottom: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF182A26),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0xFF456A57)),
+      ),
+      child: Row(children: [
+        const Icon(Icons.public, color: Color(0xFF91D6A4), size: 26),
+        const SizedBox(width: 10),
+        Expanded(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(textos.primasSeleccionJugador,
+              style: const TextStyle(color: Color(0xFFB7DCCC))),
+            Text(_dinero(total), style: const TextStyle(
+              color: Color(0xFFB3EAC5), fontSize: 24, fontWeight: FontWeight.bold)),
+          ],
+        )),
+      ]),
+    );
+  }
+
   Widget _exposicion(BuildContext context, SalaMuseoJugador sala, int nivel, _Pieza pieza) {
     final e = Estilo.de(context);
     final metal = metalMuseoJugador(nivel);
@@ -318,7 +348,8 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
       ),
       child: Row(
         children: [
-          VitrinaMuseoJugador(sala: sala, nivel: nivel, dorsal: dorsal),
+          VitrinaMuseoJugador(sala: sala, nivel: nivel, dorsal: dorsal,
+            puestoSeleccion: pieza.puestoSeleccion),
           const SizedBox(width: 12),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,6 +362,15 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
               ],
               const SizedBox(height: 5),
               Text(pieza.detalle, style: const TextStyle(color: Color(0xFFD8DDE7))),
+              if (pieza.prima case final prima?)
+                Container(
+                  margin: const EdgeInsets.only(top: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF203829), borderRadius: BorderRadius.circular(4)),
+                  child: Text('${t(context).primaCobradaSeleccionJugador}\n${_dinero(prima)}',
+                    style: const TextStyle(color: Color(0xFFB3EAC5), fontWeight: FontWeight.w600)),
+                ),
             ],
           )),
         ],
@@ -369,7 +409,13 @@ IconData _icono(SalaMuseoJugador s) => switch (s) {
   SalaMuseoJugador.inmortalidad => Icons.account_balance,
 };
 
-typedef _Pieza = ({String titulo, String detalle});
+class _Pieza {
+  const _Pieza({required this.titulo, required this.detalle,
+    this.puestoSeleccion, this.prima});
+  final String titulo, detalle;
+  final PuestoSeleccion? puestoSeleccion;
+  final int? prima;
+}
 
 List<_Pieza> _piezas(Textos t, SalaMuseoJugador sala, List<ResumenJugadorGlobal> registros) {
   final r = registros.toList()..sort((a,b) => b.puntos.compareTo(a.puntos));
@@ -383,53 +429,62 @@ List<_Pieza> _piezas(Textos t, SalaMuseoJugador sala, List<ResumenJugadorGlobal>
       return [
         for (final j in r) ...[
           for (final x in j.vitrinaTemporadas) ...[
-            if (x.anillo) (titulo: j.apellido, detalle: '${t.campeonatosJugador} · ${temporada(x)}'),
-            if (x.copa) (titulo: j.apellido, detalle: '${t.museoCopaJugador} · ${temporada(x)}'),
+            if (x.anillo) _Pieza(titulo: j.apellido, detalle: '${t.campeonatosJugador} · ${temporada(x)}'),
+            if (x.copa) _Pieza(titulo: j.apellido, detalle: '${t.museoCopaJugador} · ${temporada(x)}'),
           ],
           if (j.anillos > j.vitrinaTemporadas.where((x) => x.anillo).length)
-            (titulo: j.apellido, detalle: t.anillos(j.anillos - j.vitrinaTemporadas.where((x) => x.anillo).length)),
+            _Pieza(titulo: j.apellido, detalle: t.anillos(j.anillos - j.vitrinaTemporadas.where((x) => x.anillo).length)),
         ],
       ];
     case SalaMuseoJugador.premios:
       return [
         for (final j in r) ...[
           for (final x in j.vitrinaTemporadas) ...[
-            if (x.mvp) (titulo: j.apellido, detalle: '${t.premioMvp} · ${temporada(x)}'),
-            if (x.mvpFinales) (titulo: j.apellido, detalle: '${t.premioMvpFinales} · ${temporada(x)}'),
+            if (x.mvp) _Pieza(titulo: j.apellido, detalle: '${t.premioMvp} · ${temporada(x)}'),
+            if (x.mvpFinales) _Pieza(titulo: j.apellido, detalle: '${t.premioMvpFinales} · ${temporada(x)}'),
           ],
           if (j.mvp > j.vitrinaTemporadas.where((x) => x.mvp).length)
-            (titulo: j.apellido, detalle: '${t.premioMvp} × ${j.mvp - j.vitrinaTemporadas.where((x) => x.mvp).length}'),
+            _Pieza(titulo: j.apellido, detalle: '${t.premioMvp} × ${j.mvp - j.vitrinaTemporadas.where((x) => x.mvp).length}'),
           if (j.allStar > 0)
-            (titulo: j.apellido, detalle: '${t.allStar} × ${j.allStar}'),
+            _Pieza(titulo: j.apellido, detalle: '${t.allStar} × ${j.allStar}'),
         ],
       ];
     case SalaMuseoJugador.fama:
       return [for (final j in r.where((j) => j.hallDeLaFama))
-        (titulo: j.apellido, detalle: '${j.nacionalidad} · ${j.posicion}\n'
+        _Pieza(titulo: j.apellido, detalle: '${j.nacionalidad} · ${j.posicion}\n'
           '${conSeparadores(j.puntos)} ${t.ordenPuntos} · ${t.anillos(j.anillos)} · ${t.premioMvp} × ${j.mvp}')];
     case SalaMuseoJugador.records:
       final asistentes = r.toList()..sort((a,b) => b.asistencias.compareTo(a.asistencias));
       final reboteadores = r.toList()..sort((a,b) => b.rebotes.compareTo(a.rebotes));
       return [
         for (var i = 0; i < r.length; i++) ...[
-          (titulo: r[i].apellido, detalle: '#${i+1} · ${t.ordenPuntos} · ${conSeparadores(r[i].puntos)}'),
-          (titulo: asistentes[i].apellido, detalle: '#${i+1} · ${t.ordenAsistencias} · ${conSeparadores(asistentes[i].asistencias)}'),
-          (titulo: reboteadores[i].apellido, detalle: '#${i+1} · ${t.ordenRebotes} · ${conSeparadores(reboteadores[i].rebotes)}'),
+          _Pieza(titulo: r[i].apellido, detalle: '#${i+1} · ${t.ordenPuntos} · ${conSeparadores(r[i].puntos)}'),
+          _Pieza(titulo: asistentes[i].apellido, detalle: '#${i+1} · ${t.ordenAsistencias} · ${conSeparadores(asistentes[i].asistencias)}'),
+          _Pieza(titulo: reboteadores[i].apellido, detalle: '#${i+1} · ${t.ordenRebotes} · ${conSeparadores(reboteadores[i].rebotes)}'),
         ],
       ];
     case SalaMuseoJugador.camisetas:
       return [
         for (final j in r.where((j) => j.dorsal != null))
-          (titulo: '${j.apellido} #${j.dorsal}',
+          _Pieza(titulo: '${j.apellido} #${j.dorsal}',
           detalle: '${j.posicion} · ${j.nacionalidad}'),
       ];
     case SalaMuseoJugador.internacional:
-      return [
+      final torneos = [
         for (final j in r)
-          for (final m in j.vitrinaMedallas)
-            (titulo: j.apellido, detalle: '${j.nacionalidad} · '
-                '${t.nombreDeTorneo(TorneoSeleccion.values.byName(m.torneo))} ${m.anio} · '
-                '${t.nombreDePuesto(PuestoSeleccion.values.byName(m.puesto))}'),
+          for (final m in j.torneosExpuestos)
+            (jugador: j, torneo: m, puesto: PuestoSeleccion.values.byName(m.puesto)),
+      ]..sort((a,b) {
+        final porPuesto = a.puesto.index.compareTo(b.puesto.index);
+        return porPuesto != 0 ? porPuesto : b.torneo.anio.compareTo(a.torneo.anio);
+      });
+      return [
+        for (final x in torneos)
+          _Pieza(titulo: x.jugador.apellido,
+            detalle: '${x.jugador.nacionalidad} · '
+                '${t.nombreDeTorneo(TorneoSeleccion.values.byName(x.torneo.torneo))} ${x.torneo.anio}\n'
+                '${t.nombreDePuesto(x.puesto)}',
+            puestoSeleccion: x.puesto, prima: x.torneo.prima),
       ];
     case SalaMuseoJugador.temporadas:
       final temporadas = [
@@ -439,13 +494,13 @@ List<_Pieza> _piezas(Textos t, SalaMuseoJugador sala, List<ResumenJugadorGlobal>
       ]..sort((a,b) => b.temporada.puntos.compareTo(a.temporada.puntos));
       return [
         for (final p in temporadas)
-          (titulo: p.jugador.apellido, detalle: '${temporada(p.temporada)} · ${numeros(p.temporada)}'),
+          _Pieza(titulo: p.jugador.apellido, detalle: '${temporada(p.temporada)} · ${numeros(p.temporada)}'),
       ];
     case SalaMuseoJugador.inmortalidad:
       return [
         for (final j in r.where((j) => j.hallDeLaFama &&
             (j.anillos >= 5 || j.mvp >= 3 || j.puntos >= 30000)))
-          (titulo: j.apellido, detalle: '${t.anillos(j.anillos)} · ${t.premioMvp} × ${j.mvp} · '
+          _Pieza(titulo: j.apellido, detalle: '${t.anillos(j.anillos)} · ${t.premioMvp} × ${j.mvp} · '
               '${conSeparadores(j.puntos)} ${t.ordenPuntos}'),
       ];
   }

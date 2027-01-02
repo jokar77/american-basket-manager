@@ -1664,6 +1664,10 @@ class TextosPt extends Textos {
   @override
   String get irConLaSeleccionBtn => 'Ir para a seleção';
   @override
+  String get primasSeleccionJugador => 'Prêmios da seleção';
+  @override
+  String get primaCobradaSeleccionJugador => 'Prêmio recebido';
+  @override
   String get descansarVeranoBtn => 'Recusar e descansar';
   @override
   String get retirarmeBtn => 'Me aposentar';

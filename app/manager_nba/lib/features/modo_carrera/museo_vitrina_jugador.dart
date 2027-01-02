@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/patrimonio_jugador_repository.dart';
+import '../../domain/seleccion_nacional.dart' show PuestoSeleccion, medallas;
 
 Color colorSalaMuseoJugador(SalaMuseoJugador sala) => switch (sala) {
   SalaMuseoJugador.campeones => const Color(0xFFEAC47B),
@@ -27,11 +28,13 @@ class VitrinaMuseoJugador extends StatelessWidget {
     required this.sala,
     required this.nivel,
     this.dorsal,
+    this.puestoSeleccion,
   });
 
   final SalaMuseoJugador sala;
   final int nivel;
   final String? dorsal;
+  final PuestoSeleccion? puestoSeleccion;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +71,7 @@ class VitrinaMuseoJugador extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Positioned.fill(child: CustomPaint(
-                painter: _ObjetoMuseoPainter(sala, nivel, acento, metal),
+                painter: _ObjetoMuseoPainter(sala, nivel, acento, metal, puestoSeleccion),
               )),
               if (sala == SalaMuseoJugador.camisetas && dorsal != null)
                 Positioned(
@@ -87,11 +90,12 @@ class VitrinaMuseoJugador extends StatelessWidget {
 }
 
 class _ObjetoMuseoPainter extends CustomPainter {
-  const _ObjetoMuseoPainter(this.sala, this.nivel, this.acento, this.metal);
+  const _ObjetoMuseoPainter(this.sala, this.nivel, this.acento, this.metal, this.puestoSeleccion);
   final SalaMuseoJugador sala;
   final int nivel;
   final Color acento;
   final Color metal;
+  final PuestoSeleccion? puestoSeleccion;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -203,16 +207,45 @@ class _ObjetoMuseoPainter extends CustomPainter {
         linea(65, 45, 63, 71, claro, 1.6);
         break;
       case SalaMuseoJugador.internacional:
+        // Las participaciones sin medalla son un diploma, nunca una medalla.
+        if (puestoSeleccion != null && !medallas.contains(puestoSeleccion)) {
+          redondo(21, 19, 58, 64, 3, pieza);
+          redondo(25, 23, 50, 56, 1, solido(const Color(0xFFF0E8D5)));
+          rect(25, 23, 50, 10, solido(const Color(0xFF376D83)));
+          oval(43, 36, 14, 14, Paint()..color = const Color(0xFF385F58)
+            ..style = PaintingStyle.stroke..strokeWidth = 1.4);
+          linea(45, 43, 55, 43, const Color(0xFF385F58), 1);
+          linea(50, 38, 50, 48, const Color(0xFF385F58), 1);
+          for (var i = 0; i < 3; i++) {
+            linea(33, 56.0 + i * 6, 67, 56.0 + i * 6,
+                const Color(0xFF68796C), 1.3);
+          }
+          break;
+        }
+        // El metal de la medalla depende del podio real, no del nivel de
+        // su vitrina (una medalla de oro sigue siendo oro en nivel 1).
+        final metalMedalla = switch (puestoSeleccion) {
+          PuestoSeleccion.oro => const Color(0xFFF4C453),
+          PuestoSeleccion.plata => const Color(0xFFC9D8E9),
+          PuestoSeleccion.bronce => const Color(0xFFC3814D),
+          _ => metal,
+        };
+        final luzMedalla = Color.lerp(metalMedalla, Colors.white, .57)!;
+        final sombraMedalla = Color.lerp(metalMedalla, const Color(0xFF252132), .55)!;
+        final acabadoMedalla = Paint()..shader = LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [sombraMedalla, luzMedalla, metalMedalla, sombraMedalla],
+        ).createShader(const Rect.fromLTWH(31,45,38,38));
         final cinta = Path()..moveTo(27, 16)..lineTo(43, 16)..lineTo(57, 49)
           ..lineTo(45, 55)..close();
         canvas.drawPath(cinta, solido(acento));
         final cinta2 = Path()..moveTo(57, 16)..lineTo(73, 16)..lineTo(55, 55)
           ..lineTo(43, 49)..close();
         canvas.drawPath(cinta2, solido(const Color(0xFF376D83)));
-        oval(31, 45, 38, 38, pieza);
+        oval(31, 45, 38, 38, acabadoMedalla);
         oval(37, 51, 26, 26, Paint()..style = PaintingStyle.stroke
-          ..strokeWidth = 1.3..color = oscuro);
-        oval(43, 57, 14, 14, solido(claro));
+          ..strokeWidth = 1.3..color = sombraMedalla);
+        oval(43, 57, 14, 14, solido(luzMedalla));
         break;
       case SalaMuseoJugador.temporadas:
         // Panel conmemorativo de calendario y partidos.
@@ -254,5 +287,6 @@ class _ObjetoMuseoPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ObjetoMuseoPainter oldDelegate) =>
       oldDelegate.sala != sala || oldDelegate.nivel != nivel ||
-      oldDelegate.acento != acento || oldDelegate.metal != metal;
+      oldDelegate.acento != acento || oldDelegate.metal != metal ||
+      oldDelegate.puestoSeleccion != puestoSeleccion;
 }
