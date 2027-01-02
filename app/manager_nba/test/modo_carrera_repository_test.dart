@@ -529,7 +529,9 @@ void main() {
     final finanzas = await leerFinanzasCarreraJugador(db);
     expect(finanzas.primasSeleccion, prima);
     expect(finanzas.ingresos, antes + prima);
-    expect((await leerResumenJugadorGlobal(db, 'jugador'))!.ganancias, antes + prima);
+    final registro = (await leerResumenJugadorGlobal(db, 'jugador'))!;
+    expect(registro.ganancias, antes + prima);
+    expect(registro.torneosExpuestos.single.prima, prima);
     expect(await convocatoriaDelVerano(db, random: Random(1)), isNull);
     expect(await irConLaSeleccion(db, convocatoria, random: Random(99)), puesto);
     expect((await leerExtrasDeCarrera(db)).gananciasTotales, antes + prima);
