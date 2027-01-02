@@ -128,6 +128,8 @@ void main() {
     // primera opción ("quedarme"), que no dispara el aviso de cambio de
     // equipo.
     expect(find.byType(OutlinedButton), findsNWidgets(3));
+    expect(find.textContaining('Papel previsto:'), findsNWidgets(3));
+    expect(find.textContaining('min/partido previstos'), findsNWidgets(3));
     await tester.tap(find.byType(OutlinedButton).first);
     await tester.pumpAndSettle();
 

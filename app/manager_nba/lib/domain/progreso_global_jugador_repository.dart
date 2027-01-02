@@ -166,22 +166,30 @@ Future<ResumenJugadorGlobal?> _fotoJugador(AppDatabase partida) =>
 
 /// La comparación y el guardado se hacen en una misma transacción del
 /// registro compartido; un segundo cierre o relectura no repite el aviso.
-Future<int> guardarYContarLogrosJugador(
+Future<List<LogroJugadorDesbloqueado>> guardarYObtenerLogrosJugador(
   AppDatabase compartida,
   ResumenJugadorGlobal resumen,
-) =>
-    compartida.transaction(() async {
+) => compartida.transaction(() async {
       final antes = clavesLogrosJugador(await leerRegistroJugadores(compartida), resumen.id);
       await guardarResumenJugadorGlobal(compartida, resumen);
-      final despues = clavesLogrosJugador(await leerRegistroJugadores(compartida), resumen.id);
-      return despues.difference(antes).length;
+      final despues = logrosJugadorConseguidos(await leerRegistroJugadores(compartida), resumen.id);
+      return [
+        for (final logro in despues.values)
+          if (!antes.contains(logro.clave)) logro,
+      ];
     });
 
-Future<int> sincronizarYContarLogrosJugador(
+Future<List<LogroJugadorDesbloqueado>> sincronizarYObtenerLogrosJugador(
   AppDatabase partida,
   AppDatabase compartida,
 ) async {
   final resumen = await _fotoJugador(partida);
-  if (resumen == null) return 0;
-  return guardarYContarLogrosJugador(compartida, resumen);
+  if (resumen == null) return [];
+  return guardarYObtenerLogrosJugador(compartida, resumen);
 }
+
+Future<int> guardarYContarLogrosJugador(AppDatabase compartida, ResumenJugadorGlobal resumen) async =>
+    (await guardarYObtenerLogrosJugador(compartida, resumen)).length;
+
+Future<int> sincronizarYContarLogrosJugador(AppDatabase partida, AppDatabase compartida) async =>
+    (await sincronizarYObtenerLogrosJugador(partida, compartida)).length;

@@ -10,6 +10,7 @@ import '../../domain/equipo_personal_jugador_repository.dart';
 import '../../domain/lideres_historicos_repository.dart';
 import '../../domain/modo_carrera_repository.dart';
 import '../../domain/progreso_global_jugador_repository.dart';
+import '../../domain/progreso_global_jugador.dart';
 import '../../domain/salarios.dart';
 import '../../i18n/textos.dart';
 import '../../shared/momento_dialog.dart';
@@ -45,7 +46,7 @@ class ModoCarreraHubScreen extends StatefulWidget {
 class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   late EstadoCarrera _estado = widget.estadoInicial;
   bool _avanzando = false;
-  int _logrosNuevos = 0;
+  final _logrosNuevos = <LogroJugadorDesbloqueado>[];
   final _rng = Random();
   late Future<List<FilaLineaDeTiempo>> _lineaDeTiempo =
       leerLineaDeTiempo(widget.db);
@@ -76,17 +77,45 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     } finally {
       if (mounted) {
         setState(() => _avanzando = false);
-        if (_logrosNuevos > 0) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(t(context).logroConseguido(_logrosNuevos)),
-          ));
+        if (_logrosNuevos.isNotEmpty) {
+          final textos = t(context);
+          final nuevos = List<LogroJugadorDesbloqueado>.of(_logrosNuevos);
+          final aviso = nuevos.length == 1
+              ? avisoLogroJugador(textos, nuevos.single,
+                  onPressed: () => _accionar(() => _abrirLogrosJugador(logro: nuevos.single)))
+              : avisoVariosLogrosJugador(textos, nuevos,
+                  onPressed: () => _accionar(() => _elegirLogroNuevo(nuevos)));
+          ScaffoldMessenger.of(context).showSnackBar(aviso);
         }
       }
-      _logrosNuevos = 0;
+      _logrosNuevos.clear();
     }
   }
 
-  Future<void> _abrirLogrosJugador() async {
+  Future<void> _elegirLogroNuevo(List<LogroJugadorDesbloqueado> logros) async {
+    final textos = t(context);
+    final elegido = await showDialog<LogroJugadorDesbloqueado>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(textos.logroConseguido(logros.length)),
+        children: [
+          for (final logro in logros)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, logro),
+              child: ListTile(
+                leading: const Icon(Icons.check_circle_outline),
+                title: Text(tituloLogroJugador(textos, logro)),
+                subtitle: Text(logro.global ? textos.logrosGlobalesJugador : textos.logrosPorCarreraJugador),
+                trailing: const Icon(Icons.chevron_right),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (elegido != null && mounted) await _abrirLogrosJugador(logro: elegido);
+  }
+
+  Future<void> _abrirLogrosJugador({LogroJugadorDesbloqueado? logro}) async {
     final compartido = widget.registroCompartido;
     if (compartido == null) return;
     try {
@@ -94,7 +123,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => LogrosJugadorScreen(
-          db: compartido, carreraInicial: resumen?.id,
+          db: compartido, carreraInicial: resumen?.id, logroInicial: logro,
         ),
       ));
     } catch (error) {
@@ -122,7 +151,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
       // No repetir el cierre deportivo si falla el registro compartido:
       // sigue guardado en la ranura y el menú volverá a intentar rescatarlo.
       try {
-        _logrosNuevos += await sincronizarYContarLogrosJugador(widget.db, compartido);
+        _logrosNuevos.addAll(await sincronizarYObtenerLogrosJugador(widget.db, compartido));
       } catch (error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -376,6 +405,20 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                                 style: const TextStyle(
                                     fontSize: 12, fontWeight: FontWeight.w700),
                               ),
+                              if (ofertas[i].prevision case final prevision?) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${textos.rolPrevistoJugadorLabel}: ${textos.rolPrevistoJugador(prevision.rol)}',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: prevision.rol == RolPrevistoJugador.estrella
+                                        ? Estilo.de(context).bien : colorModoCarrera,
+                                    fontSize: 13, fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(textos.minutosPrevistosJugador(prevision.minutos),
+                                    style: const TextStyle(fontSize: 12)),
+                              ],
                             ],
                           ),
                         ),
