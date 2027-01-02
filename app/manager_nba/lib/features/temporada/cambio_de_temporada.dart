@@ -51,6 +51,20 @@ Future<bool> ejecutarCambioDeTemporada(
     _enMarcha[db] ??= _conTelonDeFondo(context, db, equipoUsuario)
         .whenComplete(() => _enMarcha[db] = null);
 
+/// Al terminar la última Final, abre el legado sin iniciar otro verano.
+/// También se puede volver al legado con el botón de resumen final.
+Future<void> mostrarLegadoSiFinDeCarrera(
+  BuildContext context,
+  AppDatabase db,
+  String equipoUsuario,
+) async {
+  final temporada = await leerTemporada(db);
+  if (temporada.numero < limiteTemporadasGestion || !context.mounted) return;
+  await Navigator.of(context).push<void>(MaterialPageRoute(
+    builder: (context) => LegadoGestionScreen(db: db, equipo: equipoUsuario),
+  ));
+}
+
 /// El cambio que se está haciendo ahora mismo en cada partida, para que no
 /// haya nunca dos a la vez.
 final _enMarcha = Expando<Future<bool>>();
@@ -149,9 +163,7 @@ Future<bool> _ejecutar(
     final temporada = await leerTemporada(db);
     if (temporada.numero >= limiteTemporadasGestion) {
       if (!context.mounted) return false;
-      await Navigator.of(context).push<void>(MaterialPageRoute(
-        builder: (context) => LegadoGestionScreen(db: db, equipo: equipoUsuario),
-      ));
+      await mostrarLegadoSiFinDeCarrera(context, db, equipoUsuario);
       return false;
     }
     // Última ocasión de mirar los logros de este año: al cerrarlo, la

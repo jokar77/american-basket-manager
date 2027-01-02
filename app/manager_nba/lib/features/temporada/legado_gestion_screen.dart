@@ -89,6 +89,12 @@ class _LegadoGestionScreenState extends State<LegadoGestionScreen> {
               controller: _scroll,
               padding: const EdgeInsets.all(14),
               children: [
+                Text(textos.carreraRetiradaTitulo,
+                  style: titular(e, tamano: 22), textAlign: TextAlign.center),
+                const SizedBox(height: 6),
+                Text(textos.retiroPorLimite(limiteTemporadasGestion),
+                  textAlign: TextAlign.center),
+                const SizedBox(height: 12),
                 Center(child: FittedBox(fit: BoxFit.scaleDown,
                   child: RepaintBoundary(key: _clave,
                     child: TarjetaLegadoGestion(datos: datos, equipo: widget.equipo)))),

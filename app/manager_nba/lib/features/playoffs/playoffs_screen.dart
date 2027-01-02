@@ -95,6 +95,9 @@ class _PlayoffsScreenState extends State<PlayoffsScreen> {
       await _anunciarCampeon(campeon);
     }
     if (mounted) await celebrarLogros(context, widget.db);
+    if (mounted && campeon != null && _campeonDeLaLista(antes) == null) {
+      await mostrarLegadoSiFinDeCarrera(context, widget.db, widget.equipoUsuario);
+    }
   }
 
   Future<void> _anunciarCampeon(String campeon) async {

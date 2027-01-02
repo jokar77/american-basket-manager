@@ -207,6 +207,9 @@ class _CalendarioScreenState extends State<CalendarioScreen> with RouteAware {
       }
     }
     if (mounted) await celebrarLogros(context, widget.db);
+    if (mounted && campeon != null && _campeonDePlayoffs(antes) == null) {
+      await mostrarLegadoSiFinDeCarrera(context, widget.db, widget.equipoUsuario);
+    }
   }
 
   Future<void> _simularPartidoDePlayoffs() => _simularPlayoffsYComprobarCampeon(

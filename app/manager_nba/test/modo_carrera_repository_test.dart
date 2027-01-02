@@ -408,10 +408,10 @@ void main() {
     do {
       resumen = await avanzarTemporadaNba(db, random: rng);
       temporadas++;
-    } while (!resumen.seRetira && temporadas < 40);
+    } while (!resumen.seRetira && temporadas < limiteTemporadasCarrera);
 
     expect(resumen.seRetira, isTrue,
-        reason: 'con 40 temporadas de margen ya se debería haber retirado');
+        reason: 'al alcanzar el límite se debe retirar');
 
     final jugador =
         await (db.select(db.jugadores)..where((t) => t.id.equals(jugadorId)))
@@ -426,6 +426,28 @@ void main() {
           ..where((t) => t.jugadorId.equals(jugadorId)))
         .get();
     expect(historial.length, temporadas);
+  });
+
+  test('el tope de 25 temporadas retira al jugador incluso si es joven', () async {
+    final rng = Random(2024);
+    final jugadorId = await llevarHastaLaNba(rng);
+    await (db.update(db.partidaCarrera)..where((t) => t.id.equals(0)))
+        .write(const PartidaCarreraCompanion(
+          temporadaNba: Value(limiteTemporadasCarrera - 1),
+        ));
+
+    final resumen = await avanzarTemporadaNba(db, random: rng);
+    expect(resumen.seRetira, isTrue);
+    expect(resumen.ofertasDeTraspaso, isEmpty);
+    final estado = (await leerPartidaCarrera(db))!;
+    expect(estado.edad, lessThan(edadParaRetirarse));
+    expect(estado.temporadaNba, 25);
+    expect(estado.fase, FaseCarrera.retirado);
+    final ultima = await (db.select(db.historialEstadisticasJugador)
+      ..where((t) => t.jugadorId.equals(jugadorId) & t.temporada.equals(25)))
+        .getSingle();
+    expect(ultima.partidosJugados, greaterThan(0));
+    await expectLater(avanzarTemporadaNba(db, random: rng), throwsStateError);
   });
 
   /// Juega hasta retirarse, quedándose siempre en el mismo equipo.

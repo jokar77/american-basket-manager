@@ -1814,6 +1814,8 @@ class TextosEs extends Textos {
   @override
   String get resumenFinalGestion => "Resumen final";
   @override
+  String retiroPorLimite(int temporadas) => "Has alcanzado el límite de $temporadas temporadas. Ha llegado el momento de retirarte y celebrar tu legado.";
+  @override
   String get legadoRegistroAviso => "El legado contabiliza los partidos registrados, sin estimar estadísticas anteriores a esta función.";
   @override
   String legadoTemporadas(int n) => "Temporadas: $n";
