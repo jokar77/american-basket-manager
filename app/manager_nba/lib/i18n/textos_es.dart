@@ -1973,6 +1973,14 @@ class TextosEs extends Textos {
 
   @override
   String get logrosModoJugador => 'Logros de jugador';
+  @override
+  String get elegirModoPartida => 'Elige el modo de juego';
+  @override
+  String get logrosYLegadoJugador => 'Logros y legado';
+  @override
+  String get logrosGestion => 'Logros de gestión';
+  @override
+  String get salonFamaDetalleJugador => 'La entrada de un jugador se gana por sus méritos deportivos. Para exponer a tus miembros, debes inaugurar esta sala con el patrimonio de tus carreras.';
 
   @override
   String get compararLeyendasJugador => 'Comparar leyendas';
@@ -2085,6 +2093,12 @@ class TextosEs extends Textos {
 
   @override
   String get museoPiezasJugador => 'Piezas expuestas';
+  @override
+  String get museoVitrinaBasicaJugador => 'Vitrina de bronce';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Exposición iluminada';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Exposición monumental';
 
   @override
   String get museoCampeonesJugador => 'Sala de campeones';
@@ -2124,6 +2138,12 @@ class TextosEs extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Galería de leyendas';
+  @override
+  String get galeriaBasicaJugador => 'Galería básica';
+  @override
+  String get galeriaCompletaJugador => 'Galería completa';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Desbloquea fichas detalladas, estadísticas, clasificaciones y comparaciones de todas tus leyendas. Compra permanente con el patrimonio de tus carreras.';
 
   @override
   String get carrerasCompletadasJugador => 'Carreras completadas';

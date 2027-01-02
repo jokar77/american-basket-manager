@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/progreso_global_jugador.dart';
+import '../../domain/patrimonio_jugador_repository.dart';
 import '../../domain/clasificacion_leyendas_jugador.dart';
 import '../../domain/progreso_global_jugador_repository.dart';
 import '../../i18n/textos.dart';
@@ -21,6 +22,9 @@ class LogrosJugadorScreen extends StatefulWidget {
 
 class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
   late final Future<RegistroJugadores> _datos = leerRegistroJugadores(widget.db);
+  late Future<PatrimonioJugador> _patrimonio = leerPatrimonioJugador(widget.db);
+  bool _comprandoGaleria = false;
+  int _revisionMuseo = 0;
   String? _seleccion;
   MetricaLeyendaJugador _ordenGaleria = MetricaLeyendaJugador.puntos;
 
@@ -63,7 +67,12 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
                           hazanas: _panelHazanas(context, recuentoHazanasJugador(registro), global: true)),
                       _porCarrera(context, registro),
                       _galeria(context, registro),
-                      MuseoJugadorPanel(db: widget.db, registro: registro),
+                      MuseoJugadorPanel(
+                        key: ValueKey(_revisionMuseo),
+                        db: widget.db, registro: registro,
+                        onPatrimonioChanged: () => setState(() =>
+                            _patrimonio = leerPatrimonioJugador(widget.db)),
+                      ),
                     ],
                   ),
                 ),
@@ -113,7 +122,113 @@ class _LogrosJugadorScreenState extends State<LogrosJugadorScreen> {
     );
   }
 
+  Future<void> _comprarGaleria() async {
+    if (_comprandoGaleria) return;
+    final textos = t(context);
+    setState(() => _comprandoGaleria = true);
+    try {
+      final si = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(textos.galeriaCompletaJugador),
+          content: Text(_valor(MetricaLogroJugador.ganancias, precioGaleriaCompletaJugador)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false),
+                child: Text(textos.cancelar)),
+            TextButton(onPressed: () => Navigator.pop(context, true),
+                child: Text(textos.aceptar)),
+          ],
+        ),
+      );
+      if (si != true || !mounted) return;
+      final resultado = await comprarGaleriaCompletaJugador(widget.db);
+      if (!mounted) return;
+      setState(() {
+        _patrimonio = leerPatrimonioJugador(widget.db);
+        if (resultado == ResultadoCompraLegado.comprado) _revisionMuseo++;
+      });
+      if (resultado == ResultadoCompraLegado.fondosInsuficientes) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(textos.museoFondosJugador)),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(textos.noSePudoCargarResumen(error.toString()))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _comprandoGaleria = false);
+    }
+  }
+
   Widget _galeria(BuildContext context, RegistroJugadores registro) {
+    final textos = t(context);
+    return FutureBuilder<PatrimonioJugador>(
+      future: _patrimonio,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return _vacio(context, textos.noSePudoCargarResumen(snapshot.error.toString()));
+        }
+        final p = snapshot.data;
+        if (p == null) return const Center(child: CircularProgressIndicator());
+        return p.galeriaCompleta
+            ? _galeriaCompleta(context, registro)
+            : _galeriaBasica(context, registro, p);
+      },
+    );
+  }
+
+  Widget _galeriaBasica(BuildContext context, RegistroJugadores registro, PatrimonioJugador p) {
+    final textos = t(context);
+    final e = Estilo.de(context);
+    final jugadores = registro.leyendas.toList()
+      ..sort((a, b) => a.apellido.toLowerCase().compareTo(b.apellido.toLowerCase()));
+    final precio = precioGaleriaCompletaJugador;
+    return _lista([
+      PanelCortado(
+        fondo: e.panel,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                Icon(Icons.lock_outline, color: e.marca),
+                const SizedBox(width: 8),
+                Expanded(child: Text(textos.galeriaCompletaJugador,
+                    style: titular(e, tamano: 22))),
+              ]),
+              const SizedBox(height: 8),
+              Text(textos.galeriaCompletaDetalleJugador),
+              const SizedBox(height: 12),
+              Text('${textos.museoSaldoJugador}: ${_valor(MetricaLogroJugador.ganancias, p.disponible)}'),
+              const SizedBox(height: 6),
+              LinearProgressIndicator(value: (p.disponible / precio).clamp(0, 1).toDouble()),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _comprandoGaleria || p.disponible < precio ? null : _comprarGaleria,
+                child: Text('${textos.museoAbrirJugador} · ${_valor(MetricaLogroJugador.ganancias, precio)}'),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 20),
+      Text(textos.galeriaBasicaJugador, style: titular(e, tamano: 20)),
+      const SizedBox(height: 8),
+      if (jugadores.isEmpty) Text(textos.sinLeyendasJugador),
+      for (final jugador in jugadores)
+        ListTile(
+          leading: Icon(Icons.person_outline, color: e.textoTenue),
+          title: Text(jugador.apellido),
+          subtitle: Text('${jugador.posicion} · ${jugador.nacionalidad}'),
+        ),
+    ]);
+  }
+
+  Widget _galeriaCompleta(BuildContext context, RegistroJugadores registro) {
     final textos = t(context);
     final filas = clasificarLeyendasJugador(registro.leyendas, _ordenGaleria);
     if (filas.isEmpty) return _vacio(context, textos.sinLeyendasJugador);

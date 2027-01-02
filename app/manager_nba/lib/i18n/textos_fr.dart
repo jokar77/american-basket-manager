@@ -1993,6 +1993,14 @@ class TextosFr extends Textos {
 
   @override
   String get logrosModoJugador => 'Succès joueur';
+  @override
+  String get elegirModoPartida => 'Choisissez un mode de jeu';
+  @override
+  String get logrosYLegadoJugador => 'Succès et héritage';
+  @override
+  String get logrosGestion => 'Succès de gestion';
+  @override
+  String get salonFamaDetalleJugador => 'Les joueurs sont intronisés grâce à leurs performances sportives. Inaugurez cette salle avec le patrimoine de vos carrières pour exposer vos membres.';
 
   @override
   String get compararLeyendasJugador => 'Comparer les légendes';
@@ -2105,6 +2113,12 @@ class TextosFr extends Textos {
 
   @override
   String get museoPiezasJugador => 'Pièces exposées';
+  @override
+  String get museoVitrinaBasicaJugador => 'Vitrine de bronze';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Exposition éclairée';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Exposition monumentale';
 
   @override
   String get museoCampeonesJugador => 'Salle des champions';
@@ -2144,6 +2158,12 @@ class TextosFr extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Galerie des légendes';
+  @override
+  String get galeriaBasicaJugador => 'Galerie de base';
+  @override
+  String get galeriaCompletaJugador => 'Galerie complète';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Débloquez les fiches détaillées, statistiques, classements et comparaisons de toutes vos légendes. Achat permanent avec votre patrimoine de carrière.';
 
   @override
   String get carrerasCompletadasJugador => 'Carrières terminées';

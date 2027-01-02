@@ -57,7 +57,7 @@ class StartMenuScreen extends StatefulWidget {
 }
 
 /// Qué se está enseñando: el menú corto, o la lista de ranuras (y para qué).
-enum _Vista { menu, empezar, cargar }
+enum _Vista { menu, modos, progreso, empezar, cargar }
 
 class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
   late Future<List<ResumenSlot>> _slotsFuture;
@@ -234,9 +234,7 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
         _ModoPartida.entrenador => _empezarEntrenadorEn(slot),
       };
 
-  /// El primer paso de empezar: qué se quiere jugar, directamente en el
-  /// menú principal (no detrás de un "Nueva partida" genérico) — franquicia
-  /// y carrera son dos juegos distintos desde la primera pantalla.
+  /// Tras elegir Nueva partida y un modo, se muestran las ranuras.
   void _elegirModoNuevaPartida(_ModoPartida modo, {bool conTutorial = false}) {
     setState(() {
       _modoParaEmpezar = modo;
@@ -728,10 +726,13 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
                             child: LinearProgressIndicator(
                                 color: e.marca, backgroundColor: e.panel),
                           ),
-                        if (_vista == _Vista.menu)
-                          ..._opcionesDelMenu(hayPartidas: hayPartidas)
-                        else
-                          ..._listaDeRanuras(slots, hayHueco: hayHueco),
+                        ...switch (_vista) {
+                          _Vista.menu => _opcionesDelMenu(hayPartidas: hayPartidas),
+                          _Vista.modos => _opcionesDeModo(hayPartidas: hayPartidas),
+                          _Vista.progreso => _opcionesDeProgreso(),
+                          _Vista.empezar || _Vista.cargar =>
+                            _listaDeRanuras(slots, hayHueco: hayHueco),
+                        },
                       ],
                     );
                   },
@@ -749,15 +750,18 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
         _Vista.menu => hayPartidas
             ? t(context).sigueDondeLoDejaste
             : t(context).empiezaTuCarrera,
+        _Vista.modos => t(context).elegirModoPartida,
+        _Vista.progreso => t(context).logrosYLegadoJugador,
         _Vista.empezar => t(context).enQueRanuraQuieresEmpezar,
         _Vista.cargar => t(context).eligeLaPartidaQueQuieresCargar,
       };
 
-  /// El menú de verdad: tres opciones y nada más. Las ranuras solo salen
-  /// cuando hay que elegir una, que es cuando significan algo.
+  /// Las acciones frecuentes quedan arriba; los modos y el legado tienen
+  /// su propio menú para no llenar la portada de botones.
   List<Widget> _opcionesDelMenu({required bool hayPartidas}) {
     final e = Estilo.de(context);
     final textos = t(context);
+    void nuevaPartida() => setState(() => _vista = _Vista.modos);
     return [
       if (hayPartidas) ...[
         BotonPrincipal(
@@ -767,56 +771,12 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
           onTap: _procesando ? null : _continuarUltima,
         ),
         const SizedBox(height: 12),
-      ],
-      // Sin partidas, empezar una es LA acción de la pantalla; con partidas,
-      // la principal es seguir donde lo dejaste. Los dos modos van directos
-      // aquí, como dos juegos distintos, no detrás de un "Nueva partida"
-      // genérico con un diálogo escondido.
-      if (hayPartidas) ...[
         BotonPerfilado(
-          texto: textos.modoFranquiciaOpcion,
+          texto: textos.nuevaPartidaBtn,
           icono: Icons.add,
           color: e.texto,
-          onTap: _procesando
-              ? null
-              : () => _elegirModoNuevaPartida(_ModoPartida.franquicia),
+          onTap: _procesando ? null : nuevaPartida,
         ),
-        const SizedBox(height: 12),
-        BotonPerfilado(
-          texto: textos.modoCarreraOpcion,
-          icono: Icons.person,
-          color: colorLegibleComoTexto(colorModoCarrera, context),
-          onTap: _procesando
-              ? null
-              : () => _elegirModoNuevaPartida(_ModoPartida.carrera),
-        ),
-      ] else ...[
-        BotonPrincipal(
-          texto: textos.modoFranquiciaOpcion,
-          icono: Icons.add,
-          color: e.marca,
-          onTap: _procesando ? null : _primeraFranquicia,
-        ),
-        const SizedBox(height: 12),
-        BotonPerfilado(
-          texto: textos.modoCarreraOpcion,
-          icono: Icons.person,
-          color: colorLegibleComoTexto(colorModoCarrera, context),
-          onTap: _procesando
-              ? null
-              : () => _elegirModoNuevaPartida(_ModoPartida.carrera),
-        ),
-      ],
-      const SizedBox(height: 12),
-      BotonPerfilado(
-        texto: textos.modoEntrenadorOpcion,
-        icono: Icons.sports,
-        color: e.texto,
-        onTap: _procesando
-            ? null
-            : () => _elegirModoNuevaPartida(_ModoPartida.entrenador),
-      ),
-      if (hayPartidas) ...[
         const SizedBox(height: 12),
         BotonPerfilado(
           texto: textos.cargarPartidaBtn,
@@ -826,55 +786,125 @@ class _StartMenuScreenState extends State<StartMenuScreen> with RouteAware {
               ? null
               : () => setState(() => _vista = _Vista.cargar),
         ),
-      ],
+      ] else
+        BotonPrincipal(
+          texto: textos.nuevaPartidaBtn,
+          icono: Icons.add,
+          color: e.marca,
+          onTap: _procesando ? null : nuevaPartida,
+        ),
       const SizedBox(height: 12),
       BotonPerfilado(
-        texto: textos.tutorial,
-        icono: Icons.school,
+        texto: textos.logrosYLegadoJugador,
+        icono: Icons.workspace_premium,
         color: e.texto,
         onTap: _procesando
             ? null
-            : () => _elegirModoNuevaPartida(_ModoPartida.franquicia,
-                conTutorial: true),
+            : () => setState(() => _vista = _Vista.progreso),
+      ),
+      const SizedBox(height: 24),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 10,
+        runSpacing: 4,
+        children: [
+          TextButton.icon(
+            icon: const Icon(Icons.school_outlined),
+            label: Text(textos.tutorial),
+            onPressed: _procesando ? null : () =>
+                _elegirModoNuevaPartida(_ModoPartida.franquicia, conTutorial: true),
+          ),
+          TextButton.icon(
+            icon: const Icon(Icons.settings_outlined),
+            label: Text(textos.ajustes),
+            onPressed: _procesando ? null : () =>
+                Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => const AjustesScreen(),
+                )),
+          ),
+          if (paginaDeSurtres() != null)
+            TextButton.icon(
+              icon: const Icon(Icons.arrow_back),
+              label: Text(textos.volverASurtres),
+              onPressed: _procesando ? null : volverASurtres,
+            ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _opcionesDeModo({required bool hayPartidas}) {
+    final textos = t(context);
+    final e = Estilo.de(context);
+    return [
+      if (hayPartidas)
+        BotonPerfilado(
+          texto: textos.modoFranquiciaOpcion,
+          icono: Icons.business,
+          color: e.texto,
+          onTap: _procesando ? null : () =>
+              _elegirModoNuevaPartida(_ModoPartida.franquicia),
+        )
+      else
+        BotonPrincipal(
+          texto: textos.modoFranquiciaOpcion,
+          icono: Icons.business,
+          color: e.marca,
+          onTap: _procesando ? null : _primeraFranquicia,
+        ),
+      const SizedBox(height: 12),
+      BotonPerfilado(
+        texto: textos.modoEntrenadorOpcion,
+        icono: Icons.sports,
+        color: e.texto,
+        onTap: _procesando ? null : () =>
+            _elegirModoNuevaPartida(_ModoPartida.entrenador),
       ),
       const SizedBox(height: 12),
       BotonPerfilado(
-        texto: textos.logros,
-        icono: Icons.workspace_premium,
+        texto: textos.modoCarreraOpcion,
+        icono: Icons.person,
+        color: colorLegibleComoTexto(colorModoCarrera, context),
+        onTap: _procesando ? null : () =>
+            _elegirModoNuevaPartida(_ModoPartida.carrera),
+      ),
+      const SizedBox(height: 20),
+      _volverDelSubmenu(),
+    ];
+  }
+
+  List<Widget> _opcionesDeProgreso() {
+    final textos = t(context);
+    final e = Estilo.de(context);
+    return [
+      BotonPerfilado(
+        texto: textos.logrosGestion,
+        icono: Icons.emoji_events_outlined,
         color: e.texto,
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => const LogrosScreen(),
-        )),
+        onTap: _procesando ? null : () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) => const LogrosScreen())),
       ),
       const SizedBox(height: 12),
       BotonPerfilado(
         texto: textos.logrosModoJugador,
         icono: Icons.workspace_premium,
         color: colorLegibleComoTexto(colorModoCarrera, context),
-        onTap: _procesando ? null : () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => LogrosJugadorScreen(db: abrirAjustes()),
-        )),
+        onTap: _procesando ? null : () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) =>
+              LogrosJugadorScreen(db: abrirAjustes()))),
       ),
-      const SizedBox(height: 12),
-      BotonPerfilado(
-        texto: textos.ajustes,
-        icono: Icons.settings,
-        color: e.texto,
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => const AjustesScreen(),
-        )),
-      ),
-      if (paginaDeSurtres() != null) ...[
-        const SizedBox(height: 12),
-        BotonPerfilado(
-          texto: textos.volverASurtres,
-          icono: Icons.arrow_back,
-          color: e.texto,
-          onTap: _procesando ? null : volverASurtres,
-        ),
-      ],
+      const SizedBox(height: 20),
+      _volverDelSubmenu(),
     ];
   }
+
+  Widget _volverDelSubmenu() => BotonPerfilado(
+    texto: t(context).volver,
+    icono: Icons.arrow_back,
+    color: Estilo.de(context).textoTenue,
+    alto: 44,
+    onTap: _procesando ? null : () => setState(() => _vista = _Vista.menu),
+  );
 
   /// Las tres ranuras. Al venir de "Nueva partida" solo se puede estrenar; al
   /// venir de "Cargar partida", solo entrar en las que ya tienen algo.

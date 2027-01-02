@@ -7,11 +7,13 @@ import '../../domain/progreso_global_jugador.dart';
 import '../../i18n/textos.dart';
 import '../../shared/estilo.dart';
 import '../../shared/numeros.dart';
+import 'museo_vitrina_jugador.dart';
 
 /// Las vitrinas ocupan el lugar del museo monolítico: cada sala se abre
 /// por separado y sus ampliaciones permiten mostrar más piezas.
 class MuseoJugadorPanel extends StatefulWidget {
-  const MuseoJugadorPanel({super.key, required this.db, required this.registro});
+  const MuseoJugadorPanel({super.key, required this.db, required this.registro, this.onPatrimonioChanged});
+  final VoidCallback? onPatrimonioChanged;
   final AppDatabase db;
   final RegistroJugadores registro;
 
@@ -47,6 +49,7 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
       final resultado = await ampliarSalaMuseoJugador(widget.db, sala, nivel);
       if (!mounted) return;
       setState(() => _datos = leerPatrimonioJugador(widget.db));
+      if (resultado == ResultadoCompraLegado.comprado) widget.onPatrimonioChanged?.call();
       if (resultado == ResultadoCompraLegado.fondosInsuficientes) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(textos.museoFondosJugador)),
@@ -187,14 +190,25 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
     final piezas = _piezas(textos, sala, widget.registro.leyendas);
     final limite = nivel == 3 ? (_limites[sala] ?? 30) : const [0, 3, 10][nivel];
     final expuestas = piezas.take(limite).toList();
+    final salaFama = sala == SalaMuseoJugador.fama;
+    final metal = metalMuseoJugador(nivel == 0 ? 1 : nivel);
+    final acento = colorSalaMuseoJugador(sala);
     return PanelCortado(
       fondo: nivel == 0 ? e.panelSuave : e.panel,
       child: Material(
         type: MaterialType.transparency,
         child: ExpansionTile(
           key: PageStorageKey(sala.name),
-          leading: Icon(_icono(sala), size: 30,
-              color: nivel == 0 ? e.textoTenue : e.marca),
+          leading: Container(
+            width: 44, height: 44,
+            decoration: BoxDecoration(
+              color: nivel == 0 ? e.panel : const Color(0xFF182234),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: nivel == 0 ? e.lineaFuerte : metal),
+            ),
+            child: Icon(nivel == 0 ? Icons.lock_outline : _icono(sala),
+                size: 26, color: nivel == 0 ? e.textoTenue : acento),
+          ),
           title: Text(_nombreSala(textos, sala), style: titular(e, tamano: 20)),
           subtitle: Text(
             nivel == 0
@@ -206,38 +220,32 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (salaFama)
+              Padding(padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(textos.salonFamaDetalleJugador)),
             if (sala == SalaMuseoJugador.inmortalidad)
               Padding(padding: const EdgeInsets.only(bottom: 8),
                   child: Text(textos.museoRequisitoEstatuaJugador)),
             if (nivel > 0) ...[
+              const SizedBox(height: 4),
+              Row(children: [
+                for (var n = 1; n <= 3; n++) ...[
+                  Expanded(child: Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: n <= nivel ? metal : e.lineaFuerte,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  )),
+                  if (n < 3) const SizedBox(width: 4),
+                ],
+              ]),
+              const SizedBox(height: 8),
+              Text(_estiloVitrina(textos, nivel),
+                style: titular(e, tamano: 17)),
               if (piezas.isEmpty) Text(textos.museoSinPiezasJugador),
               for (final pieza in expuestas)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: nivel == 3 ? e.marca : e.lineaFuerte),
-                      color: e.marcador,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Icon(_icono(sala), color: e.marca, size: nivel == 3 ? 36 : 28),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(pieza.titulo, style: titular(e, tamano: 18)),
-                              Text(pieza.detalle, style: TextStyle(color: e.textoTenue)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                _exposicion(context, sala, nivel, pieza),
             ],
             if (nivel == 3 && piezas.length > expuestas.length)
               TextButton(
@@ -245,6 +253,29 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
                 child: Text('${textos.museoPiezasJugador} +30'),
               ),
             const SizedBox(height: 10),
+            if (proximo != null)
+              Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: e.panelSuave,
+                  border: Border.all(color: e.lineaFuerte),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(children: [
+                  VitrinaMuseoJugador(sala: sala, nivel: nivel + 1),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${textos.museoNivelJugador} ${nivel + 1}',
+                        style: TextStyle(color: e.textoTenue)),
+                      Text(_estiloVitrina(textos, nivel + 1),
+                        style: titular(e, tamano: 16)),
+                    ],
+                  )),
+                ]),
+              ),
             if (proximo == null) Text(textos.museoCompletoJugador)
             else ...[
               ElevatedButton(
@@ -262,7 +293,57 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
       ),
     );
   }
+
+  Widget _exposicion(BuildContext context, SalaMuseoJugador sala, int nivel, _Pieza pieza) {
+    final e = Estilo.de(context);
+    final metal = metalMuseoJugador(nivel);
+    final marco = nivel == 3 ? const Color(0xFF171D2A) :
+        nivel == 2 ? const Color(0xFF202C3A) : const Color(0xFF22262F);
+    final dorsal = sala == SalaMuseoJugador.camisetas && pieza.titulo.contains('#')
+        ? pieza.titulo.split('#').last : null;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: EdgeInsets.all(nivel == 3 ? 12 : 9),
+      decoration: BoxDecoration(
+        border: Border.all(color: metal.withValues(alpha: nivel == 3 ? .95 : .55),
+          width: nivel == 3 ? 1.5 : 1),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [marco, const Color(0xFF101621)],
+        ),
+        borderRadius: BorderRadius.circular(nivel == 3 ? 8 : 5),
+        boxShadow: [
+          if (nivel == 3) BoxShadow(color: metal.withValues(alpha: .10), blurRadius: 10),
+        ],
+      ),
+      child: Row(
+        children: [
+          VitrinaMuseoJugador(sala: sala, nivel: nivel, dorsal: dorsal),
+          const SizedBox(width: 12),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(pieza.titulo, style: titular(e, tamano: nivel == 3 ? 22 : 18)
+                .copyWith(color: const Color(0xFFF9EEDD))),
+              if (nivel == 3) ...[
+                const SizedBox(height: 5),
+                Container(height: 1, color: metal.withValues(alpha: .55)),
+              ],
+              const SizedBox(height: 5),
+              Text(pieza.detalle, style: const TextStyle(color: Color(0xFFD8DDE7))),
+            ],
+          )),
+        ],
+      ),
+    );
+  }
 }
+
+String _estiloVitrina(Textos t, int nivel) => switch (nivel) {
+  1 => t.museoVitrinaBasicaJugador,
+  2 => t.museoVitrinaIluminadaJugador,
+  _ => t.museoVitrinaMonumentalJugador,
+};
 
 String _dinero(int cantidad) => '\$${conSeparadores(cantidad)}';
 
@@ -324,7 +405,8 @@ List<_Pieza> _piezas(Textos t, SalaMuseoJugador sala, List<ResumenJugadorGlobal>
       ];
     case SalaMuseoJugador.fama:
       return [for (final j in r.where((j) => j.hallDeLaFama))
-        (titulo: j.apellido, detalle: '${j.nacionalidad} · ${conSeparadores(j.puntos)} ${t.ordenPuntos}')];
+        (titulo: j.apellido, detalle: '${j.nacionalidad} · ${j.posicion}\n'
+          '${conSeparadores(j.puntos)} ${t.ordenPuntos} · ${t.anillos(j.anillos)} · ${t.premioMvp} × ${j.mvp}')];
     case SalaMuseoJugador.records:
       final asistentes = r.toList()..sort((a,b) => b.asistencias.compareTo(a.asistencias));
       final reboteadores = r.toList()..sort((a,b) => b.rebotes.compareTo(a.rebotes));

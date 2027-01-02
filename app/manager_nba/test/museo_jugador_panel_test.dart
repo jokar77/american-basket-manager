@@ -5,6 +5,7 @@ import 'package:manager_nba/domain/patrimonio_jugador_repository.dart';
 import 'package:manager_nba/domain/progreso_global_jugador.dart';
 import 'package:manager_nba/domain/progreso_global_jugador_repository.dart';
 import 'package:manager_nba/features/modo_carrera/museo_jugador_panel.dart';
+import 'package:manager_nba/features/modo_carrera/museo_vitrina_jugador.dart';
 import 'package:material_ui/material_ui.dart';
 
 const jugador = ResumenJugadorGlobal(
@@ -33,6 +34,75 @@ void main() {
     expect(previa.dorsal, isNull);
   });
 
+  testWidgets('el Salón de la Fama exige abrir la sala antes de exponer miembros',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    Future<void> mostrar() async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(MaterialApp(home: Scaffold(
+          body: MuseoJugadorPanel(db: db, registro: RegistroJugadores([jugador])),
+        )));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      final sala = find.text('Salón de la Fama');
+      await tester.ensureVisible(sala);
+      await tester.tap(sala);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.runAsync(() => guardarResumenJugadorGlobal(db, jugador));
+    await mostrar();
+    expect(find.text('Torres'), findsNothing);
+    expect(find.text('Vitrina de bronce'), findsOneWidget);
+    expect(find.textContaining('1.000.000.000'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() async {
+      expect(await ampliarSalaMuseoJugador(db, SalaMuseoJugador.fama, 1),
+          ResultadoCompraLegado.comprado);
+      expect((await leerPatrimonioJugador(db)).disponible, 2500000000);
+    });
+    await mostrar();
+    expect(find.text('Torres'), findsOneWidget);
+    expect(find.textContaining('35.000'), findsWidgets);
+    expect(find.text('Vitrina de bronce'), findsOneWidget);
+    expect(find.text('Exposición iluminada'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('las 24 vitrinas tienen tamaños de nivel distintos sin desbordamientos',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final sala in SalaMuseoJugador.values) {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(
+        body: Center(child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var nivel = 1; nivel <= 3; nivel++)
+              VitrinaMuseoJugador(sala: sala, nivel: nivel, dorsal: '7'),
+          ],
+        )),
+      )));
+      await tester.pumpAndSettle();
+      final anchos = [
+        for (var nivel = 1; nivel <= 3; nivel++)
+          tester.getSize(find.byKey(ValueKey('vitrina-${sala.name}-$nivel'))).width,
+      ];
+      expect(anchos, [76, 94, 110]);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('la sala comprada muestra una pieza auténtica a 390 px', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -42,7 +112,11 @@ void main() {
     addTearDown(db.close);
     await tester.runAsync(() async {
       await guardarResumenJugadorGlobal(db, jugador);
-      await ampliarSalaMuseoJugador(db, SalaMuseoJugador.campeones, 1);
+      for (var nivel = 1; nivel <= 3; nivel++) {
+        expect(await ampliarSalaMuseoJugador(db, SalaMuseoJugador.campeones, nivel),
+            ResultadoCompraLegado.comprado);
+      }
+      expect((await leerPatrimonioJugador(db)).disponible, 1250000000);
       await tester.pumpWidget(MaterialApp(home: Scaffold(
         body: MuseoJugadorPanel(db: db, registro: RegistroJugadores([jugador])),
       )));
@@ -55,6 +129,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Torres'), findsOneWidget);
     expect(find.textContaining('BOS'), findsOneWidget);
+    expect(find.text('Exposición monumental'), findsOneWidget);
+    expect(find.byKey(const ValueKey('vitrina-campeones-3')), findsOneWidget);
+    expect(find.text('Nivel máximo'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

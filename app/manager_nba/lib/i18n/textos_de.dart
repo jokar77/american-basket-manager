@@ -1987,6 +1987,14 @@ class TextosDe extends Textos {
 
   @override
   String get logrosModoJugador => 'Spielererfolge';
+  @override
+  String get elegirModoPartida => 'Wähle einen Spielmodus';
+  @override
+  String get logrosYLegadoJugador => 'Erfolge und Vermächtnis';
+  @override
+  String get logrosGestion => 'Management-Erfolge';
+  @override
+  String get salonFamaDetalleJugador => 'Die Aufnahme erfolgt aufgrund sportlicher Leistungen. Eröffne diesen Raum mit deinem Karrierevermögen, um deine Mitglieder auszustellen.';
 
   @override
   String get compararLeyendasJugador => 'Legenden vergleichen';
@@ -2099,6 +2107,12 @@ class TextosDe extends Textos {
 
   @override
   String get museoPiezasJugador => 'Ausgestellte Stücke';
+  @override
+  String get museoVitrinaBasicaJugador => 'Bronzevitrine';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Beleuchtete Ausstellung';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Monumentalausstellung';
 
   @override
   String get museoCampeonesJugador => 'Meisterschaftssaal';
@@ -2138,6 +2152,12 @@ class TextosDe extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Legendengalerie';
+  @override
+  String get galeriaBasicaJugador => 'Basisgalerie';
+  @override
+  String get galeriaCompletaJugador => 'Vollständige Galerie';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Schalte detaillierte Spielerprofile, Statistiken, Ranglisten und Vergleiche aller Legenden frei. Dauerhafter Kauf mit deinem Karrierevermögen.';
 
   @override
   String get carrerasCompletadasJugador => 'Abgeschlossene Karrieren';

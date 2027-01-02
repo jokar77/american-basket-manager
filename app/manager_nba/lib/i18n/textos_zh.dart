@@ -1894,6 +1894,14 @@ class TextosZh extends Textos {
 
   @override
   String get logrosModoJugador => '球员成就';
+  @override
+  String get elegirModoPartida => '选择游戏模式';
+  @override
+  String get logrosYLegadoJugador => '成就与传承';
+  @override
+  String get logrosGestion => '管理成就';
+  @override
+  String get salonFamaDetalleJugador => '球员凭借职业成就入选名人堂。使用职业生涯累计财富开启本展厅，才能展示入选成员。';
 
   @override
   String get compararLeyendasJugador => '比较传奇';
@@ -2006,6 +2014,12 @@ class TextosZh extends Textos {
 
   @override
   String get museoPiezasJugador => '展出藏品';
+  @override
+  String get museoVitrinaBasicaJugador => '青铜展柜';
+  @override
+  String get museoVitrinaIluminadaJugador => '灯光展览';
+  @override
+  String get museoVitrinaMonumentalJugador => '纪念级展览';
 
   @override
   String get museoCampeonesJugador => '冠军展厅';
@@ -2045,6 +2059,12 @@ class TextosZh extends Textos {
 
   @override
   String get galeriaLeyendasJugador => '传奇名人堂';
+  @override
+  String get galeriaBasicaJugador => '基础展廊';
+  @override
+  String get galeriaCompletaJugador => '完整展廊';
+  @override
+  String get galeriaCompletaDetalleJugador => '解锁所有传奇球员的详细档案、统计数据、排名和对比。使用生涯积累的财富永久购买。';
 
   @override
   String get carrerasCompletadasJugador => '已完成生涯';

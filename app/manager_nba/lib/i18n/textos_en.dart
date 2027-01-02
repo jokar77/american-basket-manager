@@ -1968,6 +1968,14 @@ class TextosEn extends Textos {
 
   @override
   String get logrosModoJugador => 'Player achievements';
+  @override
+  String get elegirModoPartida => 'Choose a game mode';
+  @override
+  String get logrosYLegadoJugador => 'Achievements and legacy';
+  @override
+  String get logrosGestion => 'Management achievements';
+  @override
+  String get salonFamaDetalleJugador => 'Players earn induction through their sporting achievements. Open this room with career wealth to display your inducted players.';
 
   @override
   String get compararLeyendasJugador => 'Compare legends';
@@ -2080,6 +2088,12 @@ class TextosEn extends Textos {
 
   @override
   String get museoPiezasJugador => 'Exhibits on display';
+  @override
+  String get museoVitrinaBasicaJugador => 'Bronze display';
+  @override
+  String get museoVitrinaIluminadaJugador => 'Illuminated exhibition';
+  @override
+  String get museoVitrinaMonumentalJugador => 'Monumental exhibition';
 
   @override
   String get museoCampeonesJugador => 'Champions room';
@@ -2119,6 +2133,12 @@ class TextosEn extends Textos {
 
   @override
   String get galeriaLeyendasJugador => 'Legends gallery';
+  @override
+  String get galeriaBasicaJugador => 'Basic gallery';
+  @override
+  String get galeriaCompletaJugador => 'Full gallery';
+  @override
+  String get galeriaCompletaDetalleJugador => 'Unlock detailed player profiles, statistics, rankings and comparisons for all your legends. Permanent purchase using your career wealth.';
 
   @override
   String get carrerasCompletadasJugador => 'Completed careers';
