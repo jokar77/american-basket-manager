@@ -1655,6 +1655,19 @@ class TextosDe extends Textos {
   @override
   String get situacionPlayoffs => 'Playoff-Team';
   @override
+  String get verLogroJugador => 'Erfolg ansehen';
+  @override
+  String get rolPrevistoJugadorLabel => 'Voraussichtliche Rolle';
+  @override
+  String rolPrevistoJugador(RolPrevistoJugador rol) => switch (rol) {
+    RolPrevistoJugador.estrella => 'Star',
+    RolPrevistoJugador.titular => 'Startspieler',
+    RolPrevistoJugador.rotacion => 'Rotation',
+    RolPrevistoJugador.suplente => 'Ersatzspieler',
+  };
+  @override
+  String minutosPrevistosJugador(int minutos) => '$minutos Min./Spiel erwartet';
+  @override
   String get situacionReconstruccion => 'Im Umbruch';
   @override
   String get convocatoriaTitulo => 'Ruf der Nationalmannschaft';

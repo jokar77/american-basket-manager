@@ -1641,6 +1641,19 @@ class TextosEs extends Textos {
   @override
   String get situacionPlayoffs => 'Equipo de playoffs';
   @override
+  String get verLogroJugador => 'Ver logro';
+  @override
+  String get rolPrevistoJugadorLabel => 'Papel previsto';
+  @override
+  String rolPrevistoJugador(RolPrevistoJugador rol) => switch (rol) {
+    RolPrevistoJugador.estrella => 'Estrella',
+    RolPrevistoJugador.titular => 'Titular',
+    RolPrevistoJugador.rotacion => 'Rotación',
+    RolPrevistoJugador.suplente => 'Suplente',
+  };
+  @override
+  String minutosPrevistosJugador(int minutos) => '$minutos min/partido previstos';
+  @override
   String get situacionReconstruccion => 'En reconstrucción';
   @override
   String get convocatoriaTitulo => 'Te llama la selección';

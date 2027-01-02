@@ -15,7 +15,7 @@ import 'package:sim_engine/sim_engine.dart'
     show EstiloDeAtaque, EstiloDeDefensa, Mentalidad, Ritmo, FactorDePartido;
 
 import '../domain/modo_carrera_repository.dart'
-    show GravedadLesion, PuestoSeleccion, TorneoSeleccion, VeredictoDeCarrera;
+    show GravedadLesion, PuestoSeleccion, TorneoSeleccion, VeredictoDeCarrera, RolPrevistoJugador;
 import '../domain/tarjeta_temporada_repository.dart' show ResultadoEnPlayoffs;
 import '../domain/momentos_de_playoffs.dart' show MomentoDePlayoffs;
 import '../domain/logros_repository.dart' show Logro, Medalla;
@@ -937,6 +937,10 @@ abstract class Textos {
   String get riesgoMuyArriesgada;
   String get situacionAspirante;
   String get situacionPlayoffs;
+  String get verLogroJugador;
+  String get rolPrevistoJugadorLabel;
+  String rolPrevistoJugador(RolPrevistoJugador rol);
+  String minutosPrevistosJugador(int minutos);
   String get situacionReconstruccion;
   String get convocatoriaTitulo;
   String get irConLaSeleccionBtn;

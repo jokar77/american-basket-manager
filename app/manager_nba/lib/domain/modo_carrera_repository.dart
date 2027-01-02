@@ -25,7 +25,7 @@ export 'eventos_de_carrera.dart'
         EventoDeCarrera,
         OpcionDeEventoDeCarrera,
         RiesgoOpcion;
-export 'liga_de_carrera.dart' show SituacionEquipo, partidosPorTemporadaNba;
+export 'liga_de_carrera.dart' show SituacionEquipo, RolPrevistoJugador, partidosPorTemporadaNba;
 export 'progresion_de_carrera.dart' show GravedadLesion, LesionDeCarrera;
 export 'rutas_juveniles.dart'
     show rutasJuveniles, ofertasJuvenilesIniciales, TipoOrganizacionJuvenil;
@@ -673,12 +673,14 @@ class OfertaDeEquipo {
 
   /// Qué puedes esperar de ese equipo la temporada que viene.
   final SituacionEquipo situacion;
+  final ({RolPrevistoJugador rol, int minutos})? prevision;
 
   const OfertaDeEquipo({
     required this.equipo,
     required this.salario,
     required this.aniosContrato,
     required this.situacion,
+    this.prevision,
   });
 }
 
@@ -948,6 +950,7 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
     aniosContrato:
         renueva ? aniosContratoEstimados(edad: nuevaEdad) : aniosRestantes,
     situacion: situacionDe(jugador.equipo, nivelesNuevos),
+    prevision: previsionRolJugador(nuevaMedia, nivelesNuevos[jugador.equipo] ?? nivelMedioDeLiga),
   );
 
   if (seRetira) {
@@ -1011,6 +1014,7 @@ List<OfertaDeEquipo> _ofertasDeTraspaso({
       salario: (bruto ~/ 100000 * 100000).clamp(salarioMinimo, salarioMaximo),
       aniosContrato: aniosContratoEstimados(edad: edad),
       situacion: situacionDe(equipo, niveles),
+      prevision: previsionRolJugador(media, niveles[equipo] ?? nivelMedioDeLiga),
     );
   }
 

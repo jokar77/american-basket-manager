@@ -411,21 +411,53 @@ Map<HazanaJugador, int> recuentoHazanasJugador(RegistroJugadores registro) {
   return resultado;
 }
 
-/// Las claves sirven para reconocer únicamente los desbloqueos nuevos tras
-/// el cierre de una temporada, incluidos los globales de varias carreras.
-Set<String> clavesLogrosJugador(RegistroJugadores registro, String idCarrera) {
+/// Identifica el peldaño exacto y el ámbito del desbloqueo. No contiene
+/// textos traducidos, de modo que sirven tanto para avisar como para navegar.
+class LogroJugadorDesbloqueado {
+  LogroJugadorDesbloqueado.deMetrica(ProgresoLogroJugador progreso)
+      : global = progreso.global,
+        metrica = progreso.metrica,
+        objetivo = progreso.objetivo,
+        hazana = null;
+
+  const LogroJugadorDesbloqueado.deHazana({
+    required this.global,
+    required HazanaJugador this.hazana,
+    required this.objetivo,
+  }) : metrica = null;
+
+  final bool global;
+  final MetricaLogroJugador? metrica;
+  final HazanaJugador? hazana;
+  final int objetivo;
+
+  String get clave => metrica != null
+      ? 'jugador_${global ? 'global' : 'carrera'}_${metrica!.name}_$objetivo'
+      : global ? 'jugador_hazana_global_${hazana!.name}_$objetivo'
+      : 'jugador_hazana_carrera_${hazana!.name}';
+}
+
+Map<String, LogroJugadorDesbloqueado> logrosJugadorConseguidos(
+    RegistroJugadores registro, String idCarrera) {
   final carrera = registro._porId[idCarrera];
   final hazanas = recuentoHazanasJugador(registro);
-  return {
+  final logros = [
     for (final p in progresoGlobalJugador(registro))
-      if (p.conseguido) p.clave,
+      if (p.conseguido) LogroJugadorDesbloqueado.deMetrica(p),
     if (carrera != null) ...[
       for (final p in progresoIndividualJugador(carrera))
-        if (p.conseguido) p.clave,
-      for (final h in hazanasDeJugador(carrera)) 'jugador_hazana_carrera_${h.name}',
+        if (p.conseguido) LogroJugadorDesbloqueado.deMetrica(p),
+      for (final h in hazanasDeJugador(carrera))
+        LogroJugadorDesbloqueado.deHazana(global: false, hazana: h, objetivo: 1),
     ],
     for (final h in HazanaJugador.values)
       for (final objetivo in metasHazanasGlobales)
-        if (hazanas[h]! >= objetivo) 'jugador_hazana_global_${h.name}_$objetivo',
-  };
+        if (hazanas[h]! >= objetivo)
+          LogroJugadorDesbloqueado.deHazana(global: true, hazana: h, objetivo: objetivo),
+  ];
+  return {for (final logro in logros) logro.clave: logro};
 }
+
+/// Las claves estables permiten detectar solamente los nuevos desbloqueos.
+Set<String> clavesLogrosJugador(RegistroJugadores registro, String idCarrera) =>
+    logrosJugadorConseguidos(registro, idCarrera).keys.toSet();
