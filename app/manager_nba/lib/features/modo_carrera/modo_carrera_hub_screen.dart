@@ -231,6 +231,13 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   /// te quedas en tu equipo y, si te llama la selección, vas. El retiro
   /// siempre se enseña, caiga donde caiga.
   Future<void> _avanzarNba() async {
+    // Las partidas de antes del tope pueden estar todavía en activo tras
+    // completar 25 temporadas. Se cierran sin simular otra ni perder datos.
+    if (_estado.temporadaNba >= limiteTemporadasCarrera) {
+      await retirarsePorDecision(widget.db);
+      if (await _releer() && mounted) await _mostrarRetiro();
+      return;
+    }
     final cadencia = _estado.cadenciaAnios;
     for (var i = 0; i < cadencia; i++) {
       final esUltima = i == cadencia - 1;
@@ -546,8 +553,14 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     final textos = t(context);
     await _dialogoSimple(
       titulo: textos.carreraRetiradaTitulo,
-      mensaje: '${textos.seRetiraMensaje(_estado.edad)}\n'
-          '${hall != null ? textos.entraEnHallDeLaFamaMensaje : textos.noEntraEnHallDeLaFamaMensaje}',
+      mensaje: [
+        if (_estado.temporadaNba >= limiteTemporadasCarrera)
+          textos.retiroPorLimite(limiteTemporadasCarrera),
+        textos.seRetiraMensaje(_estado.edad),
+        hall != null
+            ? textos.entraEnHallDeLaFamaMensaje
+            : textos.noEntraEnHallDeLaFamaMensaje,
+      ].join('\n'),
     );
   }
 

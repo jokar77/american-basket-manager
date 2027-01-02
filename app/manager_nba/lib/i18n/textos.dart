@@ -1026,6 +1026,7 @@ abstract class Textos {
   String get tuTemporada;
   String get compartir;
   String get resumenFinalGestion;
+  String retiroPorLimite(int temporadas);
   String get legadoRegistroAviso;
   String legadoTemporadas(int n);
   String legadoPlantilla(int n);

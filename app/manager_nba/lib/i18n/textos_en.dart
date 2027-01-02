@@ -1809,6 +1809,8 @@ class TextosEn extends Textos {
   @override
   String get resumenFinalGestion => "Career summary";
   @override
+  String retiroPorLimite(int temporadas) => "You've reached the $temporadas-season limit. It's time to retire and celebrate your legacy.";
+  @override
   String get legadoRegistroAviso => "Career records count tracked games only, without estimating statistics from before this feature.";
   @override
   String legadoTemporadas(int n) => "Seasons: $n";

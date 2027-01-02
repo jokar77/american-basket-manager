@@ -1834,6 +1834,8 @@ class TextosFr extends Textos {
   @override
   String get resumenFinalGestion => "Bilan de carrière";
   @override
+  String retiroPorLimite(int temporadas) => "Tu as atteint la limite de $temporadas saisons. Il est temps de prendre ta retraite et de célébrer ton héritage.";
+  @override
   String get legadoRegistroAviso => "Le bilan compte les matchs enregistrés, sans estimer les statistiques antérieures à cette fonction.";
   @override
   String legadoTemporadas(int n) => "Saisons : $n";

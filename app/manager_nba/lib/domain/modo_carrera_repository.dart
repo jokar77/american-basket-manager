@@ -56,6 +56,9 @@ const edadDeDraft = 19;
 /// Desde esta edad puedes retirarte cuando quieras.
 const edadParaRetirarse = 33;
 
+/// Tope de temporadas profesionales, sin contar la etapa juvenil.
+const limiteTemporadasCarrera = 25;
+
 /// En qué punto de la carrera está la partida.
 enum FaseCarrera { juvenil, predraft, nba, retirado }
 
@@ -792,6 +795,9 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
   final jugador = await (db.select(db.jugadores)
         ..where((t) => t.id.equals(fila.jugadorId!)))
       .getSingle();
+  if (fila.temporadaNba >= limiteTemporadasCarrera) {
+    throw StateError('Se ha alcanzado el límite de temporadas de carrera');
+  }
   final temporada = fila.temporadaNba + 1;
   final especialista = await especialistaDeTemporada(db, temporada);
 
@@ -931,11 +937,14 @@ Future<ResumenTemporadaNba> _avanzarTemporadaNba(
   );
 
   // 4) ¿Se acabó? O te lo dice el cuerpo, o la liga ya no tiene sitio para
-  // tu nivel, o llegas al tope de edad.
+  // tu nivel, o llegas al tope de edad o de temporadas.
   final porEdad = nuevaEdad > jugador.edadRetiro &&
       nuevaMedia < mediaQueAguantaElRetiro;
   final sinSitio = nuevaEdad > edadParaRetirarse && nuevaMedia < 66;
-  final seRetira = porEdad || sinSitio || nuevaEdad > edadMaximaEnActivo;
+  final seRetira = porEdad ||
+      sinSitio ||
+      nuevaEdad > edadMaximaEnActivo ||
+      temporada >= limiteTemporadasCarrera;
 
   // 5) El verano: la liga se mueve y llegan las ofertas.
   final nivelesNuevos = await moverNivelesDeEquipos(db, niveles, rng);

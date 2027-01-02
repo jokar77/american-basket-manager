@@ -1735,6 +1735,8 @@ class TextosZh extends Textos {
   @override
   String get resumenFinalGestion => "生涯总结";
   @override
+  String retiroPorLimite(int temporadas) => "你已达到$temporadas个赛季的上限。是时候退役并庆祝你的生涯成就了。";
+  @override
   String get legadoRegistroAviso => "生涯记录仅统计已记录的比赛，不估算本功能推出前的数据。";
   @override
   String legadoTemporadas(int n) => "赛季：$n";
