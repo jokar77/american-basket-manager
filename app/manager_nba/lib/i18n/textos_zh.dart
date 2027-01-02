@@ -1265,7 +1265,7 @@ class TextosZh extends Textos {
   String get sinTitulosNiPremiosIndividuales => '没有冠军或个人荣誉。';
   @override
   String resumenCarreraTotales(int temporadas, String posicion, int partidos) =>
-      '${temporadas}个赛季·$posicion·$partidos场比赛';
+      '$temporadas个赛季·$posicion·$partidos场比赛';
   @override
   String totalesCarreraLinea(String pts, String ast, String reb) =>
       '总计：$pts分·$ast助攻·$reb篮板';
